@@ -2,11 +2,15 @@
 
 _Last updated: 2026-11-20_
 
-**Current step:** 0, setup + benchmark (bootstrap done; benchmark not started).
+**Current step:** 0, setup + benchmark (code ready on branch `step0/setup-benchmark`; Colab run pending).
 
 ## Done
 - Repo scaffolded: plan, `.gitignore`, package skeleton, folders, compute ledger.
 - Colab MCP server configured in `.mcp.json` (pinned commit), installs and runs locally.
+
+- Benchmark code for Craftax env, PPO and DIAMOND, smoke-tested on CPU locally.
+- ONNX export of DIAMOND's denoiser and a fused 3-step sampler (matches PyTorch).
+- Browser speed test (random weights, Apple Silicon Mac, rough, pane was in background): WebGPU ~23–26 frames/s, threaded WASM ~7 frames/s. Target ≥8.
 
 ## Running
 - Nothing.
@@ -21,4 +25,4 @@ _Last updated: 2026-11-20_
 - See the roadmap discussion in chat before Step 0 starts.
 
 ## Latest results
-- None yet.
+- Local CPU smoke tests only; GPU numbers pending.
