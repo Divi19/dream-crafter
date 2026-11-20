@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Data, checkpoints, run outputs (live on the Hugging Face Hub)
+data/
+datasets/
+checkpoints/
+runs/
+wandb/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.npz
+*.h5
+
+# Secrets
+.env
+.env.*
+*.pem
+*.token
+secrets/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
