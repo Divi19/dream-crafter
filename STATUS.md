@@ -2,27 +2,25 @@
 
 _Last updated: 2026-11-20_
 
-**Current step:** 0, setup + benchmark (code ready on branch `step0/setup-benchmark`; Colab run pending).
+**Current step:** 0 done (T4 benchmark). Next: Step 1 plan, waiting for approval.
 
 ## Done
 - Repo scaffolded: plan, `.gitignore`, package skeleton, folders, compute ledger.
-- Colab MCP server configured in `.mcp.json` (pinned commit), installs and runs locally.
-
-- Benchmark code for Craftax env, PPO and DIAMOND, smoke-tested on CPU locally.
-- ONNX export of DIAMOND's denoiser and a fused 3-step sampler (matches PyTorch).
-- Browser speed test (random weights, Apple Silicon Mac, rough, pane was in background): WebGPU ~23–26 frames/s, threaded WASM ~7 frames/s. Target ≥8.
+- Colab MCP connected and tested; runs go through a launcher cell that runs a repo notebook headless (nbconvert) and saves the executed notebook + log under a unique timestamp to HF (`Divi19/dream-crafter-runs`).
+- Step 0 benchmark on a Colab T4: see `reports/00_setup.ipynb`. L4 skipped (no capacity).
+- Dependencies pinned in `pyproject.toml` (Colab: Python 3.13, jax 0.11.1, torch 2.14.1+cu130, flax 0.12.12).
+- Browser speed test: WebGPU ~23–26 frames/s, threaded WASM ~7 frames/s on the user's Mac (random weights, rough).
 
 ## Running
 - Nothing.
 
 ## Waiting on the user
-- Restart/approve the `colab-mcp` server in the desktop app, then we test `print("hello")` in a Colab tab.
-- Add `GITHUB_TOKEN` to Colab Secrets (fine-grained, read-only Contents on `dream-crafter`), or decide to make the repo public.
+- Approve the Step 1 plan.
 - Confirm Colab compute-unit expiry date.
 - Optional: W&B (`WANDB_API_KEY`) yes/no.
 
-## Open questions
-- See the roadmap discussion in chat before Step 0 starts.
-
-## Latest results
-- Local CPU smoke tests only; GPU numbers pending.
+## Latest results (T4)
+- Craftax env: ~72k steps/s symbolic, ~29k steps/s pixels.
+- PPO: ~37k steps/s → 1B steps ≈ 7.6 h (~9 units) on T4.
+- DIAMOND denoiser (4.4M params): ~190 training frames/s with fp16 (+40% vs fp32); 5M frames/pass ≈ 7 h on T4.
+- Compute used so far: ~1 unit.
