@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-bench",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["web/bench/serve.py", "8765", "web/bench"],
+      "port": 8765
+    }
+  ]
+}
