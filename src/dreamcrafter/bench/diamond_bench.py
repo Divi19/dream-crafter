@@ -85,24 +85,28 @@ def train_steps_per_second(
     autoregressive_steps: int = 1,
     num_steps: int = 50,
     warmup: int = 5,
-    amp: bool = False,
+    amp: str | None = None,
     device: str = "cuda",
 ) -> dict:
+    """amp: None (fp32), "bf16" (Ampere+, e.g. L4/A100) or "fp16" (with loss scaling, e.g. T4)."""
     import torch
 
     denoiser, d = build_denoiser(diamond_src, device)
     n_params = sum(p.numel() for p in denoiser.parameters())
     opt = torch.optim.AdamW(denoiser.parameters(), lr=1e-4, weight_decay=1e-2, eps=1e-8)
     batch = _synthetic_batch(d, batch_size, NUM_COND + autoregressive_steps, device)
-    dtype = torch.bfloat16 if amp else None
+    dtype = {None: None, "bf16": torch.bfloat16, "fp16": torch.float16}[amp]
+    scaler = torch.amp.GradScaler(enabled=amp == "fp16")
 
     def step():
         opt.zero_grad(set_to_none=True)
-        with torch.autocast(str(device).split(":")[0], dtype=dtype, enabled=amp):
+        with torch.autocast(str(device).split(":")[0], dtype=dtype, enabled=amp is not None):
             loss, _ = denoiser(batch)
-        loss.backward()
+        scaler.scale(loss).backward()
+        scaler.unscale_(opt)
         torch.nn.utils.clip_grad_norm_(denoiser.parameters(), 1.0)
-        opt.step()
+        scaler.step(opt)
+        scaler.update()
 
     for _ in range(warmup):
         step()
@@ -117,7 +121,7 @@ def train_steps_per_second(
     return {
         "batch_size": batch_size,
         "autoregressive_steps": autoregressive_steps,
-        "amp_bf16": amp,
+        "amp": amp or "fp32",
         "params_M": round(n_params / 1e6, 2),
         "train_steps_per_s": round(sps, 2),
         "predicted_frames_per_s": round(sps * batch_size * autoregressive_steps),
