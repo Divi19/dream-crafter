@@ -5,9 +5,26 @@ description = "A diffusion world model of Craftax-Classic you can play in a brow
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-# Dependencies (craftax, jax[cuda], torch, ...) are pinned in Step 0 once we've
-# checked which versions match Colab's preinstalled PyTorch/CUDA.
-dependencies = []
+# Pinned to what ran on Colab in Step 0 (2026-11-20, Python 3.13, CUDA 13).
+# jax and torch are NOT listed: we use Colab's preinstalled CUDA builds
+# (jax 0.11.1, torch 2.14.1+cu130) and record their versions in every run.
+dependencies = [
+    "craftax==1.7.0",
+    "flax==0.12.12",      # Colab's preinstalled flax 0.11.2 is broken with jax 0.11
+    "distrax==0.1.9",
+    "optax==0.2.8",
+    "orbax-checkpoint==0.12.8",
+    "numpy==2.4.6",
+    "gymnax",
+    "chex",
+    "hydra-core",          # DIAMOND imports
+    "h5py",
+    "torcheval",
+    "huggingface_hub",
+]
+
+[project.optional-dependencies]
+export = ["onnx==1.23.2", "onnxruntime==1.32.0", "onnxscript"]
 
 [build-system]
 requires = ["hatchling"]
