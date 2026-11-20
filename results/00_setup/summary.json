@@ -1,0 +1,38 @@
+{
+  "note": "Step 0 benchmark summary on a Colab Tesla T4 (2026-11-20). Raw per-run JSON, executed notebooks and logs live in the private HF dataset Divi19/dream-crafter-runs under 00_setup/. Craftax env numbers come from run 20261120-142524 (env benchmark code identical in both runs); PPO and DIAMOND numbers come from run 20261120-143648 (run 142524's PPO crashed on the Colab flax/jax clash, fixed by pinning flax 0.12.12). L4 not measured: no L4 capacity available.",
+  "gpu": "Tesla T4",
+  "runs": {
+    "20261120-142524": {"commit": "8cc88695345b056d5b2a8fbd9002bb1bc64593da", "ppo_ok": false},
+    "20261120-143648": {"commit": "02f1bbbbc0dbb91a6b6be48e1181af9cc4ad11c0", "ppo_ok": true}
+  },
+  "versions": {"python": "3.13", "torch": "2.14.1+cu130", "jax": "0.11.1", "jaxlib": "0.11.1", "flax": "0.12.12",
+               "optax": "0.2.8", "distrax": "0.1.9", "orbax-checkpoint": "0.12.8", "craftax": "1.7.0", "numpy": "2.4.6",
+               "onnx": "1.23.2", "onnxruntime": "1.32.0"},
+  "craftax_env": [
+    {"obs_type": "symbolic", "num_envs": 1024, "compile_s": 62.24, "steps_per_s": 64884},
+    {"obs_type": "symbolic", "num_envs": 4096, "compile_s": 59.49, "steps_per_s": 71898},
+    {"obs_type": "pixels", "num_envs": 1024, "compile_s": 74.71, "steps_per_s": 26615},
+    {"obs_type": "pixels", "num_envs": 4096, "compile_s": 94.92, "steps_per_s": 29207}
+  ],
+  "ppo": {"env": "Craftax-Classic-Symbolic-v1", "num_envs": 1024, "timesteps": 20000000, "wall_s": 553.9, "sps_incl_compile": 36744},
+  "diamond_train": [
+    {"batch_size": 32, "autoregressive_steps": 1, "amp": "fp32", "train_steps_per_s": 4.18, "frames_per_s": 134, "peak_mem_GB": 2.87},
+    {"batch_size": 32, "autoregressive_steps": 4, "amp": "fp32", "train_steps_per_s": 1.04, "frames_per_s": 133, "peak_mem_GB": 10.52},
+    {"batch_size": 64, "autoregressive_steps": 1, "amp": "fp32", "train_steps_per_s": 2.06, "frames_per_s": 132, "peak_mem_GB": 5.68},
+    {"batch_size": 32, "autoregressive_steps": 1, "amp": "fp16", "train_steps_per_s": 5.78, "frames_per_s": 185, "peak_mem_GB": 2.59},
+    {"batch_size": 32, "autoregressive_steps": 4, "amp": "fp16", "train_steps_per_s": 1.48, "frames_per_s": 189, "peak_mem_GB": 9.57},
+    {"batch_size": 64, "autoregressive_steps": 1, "amp": "fp16", "train_steps_per_s": 2.98, "frames_per_s": 191, "peak_mem_GB": 5.10}
+  ],
+  "diamond_params_M": 4.41,
+  "diamond_sample": [
+    {"denoising_steps": 3, "batch_size": 1, "frames_per_s": 19.2},
+    {"denoising_steps": 3, "batch_size": 64, "frames_per_s": 138.5}
+  ],
+  "browser_local": {
+    "machine": "user's Apple Silicon Mac (10 cores), Chrome-based app pane, random weights, rough (pane in background)",
+    "onnxruntime_web": "1.30.0",
+    "webgpu_frames_per_s": [23.0, 26.0],
+    "wasm_threaded_frames_per_s": 7.0,
+    "onnx_size_MB": 14.9
+  }
+}
