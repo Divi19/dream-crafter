@@ -39,13 +39,21 @@ from dreamcrafter.data.build import record_dataset
 dataset_stats = record_dataset("v0", expert_run="ppo_1B_s0", target_steps=5_000_000, episodes_per_shard=1024,
                                git_commit=COMMIT)
 
-# ---- 4. SAVE + RELEASE: upload a copy of this notebook (with all outputs) to Hugging Face, then release the GPU.
+# ---- 4. SAVE + RELEASE: upload a copy of this notebook (with all outputs) to Hugging Face, then ALWAYS release
+#         the GPU (the release is in `finally`: a failed save must never leave a GPU attached and billing).
 import json, datetime
 from google.colab import _message, runtime
 from huggingface_hub import HfApi
-stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d-%H%M%S")
-path = f"/content/colab_runner_{stamp}.ipynb"
-json.dump(_message.blocking_request("get_ipynb", timeout_sec=60)["ipynb"], open(path, "w"))
-HfApi(token=os.environ["HF_WRITE_TOKEN"]).upload_file(path_or_fileobj=path, path_in_repo=f"notebook_runs/colab_runner_{stamp}.ipynb",
-                                                      repo_id="Divi19/dream-crafter-runs", repo_type="dataset")
-print("saved notebook ->", f"notebook_runs/colab_runner_{stamp}.ipynb"); runtime.unassign()
+try:
+    stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d-%H%M%S")
+    path = f"/content/colab_runner_{stamp}.ipynb"
+    nb = (_message.blocking_request("get_ipynb", timeout_sec=60) or {}).get("ipynb")   # None when no browser answers
+    if nb is None:
+        print("could not read the notebook from the browser (not saved); outputs stay visible in this tab")
+    else:
+        json.dump(nb, open(path, "w"))
+        HfApi(token=os.environ["HF_WRITE_TOKEN"]).upload_file(path_or_fileobj=path, path_in_repo=f"notebook_runs/colab_runner_{stamp}.ipynb",
+                                                              repo_id="Divi19/dream-crafter-runs", repo_type="dataset")
+        print("saved notebook ->", f"notebook_runs/colab_runner_{stamp}.ipynb")
+finally:
+    print("releasing the GPU"); runtime.unassign()
