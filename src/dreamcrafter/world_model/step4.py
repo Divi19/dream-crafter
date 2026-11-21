@@ -99,6 +99,25 @@ def side_by_side_gif(dream_frames: np.ndarray, real_frames: np.ndarray, path: pa
     return path
 
 
+class StopRun(RuntimeError):
+    """Raised by a stop rule; the run ends and the cell's `finally:` releases the GPU."""
+
+
+def check_stop_rules(history: list[dict], step: int, max_one_step: float = 8.0, min_step: int = 10_000,
+                     min_drop: float = 0.01) -> str | None:
+    """Auto stop rules for long runs. history: one dict per eval so far (newest last), each with
+    one_step_mae and "tiles" (cold-start long-dream static-tile accuracy at horizon 100).
+      1. one-step error above `max_one_step` at any eval from `min_step` on (the old model sat at ~28);
+      2. long-dream accuracy falling by more than `min_drop` at two evals in a row (dream_v0's collapse)."""
+    cur = history[-1]
+    if step >= min_step and cur["one_step_mae"] > max_one_step:
+        return f"one-step error {cur['one_step_mae']:.1f} > {max_one_step} at step {step}"
+    acc = [h["tiles"] for h in history]
+    if len(acc) >= 3 and acc[-3] - acc[-2] > min_drop and acc[-2] - acc[-1] > min_drop:
+        return f"long-dream tile accuracy fell twice in a row: {acc[-3]:.3f} -> {acc[-2]:.3f} -> {acc[-1]:.3f}"
+    return None
+
+
 def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch: int = 32, ar_steps: int = 4,
           eval_every: int = 5000):
     from dreamcrafter.evals.suite import run_suite
