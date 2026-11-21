@@ -27,10 +27,13 @@ from dreamcrafter.env.seeds import DATA_BASE_SEED, dataset_world_keys
 
 @dataclass
 class Mix:
-    """Fractions of *episodes* (step shares differ because policies live different lengths)."""
-    expert: float = 0.55             # normal start, expert with eps noise
-    random: float = 0.10
-    humanlike: float = 0.15
+    """Fractions of *episodes*. Step shares differ because policies live different lengths: in the
+    dry run (100M expert) random/human-like episodes lasted ~130 steps vs ~350 for the expert, and
+    0.55/0.10/0.15/0.20 gave 86% of steps to the expert. These defaults aim at roughly 45% expert,
+    30% random + human-like, 25% scenario steps; check stats.json after recording and adjust."""
+    expert: float = 0.20             # normal start, expert with eps noise
+    random: float = 0.25
+    humanlike: float = 0.35
     scenario: float = 0.20           # scenarios 1..7, expert (eps) or humanlike policy
     expert_eps: tuple = (0.0, 0.05, 0.1, 0.25)
     humanlike_stick: tuple = (0.5, 0.8)
