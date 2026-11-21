@@ -61,6 +61,9 @@ class DreamConfig:
     # context-noise augmentation: per sample, conditioning frames get N(0, aug^2) with aug ~ U(0, max)
     ctx_aug_max: float = 0.3
     ctx_aug_prob: float = 0.8
+    # residual: diffuse the change from the last context frame instead of the frame itself, so
+    # "nothing changed" is the zero default and the network only has to learn what moves
+    residual: bool = False
 
 
 class InnerModel(nn.Module):
@@ -117,8 +120,10 @@ class DreamDenoiser(nn.Module):
     @torch.no_grad()
     def denoise(self, noisy_next, sigma, obs, act, state, aug):
         out, (_, c_out, c_skip) = self.model_output(noisy_next, sigma, obs, act, state, aug)
-        d = (c_skip * noisy_next + c_out * out).clamp(-1, 1)
-        return ((d + 1) * 127.5).round() / 127.5 - 1      # quantize to 8 bit, as DIAMOND does
+        d = c_skip * noisy_next + c_out * out
+        if self.cfg.residual:                              # a change: quantized once on the final frame
+            return d.clamp(-2, 2)
+        return quantize(d)                                 # quantize to 8 bit, as DIAMOND does
 
     def sample_sigma(self, n, device):
         cfg = self.cfg
@@ -142,21 +147,27 @@ class DreamDenoiser(nn.Module):
             aug = torch.where(torch.rand(B, device=frames.device) < cfg.ctx_aug_prob, aug, torch.zeros_like(aug))
             obs = obs + aug.view(-1, 1, 1, 1) * torch.randn_like(obs)
             nxt = frames[:, i + K]
+            base = all_obs[:, i + K - 1] if cfg.residual else torch.zeros_like(nxt)
+            x0 = nxt - base
             act = actions[:, i:i + K]
             state = states[:, i + K - 1]
             sigma = self.sample_sigma(B, frames.device)
             offset = cfg.sigma_offset_noise * torch.randn(B, 3, 1, 1, device=frames.device)
-            noisy = nxt + offset + torch.randn_like(nxt) * sigma.view(-1, 1, 1, 1)
+            noisy = x0 + offset + torch.randn_like(nxt) * sigma.view(-1, 1, 1, 1)
             out, (c_in, c_out, c_skip) = self.model_output(noisy, sigma, obs, act, state, aug)
-            target = (nxt - c_skip * noisy) / c_out
+            target = (x0 - c_skip * noisy) / c_out
             total = total + ((out - target) ** 2 * mask).sum() / (mask.sum() * 3)   # mean over map pixels
             with torch.no_grad():
-                d = (c_skip * noisy + c_out * out).clamp(-1, 1)
-                d = ((d + 1) * 127.5).round() / 127.5 - 1
+                d = quantize(base + c_skip * noisy + c_out * out)
                 d[..., HUD_TOP:, :] = nxt[..., HUD_TOP:, :]   # HUD comes from the scoreboard, not the dream
                 all_obs[:, i + K] = d
         loss = total / n
         return loss, {"loss_denoise": float(loss.detach())}
+
+
+def quantize(x):
+    """Clamp to [-1, 1] and round to the 256 levels of an 8-bit image."""
+    return ((x.clamp(-1, 1) + 1) * 127.5).round() / 127.5 - 1
 
 
 def build_sigmas(num_steps: int, sigma_min: float = 2e-3, sigma_max: float = 5.0, rho: float = 7.0, device="cpu"):
@@ -174,13 +185,18 @@ def sample_next(denoiser: DreamDenoiser, obs, act, state, steps: int = 3, warm_s
     dev = obs.device
     sigmas = build_sigmas(steps, sigma_max=warm_start or 5.0, device=dev)
     noise = torch.randn(B, 3, H, W, device=dev, generator=generator)
-    x = (last_frame + noise * sigmas[0]) if (warm_start and last_frame is not None) else noise * sigmas[0]
+    residual = denoiser.cfg.residual
+    base = obs[:, -3:] if residual else None             # the last context frame
+    if residual:
+        x = noise * sigmas[0]                              # warm start = "no change" plus noise
+    else:
+        x = (last_frame + noise * sigmas[0]) if (warm_start and last_frame is not None) else noise * sigmas[0]
     aug = torch.full((B,), aug_level, device=dev)
     for s, s_next in zip(sigmas[:-1], sigmas[1:]):
         sig = torch.full((B,), float(s), device=dev)
         den = denoiser.denoise(x, sig, obs, act, state, aug)
         x = x + (x - den) / s * (s_next - s)
-    return x.clamp(-1, 1)
+    return quantize(base + x) if residual else x.clamp(-1, 1)
 
 
 def config_dict(cfg: DreamConfig) -> dict:
