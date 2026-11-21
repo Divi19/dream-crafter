@@ -42,16 +42,39 @@ def get_renderer():
     return lambda state: jnp.clip(jnp.round(render(state)), 0, 255).astype(jnp.uint8)
 
 
+MOB_CLASSES = ["none", "zombie", "cow", "skeleton", "arrow"]
+
+
+def local_mobs(state):
+    """[7, 9] int8 grid: which creature the renderer draws on each visible tile (0 = none),
+    in the renderer's draw order (zombies, cows, skeletons, arrows; later ones win)."""
+    from craftax.craftax_classic.constants import OBS_DIM
+
+    dims = jnp.array(OBS_DIM, dtype=jnp.int32)
+    grid = jnp.zeros(OBS_DIM, dtype=jnp.int8)
+    for cls, mobs in [(1, state.zombies), (2, state.cows), (3, state.skeletons), (4, state.arrows)]:
+        local = mobs.position - state.player_position + dims // 2
+        on = mobs.mask & jnp.all((local >= 0) & (local < dims), axis=-1)
+        r, c = jnp.clip(local[:, 0], 0, dims[0] - 1), jnp.clip(local[:, 1], 0, dims[1] - 1)
+        # write in index order so the last on-screen mob of a type wins, like the renderer's scan
+        def put(g, i):
+            return jnp.where(on[i], g.at[r[i], c[i]].set(cls), g), None
+        grid, _ = jax.lax.scan(put, grid, jnp.arange(local.shape[0]))
+    return grid
+
+
 def labels(state) -> dict:
     """Per-step ground truth read from the game state (all small integers / floats)."""
-    from craftax.craftax_classic.constants import OBS_DIM
+    from craftax.craftax_classic.constants import OBS_DIM, BlockType
 
     inv = state.inventory
     h, w = OBS_DIM
     pos = state.player_position
-    padded = jnp.pad(state.map, max(OBS_DIM), constant_values=-1)
+    # off-map tiles are drawn as OUT_OF_BOUNDS by the renderer, so label them that way
+    padded = jnp.pad(state.map, max(OBS_DIM), constant_values=BlockType.OUT_OF_BOUNDS.value)
     local = jax.lax.dynamic_slice(padded, (pos[0] - h // 2 + max(OBS_DIM), pos[1] - w // 2 + max(OBS_DIM)), (h, w))
     return {
+        "local_mobs": local_mobs(state),
         "inventory": jnp.stack([inv.wood, inv.stone, inv.coal, inv.iron, inv.diamond, inv.sapling,
                                 inv.wood_pickaxe, inv.stone_pickaxe, inv.iron_pickaxe,
                                 inv.wood_sword, inv.stone_sword, inv.iron_sword]).astype(jnp.int8),
