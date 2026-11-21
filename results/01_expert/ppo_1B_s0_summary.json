@@ -1,0 +1,820 @@
+{
+ "note": "Full expert run ppo_1B_s0 on a Colab NVIDIA L4 (~141k steps/s steady; dips in the log are the concurrent dataset dry run and evaluations). 1B steps (999.4M, 15,250 updates) finished in one session; the runtime was later disconnected by Colab's idle timeout after training (the hidden background setup), which only interrupted the chained dataset recording. Metrics here are every 5th chunk. Raw files: HF dataset Divi19/dream-crafter-runs, 01_expert/ppo_1B_s0/.",
+ "run": "ppo_1B_s0",
+ "gpu": "NVIDIA L4",
+ "config": {
+  "total_timesteps": 1000000000,
+  "trained_timesteps": 999424000,
+  "num_envs": 1024,
+  "num_steps": 64,
+  "lr": 0.0002,
+  "anneal_lr": true,
+  "update_epochs": 4,
+  "num_minibatches": 8,
+  "gamma": 0.99,
+  "gae_lambda": 0.8,
+  "layer_size": 512,
+  "seed": 0
+ },
+ "evals": [
+  {
+   "timesteps": 101580800,
+   "score": 63.254086933758586,
+   "return_mean": 16.963279724121094,
+   "length_mean": 524.3125,
+   "success_rates": {
+    "collect_wood": 100.0,
+    "place_table": 99.609375,
+    "eat_cow": 93.75,
+    "collect_sapling": 99.21875,
+    "collect_drink": 89.84375,
+    "make_wood_pickaxe": 99.609375,
+    "make_wood_sword": 97.265625,
+    "place_plant": 98.828125,
+    "defeat_zombie": 97.265625,
+    "collect_stone": 96.875,
+    "place_stone": 93.359375,
+    "eat_plant": 2.734375,
+    "defeat_skeleton": 82.8125,
+    "make_stone_pickaxe": 92.578125,
+    "make_stone_sword": 89.84375,
+    "wake_up": 92.1875,
+    "place_furnace": 94.53125,
+    "collect_coal": 86.71875,
+    "collect_iron": 79.296875,
+    "collect_diamond": 0.78125,
+    "make_iron_pickaxe": 45.703125,
+    "make_iron_sword": 53.515625
+   }
+  },
+  {
+   "timesteps": 203161600,
+   "score": 70.22918087316194,
+   "return_mean": 17.635156631469727,
+   "length_mean": 652.44921875,
+   "success_rates": {
+    "collect_wood": 100.0,
+    "place_table": 100.0,
+    "eat_cow": 99.21875,
+    "collect_sapling": 97.265625,
+    "collect_drink": 88.671875,
+    "make_wood_pickaxe": 98.828125,
+    "make_wood_sword": 99.21875,
+    "place_plant": 97.265625,
+    "defeat_zombie": 99.609375,
+    "collect_stone": 98.046875,
+    "place_stone": 96.484375,
+    "eat_plant": 7.421875,
+    "defeat_skeleton": 87.109375,
+    "make_stone_pickaxe": 97.65625,
+    "make_stone_sword": 94.921875,
+    "wake_up": 90.234375,
+    "place_furnace": 96.875,
+    "collect_coal": 90.234375,
+    "collect_iron": 85.9375,
+    "collect_diamond": 2.34375,
+    "make_iron_pickaxe": 53.125,
+    "make_iron_sword": 73.046875
+   }
+  },
+  {
+   "timesteps": 304742400,
+   "score": 74.67596655153923,
+   "return_mean": 17.88515853881836,
+   "length_mean": 720.8828125,
+   "success_rates": {
+    "collect_wood": 100.0,
+    "place_table": 99.609375,
+    "eat_cow": 98.4375,
+    "collect_sapling": 96.09375,
+    "collect_drink": 92.1875,
+    "make_wood_pickaxe": 99.609375,
+    "make_wood_sword": 98.4375,
+    "place_plant": 96.09375,
+    "defeat_zombie": 98.046875,
+    "collect_stone": 99.21875,
+    "place_stone": 97.265625,
+    "eat_plant": 9.375,
+    "defeat_skeleton": 90.625,
+    "make_stone_pickaxe": 97.265625,
+    "make_stone_sword": 96.484375,
+    "wake_up": 94.140625,
+    "place_furnace": 97.65625,
+    "collect_coal": 89.0625,
+    "collect_iron": 87.890625,
+    "collect_diamond": 7.03125,
+    "make_iron_pickaxe": 59.375,
+    "make_iron_sword": 74.609375
+   }
+  },
+  {
+   "timesteps": 406323200,
+   "score": 76.8037942413547,
+   "return_mean": 18.17422103881836,
+   "length_mean": 773.16015625,
+   "success_rates": {
+    "collect_wood": 100.0,
+    "place_table": 100.0,
+    "eat_cow": 98.046875,
+    "collect_sapling": 96.875,
+    "collect_drink": 92.1875,
+    "make_wood_pickaxe": 100.0,
+    "make_wood_sword": 98.828125,
+    "place_plant": 96.875,
+    "defeat_zombie": 98.828125,
+    "collect_stone": 98.828125,
+    "place_stone": 98.046875,
+    "eat_plant": 7.421875,
+    "defeat_skeleton": 88.671875,
+    "make_stone_pickaxe": 97.65625,
+    "make_stone_sword": 95.703125,
+    "wake_up": 93.359375,
+    "place_furnace": 98.4375,
+    "collect_coal": 93.75,
+    "collect_iron": 92.1875,
+    "collect_diamond": 12.109375,
+    "make_iron_pickaxe": 67.578125,
+    "make_iron_sword": 82.03125
+   }
+  },
+  {
+   "timesteps": 507904000,
+   "score": 78.00092979797027,
+   "return_mean": 18.35781478881836,
+   "length_mean": 803.71875,
+   "success_rates": {
+    "collect_wood": 100.0,
+    "place_table": 99.609375,
+    "eat_cow": 99.21875,
+    "collect_sapling": 95.703125,
+    "collect_drink": 94.53125,
+    "make_wood_pickaxe": 99.609375,
+    "make_wood_sword": 98.828125,
+    "place_plant": 95.703125,
+    "defeat_zombie": 98.828125,
+    "collect_stone": 99.609375,
+    "place_stone": 98.828125,
+    "eat_plant": 5.46875,
+    "defeat_skeleton": 90.234375,
+    "make_stone_pickaxe": 97.265625,
+    "make_stone_sword": 96.484375,
+    "wake_up": 95.3125,
+    "place_furnace": 99.21875,
+    "collect_coal": 94.140625,
+    "collect_iron": 92.1875,
+    "collect_diamond": 19.53125,
+    "make_iron_pickaxe": 70.703125,
+    "make_iron_sword": 84.765625
+   }
+  },
+  {
+   "timesteps": 609484800,
+   "score": 80.83299119711201,
+   "return_mean": 18.52578353881836,
+   "length_mean": 839.140625,
+   "success_rates": {
+    "collect_wood": 100.0,
+    "place_table": 100.0,
+    "eat_cow": 99.609375,
+    "collect_sapling": 93.359375,
+    "collect_drink": 91.796875,
+    "make_wood_pickaxe": 100.0,
+    "make_wood_sword": 99.609375,
+    "place_plant": 93.359375,
+    "defeat_zombie": 97.65625,
+    "collect_stone": 100.0,
+    "place_stone": 99.21875,
+    "eat_plant": 12.5,
+    "defeat_skeleton": 91.40625,
+    "make_stone_pickaxe": 98.828125,
+    "make_stone_sword": 98.046875,
+    "wake_up": 93.75,
+    "place_furnace": 99.609375,
+    "collect_coal": 96.09375,
+    "collect_iron": 95.3125,
+    "collect_diamond": 17.578125,
+    "make_iron_pickaxe": 75.390625,
+    "make_iron_sword": 89.453125
+   }
+  },
+  {
+   "timesteps": 711065600,
+   "score": 84.85855128571545,
+   "return_mean": 18.81875228881836,
+   "length_mean": 965.19921875,
+   "success_rates": {
+    "collect_wood": 100.0,
+    "place_table": 100.0,
+    "eat_cow": 98.828125,
+    "collect_sapling": 96.875,
+    "collect_drink": 93.75,
+    "make_wood_pickaxe": 99.609375,
+    "make_wood_sword": 98.4375,
+    "place_plant": 96.875,
+    "defeat_zombie": 98.046875,
+    "collect_stone": 99.21875,
+    "place_stone": 98.828125,
+    "eat_plant": 22.65625,
+    "defeat_skeleton": 92.1875,
+    "make_stone_pickaxe": 97.265625,
+    "make_stone_sword": 97.65625,
+    "wake_up": 96.09375,
+    "place_furnace": 99.21875,
+    "collect_coal": 95.3125,
+    "collect_iron": 94.53125,
+    "collect_diamond": 25.78125,
+    "make_iron_pickaxe": 81.25,
+    "make_iron_sword": 89.453125
+   }
+  },
+  {
+   "timesteps": 812646400,
+   "score": 85.7445137984834,
+   "return_mean": 18.96718978881836,
+   "length_mean": 1111.09375,
+   "success_rates": {
+    "collect_wood": 100.0,
+    "place_table": 100.0,
+    "eat_cow": 98.828125,
+    "collect_sapling": 96.875,
+    "collect_drink": 96.09375,
+    "make_wood_pickaxe": 100.0,
+    "make_wood_sword": 99.21875,
+    "place_plant": 96.875,
+    "defeat_zombie": 97.65625,
+    "collect_stone": 100.0,
+    "place_stone": 99.21875,
+    "eat_plant": 23.4375,
+    "defeat_skeleton": 89.84375,
+    "make_stone_pickaxe": 98.828125,
+    "make_stone_sword": 98.828125,
+    "wake_up": 98.4375,
+    "place_furnace": 99.609375,
+    "collect_coal": 96.875,
+    "collect_iron": 95.3125,
+    "collect_diamond": 27.734375,
+    "make_iron_pickaxe": 80.859375,
+    "make_iron_sword": 92.1875
+   }
+  },
+  {
+   "timesteps": 914227200,
+   "score": 88.09458711047452,
+   "return_mean": 19.22109603881836,
+   "length_mean": 1207.95703125,
+   "success_rates": {
+    "collect_wood": 100.0,
+    "place_table": 100.0,
+    "eat_cow": 99.21875,
+    "collect_sapling": 98.046875,
+    "collect_drink": 94.921875,
+    "make_wood_pickaxe": 99.609375,
+    "make_wood_sword": 100.0,
+    "place_plant": 98.046875,
+    "defeat_zombie": 98.828125,
+    "collect_stone": 99.609375,
+    "place_stone": 99.21875,
+    "eat_plant": 29.6875,
+    "defeat_skeleton": 94.921875,
+    "make_stone_pickaxe": 98.828125,
+    "make_stone_sword": 98.828125,
+    "wake_up": 96.484375,
+    "place_furnace": 99.609375,
+    "collect_coal": 97.265625,
+    "collect_iron": 95.3125,
+    "collect_diamond": 35.15625,
+    "make_iron_pickaxe": 86.328125,
+    "make_iron_sword": 92.1875
+   }
+  },
+  {
+   "timesteps": 999424000,
+   "score": 87.50739793717489,
+   "return_mean": 19.18203353881836,
+   "length_mean": 1157.97265625,
+   "success_rates": {
+    "collect_wood": 100.0,
+    "place_table": 99.609375,
+    "eat_cow": 98.4375,
+    "collect_sapling": 99.21875,
+    "collect_drink": 95.703125,
+    "make_wood_pickaxe": 99.609375,
+    "make_wood_sword": 99.609375,
+    "place_plant": 99.21875,
+    "defeat_zombie": 99.21875,
+    "collect_stone": 99.609375,
+    "place_stone": 99.609375,
+    "eat_plant": 26.953125,
+    "defeat_skeleton": 96.484375,
+    "make_stone_pickaxe": 98.828125,
+    "make_stone_sword": 97.65625,
+    "wake_up": 96.484375,
+    "place_furnace": 98.828125,
+    "collect_coal": 96.875,
+    "collect_iron": 96.875,
+    "collect_diamond": 33.203125,
+    "make_iron_pickaxe": 82.421875,
+    "make_iron_sword": 93.75
+   }
+  }
+ ],
+ "metrics": [
+  {
+   "timesteps": 3276800,
+   "sps": 45271,
+   "return": 4.843,
+   "train_score": 2.76,
+   "episode_length": 165.3,
+   "entropy": 1.827
+  },
+  {
+   "timesteps": 19660800,
+   "sps": 141417,
+   "return": 12.358,
+   "train_score": 17.191,
+   "episode_length": 359.0,
+   "entropy": 0.797
+  },
+  {
+   "timesteps": 36044800,
+   "sps": 141026,
+   "return": 14.443,
+   "train_score": 26.746,
+   "episode_length": 387.1,
+   "entropy": 0.928
+  },
+  {
+   "timesteps": 52428800,
+   "sps": 141020,
+   "return": 15.828,
+   "train_score": 36.197,
+   "episode_length": 419.7,
+   "entropy": 0.868
+  },
+  {
+   "timesteps": 68812800,
+   "sps": 140912,
+   "return": 16.549,
+   "train_score": 41.925,
+   "episode_length": 470.6,
+   "entropy": 0.84
+  },
+  {
+   "timesteps": 85196800,
+   "sps": 141392,
+   "return": 16.938,
+   "train_score": 45.419,
+   "episode_length": 480.8,
+   "entropy": 0.888
+  },
+  {
+   "timesteps": 101580800,
+   "sps": 141025,
+   "return": 17.075,
+   "train_score": 47.101,
+   "episode_length": 520.8,
+   "entropy": 0.97
+  },
+  {
+   "timesteps": 117964800,
+   "sps": 140877,
+   "return": 17.23,
+   "train_score": 48.41,
+   "episode_length": 533.3,
+   "entropy": 0.997
+  },
+  {
+   "timesteps": 134348800,
+   "sps": 113878,
+   "return": 17.397,
+   "train_score": 49.88,
+   "episode_length": 577.0,
+   "entropy": 1.057
+  },
+  {
+   "timesteps": 150732800,
+   "sps": 141143,
+   "return": 17.492,
+   "train_score": 50.752,
+   "episode_length": 616.5,
+   "entropy": 1.077
+  },
+  {
+   "timesteps": 167116800,
+   "sps": 140853,
+   "return": 17.517,
+   "train_score": 50.863,
+   "episode_length": 599.7,
+   "entropy": 1.059
+  },
+  {
+   "timesteps": 183500800,
+   "sps": 141201,
+   "return": 17.508,
+   "train_score": 51.171,
+   "episode_length": 596.9,
+   "entropy": 1.059
+  },
+  {
+   "timesteps": 199884800,
+   "sps": 141009,
+   "return": 17.627,
+   "train_score": 52.128,
+   "episode_length": 631.6,
+   "entropy": 1.098
+  },
+  {
+   "timesteps": 216268800,
+   "sps": 71470,
+   "return": 17.639,
+   "train_score": 52.147,
+   "episode_length": 602.1,
+   "entropy": 1.108
+  },
+  {
+   "timesteps": 232652800,
+   "sps": 71318,
+   "return": 17.614,
+   "train_score": 52.219,
+   "episode_length": 638.7,
+   "entropy": 1.135
+  },
+  {
+   "timesteps": 249036800,
+   "sps": 135922,
+   "return": 17.679,
+   "train_score": 52.679,
+   "episode_length": 611.3,
+   "entropy": 1.114
+  },
+  {
+   "timesteps": 265420800,
+   "sps": 133259,
+   "return": 17.672,
+   "train_score": 52.561,
+   "episode_length": 617.7,
+   "entropy": 1.133
+  },
+  {
+   "timesteps": 281804800,
+   "sps": 140638,
+   "return": 17.792,
+   "train_score": 53.752,
+   "episode_length": 652.1,
+   "entropy": 1.167
+  },
+  {
+   "timesteps": 298188800,
+   "sps": 140904,
+   "return": 17.885,
+   "train_score": 54.901,
+   "episode_length": 670.1,
+   "entropy": 1.186
+  },
+  {
+   "timesteps": 314572800,
+   "sps": 141579,
+   "return": 17.881,
+   "train_score": 54.72,
+   "episode_length": 675.5,
+   "entropy": 1.204
+  },
+  {
+   "timesteps": 330956800,
+   "sps": 141419,
+   "return": 18.007,
+   "train_score": 55.712,
+   "episode_length": 669.9,
+   "entropy": 1.248
+  },
+  {
+   "timesteps": 347340800,
+   "sps": 141183,
+   "return": 17.968,
+   "train_score": 55.303,
+   "episode_length": 668.9,
+   "entropy": 1.242
+  },
+  {
+   "timesteps": 363724800,
+   "sps": 141037,
+   "return": 17.983,
+   "train_score": 55.998,
+   "episode_length": 699.3,
+   "entropy": 1.261
+  },
+  {
+   "timesteps": 380108800,
+   "sps": 141395,
+   "return": 18.175,
+   "train_score": 57.677,
+   "episode_length": 742.3,
+   "entropy": 1.319
+  },
+  {
+   "timesteps": 396492800,
+   "sps": 141292,
+   "return": 18.034,
+   "train_score": 56.498,
+   "episode_length": 728.5,
+   "entropy": 1.318
+  },
+  {
+   "timesteps": 412876800,
+   "sps": 141039,
+   "return": 18.087,
+   "train_score": 57.153,
+   "episode_length": 716.7,
+   "entropy": 1.303
+  },
+  {
+   "timesteps": 429260800,
+   "sps": 141127,
+   "return": 18.248,
+   "train_score": 58.611,
+   "episode_length": 770.4,
+   "entropy": 1.366
+  },
+  {
+   "timesteps": 445644800,
+   "sps": 140968,
+   "return": 18.039,
+   "train_score": 56.718,
+   "episode_length": 744.0,
+   "entropy": 1.35
+  },
+  {
+   "timesteps": 462028800,
+   "sps": 140979,
+   "return": 18.171,
+   "train_score": 58.011,
+   "episode_length": 778.6,
+   "entropy": 1.371
+  },
+  {
+   "timesteps": 478412800,
+   "sps": 141284,
+   "return": 18.255,
+   "train_score": 58.794,
+   "episode_length": 813.0,
+   "entropy": 1.399
+  },
+  {
+   "timesteps": 494796800,
+   "sps": 139584,
+   "return": 18.269,
+   "train_score": 59.148,
+   "episode_length": 774.6,
+   "entropy": 1.37
+  },
+  {
+   "timesteps": 511180800,
+   "sps": 138611,
+   "return": 18.341,
+   "train_score": 59.747,
+   "episode_length": 839.1,
+   "entropy": 1.409
+  },
+  {
+   "timesteps": 527564800,
+   "sps": 138692,
+   "return": 18.269,
+   "train_score": 58.922,
+   "episode_length": 769.1,
+   "entropy": 1.366
+  },
+  {
+   "timesteps": 543948800,
+   "sps": 134905,
+   "return": 18.372,
+   "train_score": 60.5,
+   "episode_length": 820.8,
+   "entropy": 1.378
+  },
+  {
+   "timesteps": 560332800,
+   "sps": 135707,
+   "return": 18.431,
+   "train_score": 60.857,
+   "episode_length": 814.3,
+   "entropy": 1.359
+  },
+  {
+   "timesteps": 576716800,
+   "sps": 135208,
+   "return": 18.318,
+   "train_score": 59.411,
+   "episode_length": 780.7,
+   "entropy": 1.357
+  },
+  {
+   "timesteps": 593100800,
+   "sps": 139759,
+   "return": 18.383,
+   "train_score": 60.511,
+   "episode_length": 807.1,
+   "entropy": 1.355
+  },
+  {
+   "timesteps": 609484800,
+   "sps": 138051,
+   "return": 18.429,
+   "train_score": 60.985,
+   "episode_length": 830.1,
+   "entropy": 1.38
+  },
+  {
+   "timesteps": 625868800,
+   "sps": 135967,
+   "return": 18.499,
+   "train_score": 61.758,
+   "episode_length": 845.8,
+   "entropy": 1.373
+  },
+  {
+   "timesteps": 642252800,
+   "sps": 137132,
+   "return": 18.591,
+   "train_score": 62.9,
+   "episode_length": 908.5,
+   "entropy": 1.373
+  },
+  {
+   "timesteps": 658636800,
+   "sps": 137375,
+   "return": 18.502,
+   "train_score": 62.017,
+   "episode_length": 843.5,
+   "entropy": 1.351
+  },
+  {
+   "timesteps": 675020800,
+   "sps": 136876,
+   "return": 18.621,
+   "train_score": 63.383,
+   "episode_length": 908.9,
+   "entropy": 1.405
+  },
+  {
+   "timesteps": 691404800,
+   "sps": 138934,
+   "return": 18.626,
+   "train_score": 63.493,
+   "episode_length": 926.6,
+   "entropy": 1.407
+  },
+  {
+   "timesteps": 707788800,
+   "sps": 138372,
+   "return": 18.599,
+   "train_score": 62.905,
+   "episode_length": 913.6,
+   "entropy": 1.389
+  },
+  {
+   "timesteps": 724172800,
+   "sps": 140113,
+   "return": 18.715,
+   "train_score": 64.379,
+   "episode_length": 936.5,
+   "entropy": 1.4
+  },
+  {
+   "timesteps": 740556800,
+   "sps": 141170,
+   "return": 18.751,
+   "train_score": 64.796,
+   "episode_length": 943.8,
+   "entropy": 1.421
+  },
+  {
+   "timesteps": 756940800,
+   "sps": 140573,
+   "return": 18.859,
+   "train_score": 65.784,
+   "episode_length": 966.0,
+   "entropy": 1.406
+  },
+  {
+   "timesteps": 773324800,
+   "sps": 141551,
+   "return": 18.846,
+   "train_score": 65.925,
+   "episode_length": 1036.2,
+   "entropy": 1.455
+  },
+  {
+   "timesteps": 789708800,
+   "sps": 141170,
+   "return": 18.879,
+   "train_score": 66.67,
+   "episode_length": 1075.8,
+   "entropy": 1.441
+  },
+  {
+   "timesteps": 806092800,
+   "sps": 141249,
+   "return": 18.954,
+   "train_score": 67.0,
+   "episode_length": 1070.4,
+   "entropy": 1.435
+  },
+  {
+   "timesteps": 822476800,
+   "sps": 141488,
+   "return": 18.934,
+   "train_score": 67.075,
+   "episode_length": 1076.2,
+   "entropy": 1.44
+  },
+  {
+   "timesteps": 838860800,
+   "sps": 141848,
+   "return": 18.992,
+   "train_score": 68.024,
+   "episode_length": 1129.2,
+   "entropy": 1.443
+  },
+  {
+   "timesteps": 855244800,
+   "sps": 141160,
+   "return": 18.987,
+   "train_score": 67.876,
+   "episode_length": 1144.1,
+   "entropy": 1.468
+  },
+  {
+   "timesteps": 871628800,
+   "sps": 141242,
+   "return": 19.061,
+   "train_score": 68.718,
+   "episode_length": 1139.4,
+   "entropy": 1.444
+  },
+  {
+   "timesteps": 888012800,
+   "sps": 141120,
+   "return": 19.117,
+   "train_score": 69.125,
+   "episode_length": 1140.0,
+   "entropy": 1.452
+  },
+  {
+   "timesteps": 904396800,
+   "sps": 141385,
+   "return": 19.106,
+   "train_score": 68.739,
+   "episode_length": 1155.4,
+   "entropy": 1.472
+  },
+  {
+   "timesteps": 920780800,
+   "sps": 141193,
+   "return": 19.112,
+   "train_score": 69.13,
+   "episode_length": 1207.3,
+   "entropy": 1.505
+  },
+  {
+   "timesteps": 937164800,
+   "sps": 141746,
+   "return": 19.17,
+   "train_score": 69.834,
+   "episode_length": 1192.5,
+   "entropy": 1.471
+  },
+  {
+   "timesteps": 953548800,
+   "sps": 141180,
+   "return": 19.187,
+   "train_score": 69.83,
+   "episode_length": 1188.4,
+   "entropy": 1.503
+  },
+  {
+   "timesteps": 969932800,
+   "sps": 141270,
+   "return": 19.281,
+   "train_score": 71.142,
+   "episode_length": 1271.9,
+   "entropy": 1.52
+  },
+  {
+   "timesteps": 986316800,
+   "sps": 141159,
+   "return": 19.172,
+   "train_score": 69.88,
+   "episode_length": 1210.3,
+   "entropy": 1.497
+  },
+  {
+   "timesteps": 999424000,
+   "sps": 141778,
+   "return": 19.203,
+   "train_score": 70.315,
+   "episode_length": 1281.2,
+   "entropy": 1.527
+  }
+ ],
+ "policy_file": "01_expert/ppo_1B_s0/policy/policy_15250.msgpack"
+}
