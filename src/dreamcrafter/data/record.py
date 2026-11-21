@@ -21,6 +21,26 @@ from dreamcrafter.env.policies import choose_action
 ACTION_FOLD = 2**31 - 2  # policy randomness: fold_in(fold_in(episode_key, ACTION_FOLD), t)
 
 
+def step_fingerprint(position, direction, inventory, vitals):
+    """uint32 summary of one step's player state (position, facing, inventory, vitals)."""
+    f = position[0].astype(jnp.uint32) * 64 + position[1].astype(jnp.uint32)
+    f = f * 8 + jnp.asarray(direction, jnp.uint32)
+    for x in list(inventory) + list(vitals):
+        f = f * 33 + jnp.asarray(x, jnp.uint32)
+    return f
+
+
+def fold_fingerprint(h, f):
+    return h * jnp.uint32(1_000_003) + f + jnp.uint32(0x9E3779B9)
+
+
+def state_fingerprint(state):
+    from dreamcrafter.data.replay import labels
+
+    lb = labels(state)
+    return step_fingerprint(lb["position"], lb["direction"], lb["inventory"], lb["vitals"])
+
+
 @struct.dataclass
 class EpisodeSpec:
     """Per-episode settings, each an array of shape [B]."""
@@ -37,7 +57,8 @@ class EpisodeSpec:
 def make_recorder(max_steps: int, expert_apply=None):
     """Returns jitted record(spec, expert_params) -> dict of numpy-able arrays:
     actions [B, max_steps] int8 (valid up to length), length [B], terminated [B],
-    return_ [B], achievements [B, 22], final_position [B, 2]."""
+    return_ [B], achievements [B, 22], final_position [B, 2], fingerprint [B] uint32 (rolling hash of
+    the player state after every step, see step_fingerprint)."""
     prepare()
     env, params = get_env()
 
@@ -47,7 +68,7 @@ def make_recorder(max_steps: int, expert_apply=None):
         akey = jax.random.fold_in(episode_key, ACTION_FOLD)
         carry0 = dict(state=state, obs=obs, prev=jnp.int32(0), alive=jnp.bool_(True), length=jnp.int32(0),
                       ret=jnp.float32(0), terminated=jnp.bool_(False),
-                      ach=state.achievements, pos=state.player_position)
+                      ach=state.achievements, pos=state.player_position, fp=jnp.uint32(0))
 
         def body(c, t):
             a = choose_action(jax.random.fold_in(akey, t), c["obs"], c["prev"], policy, eps, stick, idle,
@@ -62,12 +83,13 @@ def make_recorder(max_steps: int, expert_apply=None):
                 terminated=c["terminated"] | (alive & done),
                 ach=jnp.where(alive, s.achievements, c["ach"]),
                 pos=jnp.where(alive, s.player_position, c["pos"]),
+                fp=jnp.where(alive, fold_fingerprint(c["fp"], state_fingerprint(s)), c["fp"]),
             )
             return nc, jnp.where(alive, a, 0).astype(jnp.int8)
 
         c, actions = jax.lax.scan(body, carry0, jnp.arange(max_steps))
         return dict(actions=actions, length=c["length"], terminated=c["terminated"], return_=c["ret"],
-                    achievements=c["ach"], final_position=c["pos"])
+                    achievements=c["ach"], final_position=c["pos"], fingerprint=c["fp"])
 
     vm = jax.vmap(one, in_axes=(0, 0, 0, 0, 0, 0, 0, 0, None))
 
@@ -96,3 +118,32 @@ def verify_episode(world_key, episode_key, scenario, actions, length, terminated
     }
     checks["ok"] = all(checks.values())
     return checks
+
+
+def make_batch_verifier(max_steps: int):
+    """Returns verify(world_keys, episode_keys, scenario, actions[B, max_steps], length, terminated,
+    return_, achievements, final_position, fingerprint) -> bool[B], replaying all episodes in one vmapped call
+    (actions padded with NOOP after the episode ends; only steps < length are compared)."""
+    from dreamcrafter.data.replay import replay
+
+    prepare()
+
+    def one(wk, ek, sc, actions, length, terminated, ret, ach, pos, fp):
+        out = replay(wk, ek, actions.astype(jnp.int32), sc, render=False)
+        t = jnp.arange(max_steps)
+        done = out["done"]
+        no_early = ~jnp.any(done & (t < length - 1))
+        term_ok = jnp.where(length > 0, done[jnp.maximum(length - 1, 0)] == terminated, True)
+        ret_ok = jnp.abs(jnp.sum(out["reward"] * (t < length)) - ret) < 1e-4
+        ach_ok = jnp.all(out["achievements"][length] == ach)
+        pos_ok = jnp.all(out["position"][length] == pos)
+        steps = jax.vmap(step_fingerprint)(out["position"][1:], out["direction"][1:], out["inventory"][1:], out["vitals"][1:])
+
+        def fold(h, x):
+            f, live = x
+            return jnp.where(live, fold_fingerprint(h, f), h), None
+
+        h, _ = jax.lax.scan(fold, jnp.uint32(0), (steps, t < length))
+        return no_early & term_ok & ret_ok & ach_ok & pos_ok & (h == fp)
+
+    return jax.jit(jax.vmap(one))
