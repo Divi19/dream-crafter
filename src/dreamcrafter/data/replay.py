@@ -8,6 +8,12 @@ episode is fully determined by:
     episode_key -> all in-episode randomness
     actions     -> what the player did
 Frames and labels can then be regenerated on demand instead of stored.
+
+Exactness: the game state (map, creatures, player, inventory, vitals, achievements) is
+reproduced exactly on any device. Pixels are exact for the same compiled program on the same
+device type; across devices (CPU vs GPU) or differently compiled programs (e.g. full replay vs
+the windowed renderer in dreamcrafter.data.frames) the night shading can differ by +-1 in a few
+pixels, because it is computed in float32 and rounded.
 """
 
 from __future__ import annotations
