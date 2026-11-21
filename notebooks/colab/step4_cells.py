@@ -1,6 +1,10 @@
 # Step 4 cells for the visible Colab runner (cell 1 SETUP with REF = "step4/dream", plus the DIAMOND clone).
 
-# ---- 1. SETUP additions: DIAMOND at the pinned commit (its network blocks are reused)
+# ---- 1. SETUP additions. Memory: set these BEFORE jax is imported, or JAX keeps the ~16 GB it used
+#         to build the frame cache and the dream training runs out of GPU memory (seen on an L4):
+os.environ["XLA_PYTHON_CLIENT_ALLOCATOR"] = "platform"
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+#         DIAMOND at the pinned commit (its network blocks are reused):
 DIAMOND = pathlib.Path("/content/third_party/diamond")
 if not DIAMOND.exists():
     subprocess.run(["git", "clone", "-q", "https://github.com/eloialonso/diamond", str(DIAMOND)], check=True)
