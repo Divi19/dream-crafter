@@ -17,4 +17,9 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-21 | Step 3: eval-v0 recording, referee v0 (train + test), test validation, diagnosis, referee v1 (train + test), re-validation | L4 | ~1.7 h | ~3 (estimate) | Referee v1: 99.64% held-out tile accuracy; tests validated |
 | 2026-11-21 | Fresh runtime auto-reconnected after a session reset; used only to save the notebook, then released | L4 | ~12 min | ~0.35 | - |
 
-**Total used:** ~11.5-14.5 units (estimates; check Colab's resource panel for the exact figure)
+| 2026-11-21 | Step 4: frame cache (1.5M frames) + dream_check (1,500 steps) + dream_v0 (stopped by the user after it collapsed; ran ~12.5k+ steps, then kept running) | L4 | ~3-5 h (estimate; includes the time it ran on after collapsing) | ~5-9 (estimate) | Failed: quality peaked at 7.5k steps, then collapsed |
+| 2026-11-21 | Precision test, first attempt (session stopped during the cache build) | L4 | ~15 min | ~0.4 (estimate) | No result |
+| 2026-11-21 | Precision test: fp32 vs bf16, 1,500 steps each (+ ~5 min idle after the notebook save failed, then released by hand) | L4 | ~50 min | ~1.4 | Precision ruled out (both ~27-28 one-step error vs 4.1 for copying) |
+| 2026-11-22 | Check run of the residual fix: 10k steps + bulk dream speed; released itself | L4 | ~85 min | ~2.4 | Fixed: one-step error 3.9 at 10k steps (copying 4.1; old model ~28). Bulk dream speed 230 frames/s |
+
+**Total used:** ~21-28 units (estimates; check Colab's resource panel for the exact figure)
