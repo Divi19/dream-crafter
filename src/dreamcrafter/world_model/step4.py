@@ -2,8 +2,8 @@
 
     cache = prepare_cache(max_frames=1_500_000)                   # dataset v0 -> /content/cache (local disk)
     referee, shards_eval = load_referee_and_eval()
-    train(run="dream_v0", steps=40_000, cache=cache, referee=referee, shards_eval=shards_eval)
-    final_eval("dream_v0", referee, shards_eval)                  # full suite incl. 1000-step dreams + clips
+    train(run="dream_v1", steps=60_000, cache=cache, referee=referee, shards_eval=shards_eval, eval_every=10_000)
+    final_eval("dream_v1", den, sb, referee, shards_eval)        # full suite incl. 1000-step dreams + clips
 """
 
 from __future__ import annotations
