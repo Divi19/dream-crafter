@@ -93,4 +93,16 @@ def replay(world_key, episode_key, actions, render: bool = True):
     return out
 
 
-replay_jit = jax.jit(replay, static_argnames=("render",))
+_replay_jit = jax.jit(replay, static_argnames=("render",))
+
+
+def prepare() -> None:
+    """Build the env and renderer outside of jit. On a fresh machine Craftax processes and
+    caches its textures on first use, which cannot happen while tracing."""
+    get_env()
+    get_renderer()
+
+
+def replay_jit(world_key, episode_key, actions, render: bool = True):
+    prepare()
+    return _replay_jit(world_key, episode_key, actions, render=render)
