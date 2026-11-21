@@ -1,0 +1,156 @@
+"""Step 4 pipeline, one function per Colab cell. Results go to the private HF runs repo, 04_dream/<run>/.
+
+    cache = prepare_cache(max_frames=1_500_000)                   # dataset v0 -> /content/cache (local disk)
+    referee, shards_eval = load_referee_and_eval()
+    train(run="dream_v0", steps=40_000, cache=cache, referee=referee, shards_eval=shards_eval)
+    final_eval("dream_v0", referee, shards_eval)                  # full suite incl. 1000-step dreams + clips
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import shutil
+import time
+
+import numpy as np
+import torch
+
+HF_RUNS = "Divi19/dream-crafter-runs"
+WORK = pathlib.Path("/content/runs/04_dream")
+CACHE = pathlib.Path("/content/cache/v0")
+
+
+def _token():
+    return os.environ["HF_WRITE_TOKEN"]
+
+
+def prepare_cache(max_frames: int = 1_500_000, out: pathlib.Path = CACHE, seed: int = 0) -> pathlib.Path:
+    from dreamcrafter.data.cache import build_cache
+    from dreamcrafter.evals.step3 import load_shards
+
+    free = shutil.disk_usage("/content").free / 1e9
+    need = max_frames * 63 * 63 * 3 / 1e9 * 1.05
+    print(f"disk free {free:.0f} GB, cache needs ~{need:.0f} GB", flush=True)
+    if need > free - 10:
+        raise RuntimeError("not enough local disk for the cache; lower max_frames")
+    if (out / "meta.json").exists():
+        meta = json.loads((out / "meta.json").read_text())
+        print(f"cache already built: {meta['n_frames']:,} frames", flush=True)
+        return out
+    build_cache(load_shards("v0"), out, max_frames=max_frames, seed=seed, log=lambda m: print(m, flush=True))
+    return out
+
+
+def load_referee_and_eval(run: str = "referee_v1"):
+    from huggingface_hub import hf_hub_download
+
+    from dreamcrafter.evals.step3 import load_shards
+    from dreamcrafter.referee.train import load_referee
+
+    p = hf_hub_download(HF_RUNS, f"03_referee/{run}/referee.pt", repo_type="dataset", token=_token())
+    return load_referee(p, device="cuda"), load_shards("eval-v0")
+
+
+def make_cases(shards_eval, context: int = 4, horizon: int = 100, n_episodes: int = 16, worlds_per: int = 4,
+               per_action: int = 8):
+    from dreamcrafter.evals.cases import action_cases, episode_cases, out_and_back_cases
+
+    return {"out_and_back": out_and_back_cases(context, worlds_per=worlds_per),
+            "episodes": episode_cases(shards_eval[0], context, horizon=horizon, n=n_episodes),
+            "actions": action_cases(shards_eval[0], context, per_action=per_action)}
+
+
+def summarize(r: dict) -> str:
+    h = r["long_dream"]["horizon"]
+    return (f"out&back {r['out_and_back']['static_tile_acc']:.3f} | "
+            + " | ".join(f"h{k}: tiles {v['static_tile_acc']:.3f} inv {v['inventory_exact']:.2f}" for k, v in h.items())
+            + f" | fake diamonds/1k {r['long_dream']['made_up_diamond_tiles_per_1k']:.1f}"
+            + f" | actions {r['action_response']['all_correct']:.3f}")
+
+
+def side_by_side_gif(dream_frames: np.ndarray, real_frames: np.ndarray, path: pathlib.Path, scale: int = 4, fps: int = 8):
+    """Dream (left) next to the real game (right) for the same actions."""
+    import imageio.v2 as imageio
+
+    T = min(len(dream_frames), len(real_frames))
+    gap = np.full((63, 3, 3), 255, np.uint8)
+    frames = [np.concatenate([dream_frames[t], gap, real_frames[t]], 1).repeat(scale, 0).repeat(scale, 1) for t in range(T)]
+    imageio.mimsave(path, frames, duration=1 / fps, loop=0)
+    return path
+
+
+def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch: int = 32, ar_steps: int = 4,
+          eval_every: int = 5000):
+    from dreamcrafter.evals.suite import run_suite
+    from dreamcrafter.hub import HubMirror
+    from dreamcrafter.world_model.dream import DreamModel
+    from dreamcrafter.world_model.train import TrainConfig, train_dream
+
+    run_dir = WORK / run
+    mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token(), log=lambda m: print(m, flush=True))
+    # resume: pull the newest checkpoint + logs from the Hub if this machine has none
+    if not (run_dir / "checkpoint.pt").exists():
+        files = mirror.list_remote()
+        from huggingface_hub import hf_hub_download
+        for f in files:
+            if f.endswith(("/checkpoint.pt", "/config.json", "/metrics.jsonl", "/train.log")):
+                local = run_dir / f[len(f"04_dream/{run}/"):]
+                local.parent.mkdir(parents=True, exist_ok=True)
+                local.write_bytes(pathlib.Path(hf_hub_download(HF_RUNS, f, repo_type="dataset", token=_token())).read_bytes())
+        if (run_dir / "checkpoint.pt").exists():
+            print("hub: resuming from the uploaded checkpoint", flush=True)
+    cases = make_cases(shards_eval)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    log_file = open(run_dir / "train.log", "a")
+
+    def log(m):
+        line = f"[{time.strftime('%H:%M:%S')}] {m}"
+        print(line, flush=True)
+        if log_file:
+            log_file.write(line + "\n"); log_file.flush()
+
+    def eval_fn(den, sb, step):
+        t0 = time.time()
+        res = {}
+        for name, dm in [("cold", DreamModel(den, sb, steps=3)), ("warm", DreamModel(den, sb, steps=3, warm_start=1.0))]:
+            res[name] = run_suite(dm, referee, cases, device="cuda")
+            log(f"eval @ {step} [{name} start] {summarize(res[name])}")
+        # a short side-by-side clip (dream vs real) from the first long-dream case
+        ec = cases["episodes"]
+        dream, _ = DreamModel(den, sb, steps=3).dream(ec["real"]["frame"][:1, :4],
+                                                      np.concatenate([ec["real"]["vitals"][:1, 3], ec["real"]["inventory"][:1, 3]], -1).clip(0, 9),
+                                                      ec["actions"][:1])
+        gif = side_by_side_gif(dream[0], ec["real"]["frame"][0, 4:], run_dir / f"clip_{step}.gif")
+        mirror.upload([gif])
+        log(f"eval took {time.time() - t0:.0f}s")
+        return res
+
+    tc = TrainConfig(run=run, steps=steps, batch=batch, ar_steps=ar_steps, eval_every=eval_every)
+    return train_dream(tc, cache, run_dir, eval_fn=eval_fn, on_save=lambda p: mirror.upload(p), log=log)
+
+
+def final_eval(run: str, den, sb, referee, shards_eval, n_episodes: int = 32):
+    """Full suite with 1000-step dreams (cold and warm start) + several side-by-side clips."""
+    from dreamcrafter.evals.suite import run_suite
+    from dreamcrafter.hub import HubMirror
+    from dreamcrafter.world_model.dream import DreamModel
+
+    run_dir = WORK / run
+    mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token())
+    cases = make_cases(shards_eval, horizon=1000, n_episodes=n_episodes, worlds_per=8, per_action=16)
+    res = {}
+    for name, dm in [("cold", DreamModel(den, sb, steps=3)), ("warm", DreamModel(den, sb, steps=3, warm_start=1.0))]:
+        t0 = time.time()
+        res[name] = run_suite(dm, referee, cases, device="cuda")
+        print(f"final [{name} start] {summarize(res[name])} ({time.time() - t0:.0f}s)", flush=True)
+    out = run_dir / "final_eval.json"
+    out.write_text(json.dumps(res, indent=1, default=float))
+    ec, gifs = cases["episodes"], []
+    st = np.concatenate([ec["real"]["vitals"][:4, 3], ec["real"]["inventory"][:4, 3]], -1).clip(0, 9)
+    dream, _ = DreamModel(den, sb, steps=3).dream(ec["real"]["frame"][:4, :4], st, ec["actions"][:4, :300 + 3])
+    for i in range(4):
+        gifs.append(side_by_side_gif(dream[i], ec["real"]["frame"][i, 4:], run_dir / f"final_clip_{i}.gif"))
+    mirror.upload([out, *gifs])
+    return res
