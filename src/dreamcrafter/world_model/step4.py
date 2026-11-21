@@ -70,6 +70,24 @@ def summarize(r: dict) -> str:
             + f" | actions {r['action_response']['all_correct']:.3f}")
 
 
+@torch.no_grad()
+def one_step_mae(den, case, steps: int = 3) -> float:
+    """Mean absolute pixel error (0-255, map rows) of one-step predictions from real context frames.
+    The cheapest health check of the denoiser: a frozen copy of the last frame scores ~10-20."""
+    from dreamcrafter.world_model.dream import to_model, to_u8
+    from dreamcrafter.world_model.model import sample_next
+
+    K = 4
+    real = case["real"]
+    n = len(real["frame"])
+    st = torch.as_tensor(np.concatenate([real["vitals"][:, K - 1], real["inventory"][:, K - 1]], -1).clip(0, 9), device="cuda").long()
+    ctx = to_model(real["frame"][:, :K].copy(), "cuda").reshape(n, 3 * K, 63, 63)
+    act = torch.as_tensor(case["actions"][:, :K], device="cuda").long()
+    pred = to_u8(sample_next(den.eval(), ctx, act, st, steps=steps))
+    den.train()
+    return float(np.abs(pred[:, :49].astype(int) - real["frame"][:, K, :49].astype(int)).mean())
+
+
 def side_by_side_gif(dream_frames: np.ndarray, real_frames: np.ndarray, path: pathlib.Path, scale: int = 4, fps: int = 8):
     """Dream (left) next to the real game (right) for the same actions."""
     import imageio.v2 as imageio
@@ -113,7 +131,8 @@ def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch
 
     def eval_fn(den, sb, step):
         t0 = time.time()
-        res = {}
+        res = {"one_step_mae": one_step_mae(den, cases["episodes"])}
+        log(f"eval @ {step} one-step pixel error (map rows, 0-255): {res['one_step_mae']:.1f}")
         for name, dm in [("cold", DreamModel(den, sb, steps=3)), ("warm", DreamModel(den, sb, steps=3, warm_start=1.0))]:
             res[name] = run_suite(dm, referee, cases, device="cuda")
             log(f"eval @ {step} [{name} start] {summarize(res[name])}")
