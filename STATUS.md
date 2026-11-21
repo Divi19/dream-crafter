@@ -2,27 +2,24 @@
 
 _Last updated: 2026-11-20_
 
-**Current step:** 1 + 2. The 1B expert (`ppo_1B_s0`, L4) is training; when it ends, Colab automatically records the v0 dataset (5M steps) with it, uploads, and releases the GPU.
+**Current step:** Steps 1 and 2 done and merged. Next: Step 3 (referee + evaluation tests), waiting for plan approval.
 
 ## Done
-- Step 0: setup + T4 benchmark (`reports/00_setup.ipynb`), merged.
-- Step 1 code + 100M test run (`reports/01_expert.ipynb`, branch `step1/expert-ppo`): held-out score ~60%, iron pickaxe 42-47%.
-- Step 2 code (branch `step2/recorder`):
-  - exact replay from (world key, episode key, scenario, actions); CPU and GPU agree exactly on game state, but frames differ at float rounding (light level / night shading), so training frames are rendered on GPU;
-  - dream controls (make night, spawn zombie, drop diamond) and 8 rare-event start scenarios;
-  - policies (noisy expert, random, human-like), batched recorder, per-step trajectory fingerprint + batched replay verifier (catches tampered actions);
-  - dataset shards (keys + actions only, ~2 bytes/step), recording notebook, dry run on Colab: 768/768 episodes verified;
-  - fixed-tick human play recorder `scripts/play_and_record.py`.
+- Step 0: setup + T4 benchmark (`reports/00_setup.ipynb`).
+- Step 1: PPO expert (`reports/01_expert.ipynb`). 1B-step run `ppo_1B_s0` on an L4: held-out Crafter score 88% (914M) / 87.5% (1B), iron pickaxe 82-86%, iron sword 94%, diamond 33-35%.
+- Step 2: dataset v0 (`reports/02_dataset.ipynb`): 5.02M steps, 19,456 episodes, all replay-verified; stored as keys + actions in the private HF dataset `Divi19/dream-crafter-data`. Dream controls, 8 scenarios, noisy expert / random / human-like play. Human play recorder ready (`scripts/play_and_record.py`).
+- Colab now runs through visible notebook cells (`notebooks/colab/runner_cells.py`); the hidden background setup was dropped after an idle-timeout disconnect.
 
 ## Running
-- `ppo_1B_s0` on L4 (~141k steps/s), then chained v0 dataset recording, then GPU release. Keep the Colab tab open.
+- Nothing. GPU released.
 
 ## Waiting on the user
-- Human play sessions with `scripts/play_and_record.py` (you and friends), when ready.
+- Approve the Step 3 plan.
+- Human play sessions (you and friends) with `scripts/play_and_record.py`, whenever convenient (for dataset v1).
 - Whether to delete the `dryrun/` test folder in the HF data repo.
 - Confirm Colab compute-unit expiry date. Optional: W&B yes/no.
 
 ## Latest results
-- Expert 1B run, held-out evals: 102M score 63.3% (iron pickaxe 46%), 203M 70.2% (53%), 305M 74.7% (59%, diamond 7%).
-- L4 vs T4 for PPO: ~141k vs ~44-49k steps/s.
-- Compute used so far: ~4-5 units (estimate).
+- Expert evals: 102M 63.3%, 406M 76.8%, 711M 84.9%, 914M 88.1%, 999M 87.5%.
+- Dataset v0 steps: expert 66%, human-like 22%, random 13%; scenarios 24%; 32,662 dream-control events; median episode 162 steps, all episodes end in death.
+- Compute used so far: ~8-11 units (estimate).
