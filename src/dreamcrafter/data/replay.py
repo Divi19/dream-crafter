@@ -67,12 +67,21 @@ def labels(state) -> dict:
     }
 
 
-def replay(world_key, episode_key, actions, render: bool = True):
+def reset(world_key, episode_key, scenario_id=0):
+    """Generate the world and apply the episode's scenario edit (0 = none)."""
+    from dreamcrafter.env.scenarios import apply_scenario, scenario_key
+
+    env, params = get_env()
+    _, state = env.reset(world_key, params)
+    return apply_scenario(state, jnp.asarray(scenario_id, jnp.int32), scenario_key(episode_key), params)
+
+
+def replay(world_key, episode_key, actions, scenario_id=0, render: bool = True):
     """Replays one episode. actions: int32 [T], 0-16 game actions, 17-19 dream controls. Returns dict of arrays with leading dim T+1
     (index 0 = state after reset, index t = state after action t-1), plus reward/done [T]."""
     env, params = get_env()
     rend = get_renderer()
-    _, state0 = env.reset(world_key, params)
+    state0 = reset(world_key, episode_key, scenario_id)
 
     def observe(state):
         out = labels(state)
@@ -105,6 +114,6 @@ def prepare() -> None:
     get_renderer()
 
 
-def replay_jit(world_key, episode_key, actions, render: bool = True):
+def replay_jit(world_key, episode_key, actions, scenario_id=0, render: bool = True):
     prepare()
-    return _replay_jit(world_key, episode_key, actions, render=render)
+    return _replay_jit(world_key, episode_key, actions, scenario_id, render=render)
