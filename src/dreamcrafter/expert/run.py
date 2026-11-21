@@ -43,6 +43,10 @@ def run(run_name: str, root: str = "/content/runs/01_expert", hf_repo: str | Non
             mirror.upload(list(paths) + [run_dir / "train.log"])
             mirror.prune_checkpoints(keep=2)
 
+    def on_progress(paths):
+        if mirror:
+            mirror.upload(paths, tries=1)
+
     eval_fn = partial(evaluate, num_episodes=eval_episodes)
     return train(cfg, run_dir, ckpt_every_s=ckpt_every_s, eval_every_steps=eval_every_steps,
-                 eval_fn=eval_fn, on_save=on_save, log=log)
+                 eval_fn=eval_fn, on_save=on_save, on_progress=on_progress, log=log)
