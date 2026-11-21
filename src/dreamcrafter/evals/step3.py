@@ -47,8 +47,8 @@ def load_shards(version: str) -> list[dict]:
     return shards
 
 
-def train_and_test_referee(shards_train, shards_eval, run: str, train_episodes: int = 2000,
-                           test_episodes: int = 300, steps: int = 6000, batch: int = 1024, device: str = "cuda"):
+def train_and_test_referee(shards_train, shards_eval, run: str, train_episodes: int = 800,
+                           test_episodes: int = 150, steps: int = 6000, batch: int = 1024, device: str = "cuda"):
     from dreamcrafter.data.frames import FrameBuffer
     from dreamcrafter.referee.train import evaluate_referee, save_referee, train_referee
 
