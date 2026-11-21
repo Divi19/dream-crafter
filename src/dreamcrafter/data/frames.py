@@ -121,11 +121,15 @@ class FrameBuffer:
 
     @classmethod
     def build(cls, shards: list[dict], n_episodes: int, seed: int = 0, frame_budget: int = 150_000,
-              log=print) -> "FrameBuffer":
+              weight_by_length: bool = True, log=print) -> "FrameBuffer":
         rng = np.random.default_rng(seed)
         ep = {k: np.concatenate([s[k] for s in shards]) for k in ["world_keys", "episode_keys", "scenario", "length"]}
         acts = [s["actions_flat"][s["offsets"][i]:s["offsets"][i + 1]] for s in shards for i in range(len(s["length"]))]
-        pick = rng.choice(len(acts), size=min(n_episodes, len(acts)), replace=False)
+        # episodes chosen in proportion to their length, so every *frame* of the dataset is equally
+        # likely (uniform episodes would over-represent short games and under-represent the rich
+        # inventories of long ones)
+        p = ep["length"].astype(np.float64) / ep["length"].sum()
+        pick = rng.choice(len(acts), size=min(n_episodes, len(acts)), replace=False, p=p if weight_by_length else None)
         chunks = {k: [] for k in cls.KEYS}
         bucket_of = np.searchsorted(np.array(BUCKETS), ep["length"][pick])   # smallest bucket >= length
         for bi, bucket in enumerate(BUCKETS):
