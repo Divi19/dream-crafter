@@ -23,7 +23,11 @@ LABEL_KEYS = ["local_map", "local_mobs", "inventory", "vitals", "direction", "sl
 
 
 def to_torch(batch: dict, device) -> tuple[torch.Tensor, dict]:
-    """Window batch (jax, [B, W+1, ...]) -> valid frames and labels as torch [N, ...]."""
+    """Batch -> frames and labels as torch [N, ...]. Accepts FrameBuffer batches ([N, ...] numpy)
+    or WindowSampler batches ([B, W+1, ...] jax, only `valid` frames kept)."""
+    if "valid" not in batch:
+        frames = torch.as_tensor(np.ascontiguousarray(batch["frame"]), device=device)
+        return frames, {k: torch.as_tensor(np.ascontiguousarray(batch[k]), device=device) for k in LABEL_KEYS}
     b = jax.device_get({k: batch[k] for k in ["frame", "valid"] + LABEL_KEYS})
     v = np.asarray(b["valid"]).reshape(-1)
     flat = lambda a: np.asarray(a).reshape(-1, *np.asarray(a).shape[2:])[v]  # noqa: E731
@@ -53,7 +57,7 @@ def train_referee(sampler, steps: int = 4000, lr: float = 2e-3, device: str = "c
         if step % log_every == 0 or step == steps:
             with torch.no_grad():
                 tile_acc = (out["block"].argmax(1) == lab["local_map"].long()).float().mean().item()
-            rec = {"step": step, "loss": float(loss), "tile_acc": tile_acc, "frames": len(frames),
+            rec = {"step": step, "loss": loss.item(), "tile_acc": tile_acc, "frames": len(frames),
                    "sec": round(time.time() - t0, 1), **{f"loss_{k}": v for k, v in parts.items()}}
             history.append(rec)
             log(f"step {step}/{steps} | loss {rec['loss']:.4f} | train tile acc {tile_acc:.4f} | {rec['sec']:.0f}s")
