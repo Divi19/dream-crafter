@@ -1,30 +1,40 @@
-"""Builds a notebook file from Python cell definitions: python scripts/build/<this>.py <output.ipynb>"""
+"""Builds reports/01_expert.ipynb from results/01_expert/*_summary.json: python scripts/build/build_report01.py <output.ipynb>"""
 import sys
+
 import nbformat as nbf
 
 M, C = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
 nb = nbf.v4.new_notebook()
 nb.cells = [
-M("""# Step 1 report: PPO expert, 100M-step test run
+M("""# Step 1 report: PPO expert
 
-**What:** our resumable PPO (`dreamcrafter.expert`, adapted from Craftax_Baselines) on Craftax-Classic, symbolic obs, baseline hyperparameters, 1024 envs, Colab **T4**.
-**Why a short run first:** check checkpoint/resume, held-out evaluation and uploads work end to end before a long run.
-**Data:** `results/01_expert/ppo_100M_s0_summary.json`; full raw files in the private HF dataset `Divi19/dream-crafter-runs` under `01_expert/ppo_100M_s0/`.
-**Evaluation:** 256 held-out worlds (`dreamcrafter.env.seeds.eval_world_keys`), one full episode each, stochastic policy. Crafter score = geometric mean of the 22 success rates (+1% offset)."""),
+**What:** our resumable PPO (`dreamcrafter.expert`, adapted from Craftax_Baselines) on Craftax-Classic, symbolic observations, baseline hyperparameters, 1024 envs.
+**Runs:** `ppo_100M_s0` (test run, Colab T4) and `ppo_1B_s0` (full run, Colab L4).
+**Evaluation:** 256 held-out worlds (`dreamcrafter.env.seeds.eval_world_keys`), one full episode each, stochastic policy. Crafter score = geometric mean of the 22 success rates (+1% offset).
+**Data:** `results/01_expert/*_summary.json`; raw files in the private HF dataset `Divi19/dream-crafter-runs` under `01_expert/<run>/`."""),
 C("""import json, pandas as pd, matplotlib.pyplot as plt
 from pathlib import Path
-s = json.loads(Path("../results/01_expert/ppo_100M_s0_summary.json").read_text())
-m = pd.DataFrame(s["metrics"]); m["M"] = m.timesteps / 1e6
-print(s["note"])"""),
+runs = {p.stem.replace("_summary", ""): json.loads(p.read_text()) for p in sorted(Path("../results/01_expert").glob("*_summary.json"))}
+for name, s in runs.items():
+    print(f"{name}: {s['note']}\\n")"""),
 M("## Training curves"),
 C("""fig, ax = plt.subplots(1, 4, figsize=(16, 3.2))
-for a, col, title in zip(ax, ["return", "train_score", "episode_length", "sps"],
-                         ["episode return", "train score %", "episode length", "steps / s"]):
-    a.plot(m.M, m[col], color="#3b6fb6"); a.set_title(title); a.set_xlabel("M steps")
-for a in ax: a.axvline(26.2, color="#aaa", ls="--", lw=1)
-ax[0].text(27, m["return"].min(), "resumed", color="#888", fontsize=8)
+for name, s in runs.items():
+    m = pd.DataFrame(s["metrics"]); m["M"] = m.timesteps / 1e6
+    for a, col, title in zip(ax, ["return", "train_score", "episode_length", "sps"],
+                             ["episode return", "train score %", "episode length", "steps / s"]):
+        a.plot(m.M, m[col], label=name); a.set_title(title); a.set_xlabel("M steps")
+ax[0].legend(); plt.tight_layout(); plt.show()"""),
+M("## Held-out evaluations"),
+C("""fig, ax = plt.subplots(1, 2, figsize=(12, 3.4))
+for name, s in runs.items():
+    ev = pd.DataFrame([{"M": e["timesteps"] / 1e6, "score": e["score"], **e["success_rates"]} for e in s["evals"]])
+    ax[0].plot(ev.M, ev.score, marker="o", label=name)
+    for k, ls in [("make_iron_pickaxe", "-"), ("collect_diamond", "--")]:
+        ax[1].plot(ev.M, ev[k], ls, marker=".", label=f"{name} {k}")
+ax[0].set_title("Crafter score % (held-out)"); ax[1].set_title("iron pickaxe / diamond %")
+for a in ax: a.set_xlabel("M steps"); a.legend(fontsize=7)
 plt.tight_layout(); plt.show()"""),
-M("## Held-out evaluation (256 worlds)"),
 C("""tiers = {
  "basic": ["collect_wood", "place_table", "collect_sapling", "place_plant", "collect_drink", "eat_cow", "wake_up", "defeat_zombie"],
  "wood tools": ["make_wood_pickaxe", "make_wood_sword"],
@@ -32,28 +42,20 @@ C("""tiers = {
  "iron": ["collect_iron", "make_iron_pickaxe", "make_iron_sword"],
  "hard": ["collect_diamond", "eat_plant"],
 }
-rows = []
-for tier, names in tiers.items():
-    for n in names:
-        rows.append({"tier": tier, "achievement": n, **{f"{e['timesteps']/1e6:.0f}M": round(e["success_rates"][n], 1) for e in s["evals"]}})
+cols = {f"{n} @{s['evals'][-1]['timesteps']/1e6:.0f}M": s["evals"][-1] for n, s in runs.items()}
+rows = [{"tier": t, "achievement": a, **{c: round(e["success_rates"][a], 1) for c, e in cols.items()}} for t, ns in tiers.items() for a in ns]
 t = pd.DataFrame(rows).set_index(["tier", "achievement"])
-t.loc[("", "CRAFTER SCORE"), :] = [round(e["score"], 1) for e in s["evals"]]
+t.loc[("", "CRAFTER SCORE"), :] = [round(e["score"], 1) for e in cols.values()]
+t.loc[("", "mean episode length"), :] = [round(e["length_mean"], 0) for e in cols.values()]
 t"""),
-C("""last = s["evals"][-1]["success_rates"]
-fig, ax = plt.subplots(figsize=(12, 3.4))
-names = [n for ns in tiers.values() for n in ns]
-ax.bar(range(len(names)), [last[n] for n in names], color="#3b6fb6")
-ax.set_xticks(range(len(names))); ax.set_xticklabels(names, rotation=70, ha="right", fontsize=8)
-ax.set_ylabel("% of episodes"); ax.set_title("success rate per achievement at 98M steps (held-out worlds)")
-plt.tight_layout(); plt.show()"""),
 M("""## Findings
 
-1. **The pipeline works end to end on Colab:** chunked training, checkpoints every ~10 min to the Hub, evaluation, executed notebook upload, and **resume**: the first session died at ~26–36M steps (cause unknown, see below) and the run resumed cleanly from the 26.2M checkpoint, with curves continuing smoothly.
-2. **The expert is already strong at 100M steps:** Crafter score ~60% on held-out worlds; wood/stone tools ~90–99%, **collect iron ~76–79%, iron pickaxe ~42–47%, iron sword ~40%**. The plan's bar ("regularly reaches iron tools") is roughly met already.
-3. **What it still can't do:** diamonds (~0–1%) and eating plants (~2%, needs planting a sapling and waiting for it to ripen). Episodes are short (~450–490 steps of a 10,000 limit), so the agent usually **dies** within ~500 steps; that also caps what it can reach.
-4. **79M vs 98M:** the score dipped slightly (62.0 → 59.5). With 256 episodes the difference is within noise (one achievement at 45% has a standard error of ~3 points), and the learning rate anneals to zero by the end of a 100M run.
-5. **Speed:** ~44–49k steps/s on a T4 (first chunk after a (re)start ~30k because of compiling). 1B steps ≈ 5.7–6.3 h on a T4.
-6. **Unexplained stop in session 1:** the log was only uploaded at checkpoints, so we only know it died between 15:41 and 15:51 UTC. Logs now upload every ~3 minutes, and the launcher releases the GPU itself when a run ends."""),
+1. **The pipeline works end to end:** chunked training with checkpoints to the Hub every ~10 min, held-out evaluation, and resume (the 100M test resumed cleanly after a dead session; the 1B run resumed from its final checkpoint without retraining).
+2. **The 1B expert is strong:** held-out Crafter score 63% at 100M, 77% at 400M, 85% at 700M, **88% at 914M** and 87.5% at the end (the last two differ by less than the noise of 256 episodes). At the end: stone pickaxe 99%, collect iron 97%, **iron pickaxe 82-86%, iron sword 94%, diamond 33-35%**, eat plant 27-30%.
+3. **The plan's bar ("regularly reaches iron tools") is met** by a wide margin.
+4. **It survives longer as it learns:** mean episode length grew from ~520 to ~1,160 steps (of a 10,000 limit), but it still usually dies before the time limit. That limits how much very-long-horizon play the dataset can contain.
+5. **Speed:** L4 ~141k steps/s vs T4 ~44-49k. 1B steps took ~2.3 h on an L4 (~4 units), cheaper in units than a T4 (~7).
+6. **Operational lesson:** the first runs used a hidden background process; Colab's idle timeout killed the runtime after training finished. All runs now go through visible notebook cells (`notebooks/colab/runner_cells.py`)."""),
 ]
 nb.metadata = {"kernelspec": {"name": "python3", "display_name": "Python 3"}}
 nbf.write(nb, sys.argv[1])
