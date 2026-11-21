@@ -14,11 +14,11 @@ dist/
 .ipynb_checkpoints/
 
 # Data, checkpoints, run outputs (live on the Hugging Face Hub)
-data/
-datasets/
-checkpoints/
-runs/
-wandb/
+/data/
+/datasets/
+/checkpoints/
+/runs/
+/wandb/
 *.ckpt
 *.pt
 *.pth
