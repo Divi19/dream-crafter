@@ -101,3 +101,64 @@ class WindowSampler:
         out["valid"] = jnp.asarray(t <= self.ep["length"][idx][:, None])
         out["episode_index"], out["start"] = jnp.asarray(idx), jnp.asarray(start)
         return out
+
+
+class FrameBuffer:
+    """All frames + labels of a set of whole episodes, rendered once and kept in host memory.
+    Much cheaper than windows when training on random single frames (no repeated fast-forwarding).
+
+        buf = FrameBuffer.build(shards, n_episodes=2000, seed=0)
+        batch = buf.sample(1024)          # dict of numpy arrays, frames [N, 63, 63, 3] uint8
+    """
+
+    KEYS = ["frame", "local_map", "local_mobs", "inventory", "vitals", "direction", "sleeping", "light"]
+
+    def __init__(self, data: dict, seed: int = 0, batch: int = 1024):
+        self.data, self.rng, self.batch = data, np.random.default_rng(seed), batch
+
+    def __len__(self):
+        return len(self.data["frame"])
+
+    @classmethod
+    def build(cls, shards: list[dict], n_episodes: int, seed: int = 0, frame_budget: int = 150_000,
+              log=print) -> "FrameBuffer":
+        rng = np.random.default_rng(seed)
+        ep = {k: np.concatenate([s[k] for s in shards]) for k in ["world_keys", "episode_keys", "scenario", "length"]}
+        acts = [s["actions_flat"][s["offsets"][i]:s["offsets"][i + 1]] for s in shards for i in range(len(s["length"]))]
+        pick = rng.choice(len(acts), size=min(n_episodes, len(acts)), replace=False)
+        chunks = {k: [] for k in cls.KEYS}
+        bucket_of = np.searchsorted(np.array(BUCKETS), ep["length"][pick])   # smallest bucket >= length
+        for bi, bucket in enumerate(BUCKETS):
+            sel = list(pick[bucket_of == bi])
+            group = max(1, frame_budget // (bucket + 1))
+            for g in range(0, len(sel), group):
+                idx = np.array(sel[g:g + group])
+                a = np.zeros((len(idx), bucket), np.int32)
+                for j, i in enumerate(idx):
+                    a[j, :len(acts[i])] = acts[i][:bucket]
+                out = jax.device_get(make_window_renderer(bucket, 0)(
+                    jnp.asarray(ep["world_keys"][idx]), jnp.asarray(ep["episode_keys"][idx]),
+                    jnp.asarray(ep["scenario"][idx], jnp.int32), jnp.asarray(a), jnp.zeros(len(idx), jnp.int32)))
+                for j, i in enumerate(idx):
+                    n = int(ep["length"][i]) + 1
+                    for k in cls.KEYS:
+                        chunks[k].append(np.asarray(out[k][j, :n]))
+            if sel:
+                log(f"frame buffer: bucket <= {bucket}: {len(sel)} episodes rendered")
+        data = {k: np.concatenate(v) for k, v in chunks.items()}
+        log(f"frame buffer: {len(data['frame']):,} frames from {len(pick)} episodes "
+            f"({data['frame'].nbytes / 1e9:.1f} GB)")
+        return cls(data, seed)
+
+    def next(self) -> dict:
+        """Random batch of `batch` frames (same interface as WindowSampler.next for training loops)."""
+        return self.sample(self.batch)
+
+    def sample(self, n: int) -> dict:
+        i = self.rng.integers(0, len(self), size=n)
+        return {k: v[i] for k, v in self.data.items()}
+
+    def batches(self, n: int):
+        """Iterate over all frames once, in order, in batches of n (for evaluation)."""
+        for s in range(0, len(self), n):
+            yield {k: v[s:s + n] for k, v in self.data.items()}
