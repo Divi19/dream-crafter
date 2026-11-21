@@ -46,7 +46,14 @@ for ax, e in zip(np.atleast_1d(axes), eps):
     fr = np.asarray(replay_jit(jnp.asarray(e["world_key"], jnp.uint32), jnp.asarray(e["episode_key"], jnp.uint32), jnp.asarray(acts), e["scenario"])["frame"])
     ax.imshow(fr[min(60, len(e["actions"]))]); ax.set_title(f"{POLICY_NAMES[e['policy']]}\\n{SCENARIOS[e['scenario']]}", fontsize=8); ax.axis("off")
 plt.tight_layout(); plt.show()"""),
-M("## Findings\\n\\n_Filled in after the run._"),
+M("""## Findings
+
+1. **Dataset v0: 5.02M steps, 19,456 episodes, 19 shards; every episode replays exactly** (checked right after recording with a per-step fingerprint). Stored as keys + actions, the whole dataset is ~3 MB; frames are regenerated on the GPU at training time.
+2. **Composition (steps):** expert 66%, human-like 22%, random 13%; rare-event scenarios 24% of steps (night, cave, near diamond, near lava, stone/iron tools, zombie fights, 528-609 episodes each). The expert share is above the plan's ~50% because the 1B expert lives much longer than random or human-like play; the episode mix can be shifted for v1 if the world model needs more variety.
+3. **Dream controls:** 32,662 events (~0.65% of steps, ~10.9k each of make night / spawn zombie / drop diamond). Idle (NOOP) is 11.6% of steps.
+4. **Episode lengths:** median 162 steps, 90% under 505, 99% under ~1,850; every episode ended in death (none hit the 10,000-step limit). Day length is 300 steps, so day/night cycles are covered (plus the night scenario and make-night control), but very long games are rare.
+5. **Expert quality in the data** (eps = 0, normal starts, 961 episodes): iron pickaxe 79%, iron sword 90%, diamond 56%. The diamond rate is inflated by the drop-diamond dream control, so use the held-out evaluation in the Step 1 report as the expert's real skill.
+6. **Human play** is not in v0 yet; the recorder (`scripts/play_and_record.py`) is ready, and human games will go into a later version."""),
 ]
 nb.metadata = {"kernelspec": {"name": "python3", "display_name": "Python 3"}}
 nbf.write(nb, sys.argv[1])
