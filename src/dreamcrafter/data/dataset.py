@@ -22,7 +22,7 @@ import numpy as np
 from dreamcrafter.data.record import EpisodeSpec
 from dreamcrafter.env.policies import EXPERT, HUMANLIKE, RANDOM
 from dreamcrafter.env.scenarios import NUM_SCENARIOS
-from dreamcrafter.env.seeds import DATA_BASE_SEED, dataset_world_keys
+from dreamcrafter.env.seeds import DATA_BASE_SEED, EVAL_BASE_SEED, dataset_world_keys, eval_world_keys
 
 
 @dataclass
@@ -44,9 +44,13 @@ class Mix:
     extra: dict = field(default_factory=dict)
 
 
-def make_specs(n: int, shard: int, mix: Mix) -> EpisodeSpec:
-    """Deterministic per-episode settings for shard `shard` (world keys from the dataset family)."""
-    rng = np.random.default_rng([DATA_BASE_SEED, shard])
+def make_specs(n: int, shard: int, mix: Mix, worlds: str = "dataset") -> EpisodeSpec:
+    """Deterministic per-episode settings for shard `shard`.
+    worlds="dataset": training worlds (the dataset key family).
+    worlds="eval": held-out evaluation worlds (eval_world_keys; shard i uses keys i*n .. (i+1)*n - 1).
+    Never record training data with worlds="eval"."""
+    base = {"dataset": DATA_BASE_SEED, "eval": EVAL_BASE_SEED}[worlds]
+    rng = np.random.default_rng([base, shard])
     frac = np.array([mix.expert, mix.random, mix.humanlike, mix.scenario], dtype=np.float64)
     kind = rng.choice(4, size=n, p=frac / frac.sum())
     policy = np.select([kind == 0, kind == 1, kind == 2], [EXPERT, RANDOM, HUMANLIKE],
@@ -56,9 +60,10 @@ def make_specs(n: int, shard: int, mix: Mix) -> EpisodeSpec:
     stick = rng.uniform(*mix.humanlike_stick, size=n)
     idle = rng.uniform(*mix.humanlike_idle, size=n)
     p_control = np.where(rng.random(n) < mix.heavy_control_frac, mix.p_control_heavy, mix.p_control)
-    ekeys = jax.random.split(jax.random.fold_in(jax.random.PRNGKey(DATA_BASE_SEED + 1), shard), n)
+    ekeys = jax.random.split(jax.random.fold_in(jax.random.PRNGKey(base + 1), shard), n)
+    wkeys = dataset_world_keys(n, shard) if worlds == "dataset" else eval_world_keys((shard + 1) * n)[shard * n:]
     return EpisodeSpec(
-        world_keys=dataset_world_keys(n, shard), episode_keys=ekeys,
+        world_keys=wkeys, episode_keys=ekeys,
         scenario=jnp.asarray(scenario, jnp.int32), policy=jnp.asarray(policy, jnp.int32),
         eps=jnp.asarray(eps, jnp.float32), stick=jnp.asarray(stick, jnp.float32),
         idle=jnp.asarray(idle, jnp.float32), p_control=jnp.asarray(p_control, jnp.float32),
