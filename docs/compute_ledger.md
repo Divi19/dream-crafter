@@ -7,5 +7,8 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | Date | Run | GPU | Duration | Units | Outcome |
 |---|---|---|---|---|---|
 | 2026-11-20 | 00_setup_benchmark (2 runs: 142524 PPO crashed on flax/jax clash; 143648 OK) + MCP hello test | T4 | ~50 min connected (estimate, incl. idle) | ~1.0 (estimate) | Benchmarks done; L4 skipped (no capacity) |
+| 2026-11-20 | 01_expert ppo_100M_s0, session 1 (died silently at ~26-36M steps) | T4 | ~30 min training; runtime time until disconnect unknown | ~0.6-1.5 (estimate) | Checkpoint at 26.2M saved |
+| 2026-11-21 | Reading results from the Hub | CPU | ~10 min | ~0.02 | - |
+| 2026-11-21 | 01_expert ppo_100M_s0, session 2 (resumed from 26.2M to 98.3M + 2 evals) | T4 | ~37 min | ~0.75 | Done: held-out score 59.5%, iron pickaxe 42% |
 
-**Total used:** ~1.0 (estimate; check Colab's resource panel for the exact figure)
+**Total used:** ~2.5-3.5 (estimates; check Colab's resource panel for the exact figure)
