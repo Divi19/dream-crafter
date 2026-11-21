@@ -234,11 +234,14 @@ def train(
     eval_every_steps: int = 100_000_000,
     eval_fn: Optional[Callable] = None,
     on_save: Optional[Callable[[list[Path]], None]] = None,
+    on_progress: Optional[Callable[[list[Path]], None]] = None,
+    progress_every_s: float = 180.0,
     log: Callable[[str], None] = print,
 ) -> dict:
     """Train (or resume) PPO. Everything is written under run_dir:
     config.json, metrics.jsonl, checkpoints/ckpt_<update>.msgpack, policy/policy_<update>.msgpack(+.json),
-    evals/eval_<update>.json. on_save(paths) is called after each save (e.g. to upload to the HF Hub)."""
+    evals/eval_<update>.json. on_save(paths) is called after each save (e.g. to upload to the HF Hub);
+    on_progress(paths) every ~progress_every_s with the small log files, so a dead run leaves a trail."""
     run_dir = Path(run_dir)
     ckpt_dir, policy_dir, eval_dir = run_dir / "checkpoints", run_dir / "policy", run_dir / "evals"
     for d in (ckpt_dir, policy_dir, eval_dir):
@@ -288,7 +291,7 @@ def train(
             " ".join(f"{k}={v:.0f}%" for k, v in res["success_rates"].items()
                      if k in ("make_wood_pickaxe", "make_stone_pickaxe", "collect_iron", "make_iron_pickaxe", "collect_diamond")))
 
-    last_save, last_eval_update = time.time(), start_update
+    last_save, last_progress, last_eval_update = time.time(), time.time(), start_update
     update = start_update
     while update < total_updates:
         t0 = time.time()
@@ -303,6 +306,9 @@ def train(
             f.write(json.dumps(s) + "\n")
         log(f"{s['timesteps']/1e6:7.1f}M steps | {s['sps']:,.0f} sps | return {s['returned_episode_returns'] or 0:.2f} | "
             f"score {s['score'] or 0:.2f}% | episodes {s['episodes_finished']}")
+        if on_progress and time.time() - last_progress > progress_every_s:
+            on_progress([run_dir / "metrics.jsonl", run_dir / "train.log"])
+            last_progress = time.time()
         if update >= total_updates or time.time() - last_save > ckpt_every_s:
             do_save(update, final=update >= total_updates)
             last_save = time.time()
