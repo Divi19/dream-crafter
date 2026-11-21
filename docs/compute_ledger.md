@@ -14,4 +14,7 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-21 | 01_expert ppo_1B_s0 (01:49-04:08 UTC, finished) + replay GPU check + Step 2 dry run (concurrent) + chained v0 recording (shard 0), then idle until Colab's idle timeout disconnected it | L4 | ~2.3 h training + unknown idle time (est. up to ~1.5 h) | ~4-6.5 (estimate) | Expert done: held-out score 87.5-88%; recording interrupted after 1 shard |
 | 2026-11-21 | Visible runner notebook: resume check (expert already done), v0 recording shards 1-18 + stats/samples/card, results collection | L4 | ~30 min | ~0.9 | Dataset v0 done: 5.02M steps, 19,456 episodes, all replay-verified |
 
-**Total used:** ~8-11 units (estimates; check Colab's resource panel for the exact figure)
+| 2026-11-21 | Step 3: eval-v0 recording, referee v0 (train + test), test validation, diagnosis, referee v1 (train + test), re-validation | L4 | ~1.7 h | ~3 (estimate) | Referee v1: 99.64% held-out tile accuracy; tests validated |
+| 2026-11-21 | Fresh runtime auto-reconnected after a session reset; used only to save the notebook, then released | L4 | ~12 min | ~0.35 | - |
+
+**Total used:** ~11.5-14.5 units (estimates; check Colab's resource panel for the exact figure)
