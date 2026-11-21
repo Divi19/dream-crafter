@@ -149,7 +149,7 @@ class DreamDenoiser(nn.Module):
             noisy = nxt + offset + torch.randn_like(nxt) * sigma.view(-1, 1, 1, 1)
             out, (c_in, c_out, c_skip) = self.model_output(noisy, sigma, obs, act, state, aug)
             target = (nxt - c_skip * noisy) / c_out
-            total = total + ((out - target) ** 2 * mask).sum() / (mask.sum() * B * 3)
+            total = total + ((out - target) ** 2 * mask).sum() / (mask.sum() * 3)   # mean over map pixels
             with torch.no_grad():
                 d = (c_skip * noisy + c_out * out).clamp(-1, 1)
                 d = ((d + 1) * 127.5).round() / 127.5 - 1
