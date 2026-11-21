@@ -42,7 +42,7 @@ def download_expert(api, expert_run: str, token: str, dest: str = "/content/poli
 
 def record_dataset(version: str, expert_run: str, target_steps: int, episodes_per_shard: int = 1024,
                    max_steps: int = 10_000, mix=None, git_commit: str = "unknown", token: str | None = None,
-                   work_dir: str = "/content/data") -> dict:
+                   work_dir: str = "/content/data", worlds: str = "dataset") -> dict:
     import importlib.metadata as md
 
     import pandas as pd
@@ -66,7 +66,7 @@ def record_dataset(version: str, expert_run: str, target_steps: int, episodes_pe
     out_dir.mkdir(parents=True, exist_ok=True)
     record = make_recorder(max_steps, expert_apply)
     verify = make_batch_verifier(max_steps)
-    meta_common = dict(dataset_version=version, git_commit=git_commit, expert_policy=policy, versions=versions,
+    meta_common = dict(dataset_version=version, worlds=worlds, git_commit=git_commit, expert_policy=policy, versions=versions,
                        device=str(jax.devices()[0]), max_steps=max_steps, mix=mix_dict(mix))
     existing = {f for f in api.list_repo_files(HF_DATA, repo_type="dataset") if f.startswith(f"{version}/shards/")}
     dl = lambda f: hf_hub_download(HF_DATA, f, repo_type="dataset", token=token)  # noqa: E731
@@ -80,7 +80,7 @@ def record_dataset(version: str, expert_run: str, target_steps: int, episodes_pe
             shard += 1
             continue
         t0 = time.time()
-        spec = make_specs(episodes_per_shard, shard, mix)
+        spec = make_specs(episodes_per_shard, shard, mix, worlds=worlds)
         out = record(spec, expert_params)
         jax.block_until_ready(out)
         t1 = time.time()
@@ -177,7 +177,7 @@ so training frames are rendered on GPU.
 - Steps by policy: {stats["steps_by_policy"]}
 - Scenarios (rare-event starts, episodes): {stats["episodes_by_scenario"]}
 - Dream controls (actions 17 make_night, 18 spawn_zombie, 19 drop_diamond): {stats["control_events"]:,} events.
-- Max episode length {max_steps} (the game's own limit). World keys come from a family disjoint from the evaluation worlds.
+- Max episode length {max_steps} (the game's own limit). {"World keys come from a family disjoint from the evaluation worlds." if worlds == "dataset" else "**Evaluation set:** these episodes use the held-out evaluation worlds; never train on them."}
 - Recorded with dream-crafter commit `{git_commit}` on {meta_common["device"]}.
 
 Shard format: see `dreamcrafter/data/dataset.py`. Statistics: `{version}/stats.json`. Samples: `{version}/samples/`.
