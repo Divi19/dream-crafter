@@ -1,0 +1,96 @@
+"""Exact replay of Craftax-Classic episodes from (world key, episode key, actions).
+
+Every random event in a Craftax-Classic step comes from the key passed to `step`
+(mob behaviour, spawns, and the night "static" noise in the renderer, which reads
+state.state_rng). So we derive the key for step t as fold_in(episode_key, t), and an
+episode is fully determined by:
+    world_key   -> the generated world (reset)
+    episode_key -> all in-episode randomness
+    actions     -> what the player did
+Frames and labels can then be regenerated on demand instead of stored.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+import jax
+import jax.numpy as jnp
+
+ENV_NAME = "Craftax-Classic-Symbolic-v1"
+FRAME_SHAPE = (63, 63, 3)
+
+
+def step_key(episode_key, t):
+    return jax.random.fold_in(episode_key, t)
+
+
+@lru_cache(maxsize=None)
+def get_env():
+    from craftax.craftax_env import make_craftax_env_from_name
+
+    env = make_craftax_env_from_name(ENV_NAME, auto_reset=False)
+    return env, env.default_params
+
+
+@lru_cache(maxsize=None)
+def get_renderer():
+    from craftax.craftax_classic.constants import BLOCK_PIXEL_SIZE_AGENT
+    from craftax.craftax_classic.renderer import make_craftax_pixel_renderer
+
+    render = make_craftax_pixel_renderer(BLOCK_PIXEL_SIZE_AGENT)
+    return lambda state: jnp.clip(jnp.round(render(state)), 0, 255).astype(jnp.uint8)
+
+
+def labels(state) -> dict:
+    """Per-step ground truth read from the game state (all small integers / floats)."""
+    from craftax.craftax_classic.constants import OBS_DIM
+
+    inv = state.inventory
+    h, w = OBS_DIM
+    pos = state.player_position
+    padded = jnp.pad(state.map, max(OBS_DIM), constant_values=-1)
+    local = jax.lax.dynamic_slice(padded, (pos[0] - h // 2 + max(OBS_DIM), pos[1] - w // 2 + max(OBS_DIM)), (h, w))
+    return {
+        "inventory": jnp.stack([inv.wood, inv.stone, inv.coal, inv.iron, inv.diamond, inv.sapling,
+                                inv.wood_pickaxe, inv.stone_pickaxe, inv.iron_pickaxe,
+                                inv.wood_sword, inv.stone_sword, inv.iron_sword]).astype(jnp.int8),
+        "vitals": jnp.stack([state.player_health, state.player_food, state.player_drink,
+                             state.player_energy]).astype(jnp.int8),
+        "position": pos.astype(jnp.int16),
+        "direction": jnp.asarray(state.player_direction, jnp.int8),
+        "sleeping": jnp.asarray(state.is_sleeping, jnp.bool_),
+        "light": jnp.asarray(state.light_level, jnp.float32),
+        "achievements": state.achievements.astype(jnp.bool_),
+        "local_map": local.astype(jnp.int8),
+        "timestep": jnp.asarray(state.timestep, jnp.int32),
+    }
+
+
+def replay(world_key, episode_key, actions, render: bool = True):
+    """Replays one episode. actions: int32 [T]. Returns dict of arrays with leading dim T+1
+    (index 0 = state after reset, index t = state after action t-1), plus reward/done [T]."""
+    env, params = get_env()
+    rend = get_renderer()
+    _, state0 = env.reset(world_key, params)
+
+    def observe(state):
+        out = labels(state)
+        if render:
+            out["frame"] = rend(state)
+        return out
+
+    def body(state, xs):
+        t, a = xs
+        _, state, reward, done, _ = env.step(step_key(episode_key, t), state, a, params)
+        return state, (observe(state), reward, done)
+
+    T = actions.shape[0]
+    _, (obs, reward, done) = jax.lax.scan(body, state0, (jnp.arange(T), actions))
+    first = observe(state0)
+    out = jax.tree.map(lambda a, b: jnp.concatenate([a[None], b]), first, obs)
+    out["reward"], out["done"] = reward, done
+    return out
+
+
+replay_jit = jax.jit(replay, static_argnames=("render",))
