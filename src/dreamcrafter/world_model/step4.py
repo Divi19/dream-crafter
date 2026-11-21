@@ -119,12 +119,16 @@ def check_stop_rules(history: list[dict], step: int, max_one_step: float = 8.0, 
 
 
 def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch: int = 32, ar_steps: int = 4,
-          eval_every: int = 5000):
+          eval_every: int = 5000, dcfg=None, amp: str = "bf16", stop_rules: bool = True):
     from dreamcrafter.evals.suite import run_suite
     from dreamcrafter.hub import HubMirror
     from dreamcrafter.world_model.dream import DreamModel
+    from dreamcrafter.world_model.model import DreamConfig
     from dreamcrafter.world_model.train import TrainConfig, train_dream
 
+    # default: the residual dream (diffuses the change from the last frame), which fixed dream_v0
+    dcfg = dcfg or DreamConfig(residual=True, sigma_offset_noise=0.0)
+    history = []
     run_dir = WORK / run
     mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token(), log=lambda m: print(m, flush=True))
     # resume: pull the newest checkpoint + logs from the Hub if this machine has none
@@ -163,10 +167,18 @@ def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch
         gif = side_by_side_gif(dream[0], ec["real"]["frame"][0, 4:], run_dir / f"clip_{step}.gif")
         mirror.upload([gif])
         log(f"eval took {time.time() - t0:.0f}s")
+        history.append({"one_step_mae": res["one_step_mae"],
+                        "tiles": res["cold"]["long_dream"]["horizon"][100]["static_tile_acc"]})
+        why = check_stop_rules(history, step) if stop_rules else None
+        if why:
+            (run_dir / f"eval_{step}.json").write_text(json.dumps(res, indent=1, default=float))
+            mirror.upload([run_dir / f"eval_{step}.json", run_dir / "train.log"])
+            log(f"STOP RULE: {why}")
+            raise StopRun(why)
         return res
 
-    tc = TrainConfig(run=run, steps=steps, batch=batch, ar_steps=ar_steps, eval_every=eval_every)
-    return train_dream(tc, cache, run_dir, eval_fn=eval_fn, on_save=lambda p: mirror.upload(p), log=log)
+    tc = TrainConfig(run=run, steps=steps, batch=batch, ar_steps=ar_steps, eval_every=eval_every, amp=amp)
+    return train_dream(tc, cache, run_dir, dcfg=dcfg, eval_fn=eval_fn, on_save=lambda p: mirror.upload(p), log=log)
 
 
 def final_eval(run: str, den, sb, referee, shards_eval, n_episodes: int = 32):
