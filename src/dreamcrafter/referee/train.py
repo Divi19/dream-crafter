@@ -73,6 +73,7 @@ def evaluate_referee(model: Referee, sampler, n_batches: int = 20, device: str =
     ring = torch.as_tensor(np.maximum(np.abs(rows - 3), np.abs(cols - 4)), device=device)
     acc = {"tiles": [0, 0], "tiles_day": [0, 0], "tiles_night": [0, 0], "tiles_awake_day": [0, 0],
            "mob_present_recall": [0, 0], "mob_false_positive": [0, 0], "inventory_slot": [0, 0],
+           "inventory_slot_count_ge2": [0, 0],
            "inventory_frame_exact": [0, 0], "vitals_slot": [0, 0], "direction": [0, 0], "sleeping": [0, 0]}
     ring_day = {r: [0, 0] for r in range(5)}
     ring_night = {r: [0, 0] for r in range(5)}
@@ -103,6 +104,7 @@ def evaluate_referee(model: Referee, sampler, n_batches: int = 20, device: str =
         add("mob_false_positive", r["mob"] > 0, mob_l == 0)
         inv_ok = r["inventory"] == lab["inventory"].long().clamp(0, 9)
         add("inventory_slot", inv_ok)
+        add("inventory_slot_count_ge2", inv_ok, lab["inventory"].long() >= 2)
         add("inventory_frame_exact", inv_ok.all(-1))
         add("vitals_slot", r["vitals"] == lab["vitals"].long().clamp(0, 9))
         add("direction", r["direction"] == lab["direction"].long(), awake)
