@@ -26,3 +26,15 @@ den, sb = train("dream_v0", steps=40_000, cache=cache, referee=referee, shards_e
 # ---- 5. FINAL EVALUATION: full suite with 1000-step dreams + side-by-side clips
 from dreamcrafter.world_model.step4 import final_eval
 final = final_eval("dream_v0", den, sb, referee, shards_eval)
+
+# ---- 2b. PRECISION TEST (2026-11-21): fp32 vs bf16, 1,500 steps each on a 300k-frame cache.
+#          Result: both ~27-28 one-step error (copying the last frame: 4.1), so precision was not the problem.
+
+# ---- 2c. CHECK RUN OF THE FIX (2026-11-22): residual dream (diffuses the change from the last frame),
+#          no offset noise, 10k steps, bf16, L4. Stop rule: error < 20 at step 5,000. Result: 3.9 at 10k steps.
+from dreamcrafter.world_model.model import DreamConfig
+from dreamcrafter.world_model.train import TrainConfig, train_dream
+dcfg = DreamConfig(residual=True, sigma_offset_noise=0.0)
+den, sb = train_dream(TrainConfig(run="check_residual", steps=10_000, amp="bf16", eval_every=1000, log_every=500, ckpt_every_s=1e9),
+                      small, "/content/runs/check_residual", dcfg=dcfg, eval_fn=ev)   # ev: one-step error + stop rule
+# Release cells must call runtime.unassign() in a `finally:` block (see runner_cells.py cell 4).
