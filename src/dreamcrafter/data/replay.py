@@ -68,7 +68,7 @@ def labels(state) -> dict:
 
 
 def replay(world_key, episode_key, actions, render: bool = True):
-    """Replays one episode. actions: int32 [T]. Returns dict of arrays with leading dim T+1
+    """Replays one episode. actions: int32 [T], 0-16 game actions, 17-19 dream controls. Returns dict of arrays with leading dim T+1
     (index 0 = state after reset, index t = state after action t-1), plus reward/done [T]."""
     env, params = get_env()
     rend = get_renderer()
@@ -80,9 +80,11 @@ def replay(world_key, episode_key, actions, render: bool = True):
             out["frame"] = rend(state)
         return out
 
+    from dreamcrafter.env.dream_controls import step_with_controls
+
     def body(state, xs):
         t, a = xs
-        _, state, reward, done, _ = env.step(step_key(episode_key, t), state, a, params)
+        _, state, reward, done, _ = step_with_controls(env, step_key(episode_key, t), state, a, params)
         return state, (observe(state), reward, done)
 
     T = actions.shape[0]
