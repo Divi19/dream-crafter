@@ -2,7 +2,8 @@
 
 All comparisons are against the real game's labels for the same actions:
   out_and_back     static-terrain accuracy when the player is back where they started
-                   (tiles with creatures and the player's own tile are excluded; creatures move)
+                   (tiles with creatures and the player's own tile are excluded; creatures move;
+                   at night only tiles within 2 of the player, the rest is renderer noise)
   long_dream       at horizons 10/100/1000: static-terrain accuracy, inventory exact-match, vitals,
                    referee confidence (plausibility)
   action_response  per action: share of one-step predictions whose inventory, vitals, facing and
@@ -33,9 +34,19 @@ def read_frames(referee, frames: np.ndarray, device: str, batch: int = 2048) -> 
     return {k: v.reshape(*lead, *v.shape[1:]) for k, v in out.items()}
 
 
-def static_mask(real_mobs: np.ndarray) -> np.ndarray:
+_ROWS, _COLS = np.meshgrid(np.arange(7), np.arange(9), indexing="ij")
+RING = np.maximum(np.abs(_ROWS - CENTER[0]), np.abs(_COLS - CENTER[1]))
+NIGHT_READABLE_RING = 2   # at night the renderer's noise makes outer tiles unreadable (see the Step 3 report)
+
+
+def static_mask(real_mobs: np.ndarray, light: np.ndarray | None = None) -> np.ndarray:
+    """Tiles to compare: no creature on them, not the player's own tile, and readable (at night,
+    light < 0.5, only tiles within NIGHT_READABLE_RING of the player)."""
     m = real_mobs == 0
     m[..., CENTER[0], CENTER[1]] = False
+    if light is not None:
+        night = np.asarray(light) < 0.5
+        m &= ~(night[..., None, None] & (RING > NIGHT_READABLE_RING))
     return m
 
 
@@ -53,7 +64,7 @@ def score_out_and_back(model, referee, case, device) -> dict:
     d_frames = dream[b, idx - K]
     r = read_frames(referee, d_frames, device)
     real_map = case["real"]["local_map"][b, idx]
-    m = static_mask(case["real"]["local_mobs"][b, idx])
+    m = static_mask(case["real"]["local_mobs"][b, idx], case["real"]["light"][b, idx])
     per_case = ((r["block"] == real_map) & m).sum((1, 2)) / m.sum((1, 2))
     dist = np.array([x["distance"] for x in case["meta"]])
     return {"static_tile_acc": float(per_case.mean()),
@@ -70,7 +81,7 @@ def score_episodes(model, referee, case, device, horizons=(10, 100, 1000)) -> di
     r = read_frames(referee, dream, device)
     rl_map, rl_mobs = real["local_map"][:, K:K + T], real["local_mobs"][:, K:K + T]
     rl_inv, rl_vit = real["inventory"][:, K:K + T].clip(0, 9), real["vitals"][:, K:K + T].clip(0, 9)
-    m = static_mask(rl_mobs) & valid[..., None, None]
+    m = static_mask(rl_mobs, real["light"][:, K:K + T]) & valid[..., None, None]
     tile_ok = ((r["block"] == rl_map) & m).sum((2, 3)) / np.maximum(m.sum((2, 3)), 1)
     inv_ok = (r["inventory"] == rl_inv).all(-1)
     vit_ok = (r["vitals"] == rl_vit).all(-1)
@@ -103,10 +114,12 @@ def score_actions(model, referee, case, device) -> dict:
     dream = _rollout(model, case)[:, 0]
     real = case["real"]
     r = read_frames(referee, dream, device)
-    m = static_mask(real["local_mobs"][:, K])
+    m = static_mask(real["local_mobs"][:, K], real["light"][:, K])
     tiles = ((r["block"] == real["local_map"][:, K]) | ~m).all((1, 2))
+    asleep = real["sleeping"][:, K].astype(bool)   # the sleeping sprite does not show facing
     ok = (tiles & (r["inventory"] == real["inventory"][:, K].clip(0, 9)).all(-1)
-          & (r["vitals"] == real["vitals"][:, K].clip(0, 9)).all(-1) & (r["direction"] == real["direction"][:, K]))
+          & (r["vitals"] == real["vitals"][:, K].clip(0, 9)).all(-1)
+          & ((r["direction"] == real["direction"][:, K]) | asleep))
     acts = case["action"]
     per = {int(a): float(ok[acts == a].mean()) for a in np.unique(acts)}
     return {"all_correct": float(ok.mean()), "per_action": per}
