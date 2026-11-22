@@ -94,7 +94,10 @@ def score_episodes(model, referee, case, device, horizons=(10, 100, 1000)) -> di
         v = valid[:, t]
         if v.sum() == 0:
             continue
-        res["horizon"][h] = {"n": int(v.sum()), "static_tile_acc": float(tile_ok[v, t].mean()),
+        acc = tile_ok[v, t]
+        res["horizon"][h] = {"n": int(v.sum()), "static_tile_acc": float(acc.mean()),
+                             # standard error over episodes: how much the score moves from case sampling alone
+                             "static_tile_acc_se": float(acc.std(ddof=1) / np.sqrt(len(acc))) if len(acc) > 1 else 0.0,
                              "inventory_exact": float(inv_ok[v, t].mean()), "vitals_exact": float(vit_ok[v, t].mean()),
                              "referee_confidence": float(conf[v, t].mean())}
     res["inventory_exact_all_frames"] = float(inv_ok[valid].mean())
