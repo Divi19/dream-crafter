@@ -127,7 +127,10 @@ def check_stop_rules(history: list[dict], step: int, max_one_step: float = 8.0, 
 
 
 def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch: int = 32, ar_steps: int = 4,
-          eval_every: int = 5000, dcfg=None, amp: str = "bf16", stop_rules: bool = True):
+          eval_every: int = 5000, dcfg=None, amp: str = "bf16", stop_rules: bool = True, init_from: tuple | None = None,
+          event_frac: float = 0.0, lr: float = 1e-4, warmup: int = 500):
+    """init_from=(run, step): start from those saved weights (a fine-tune); event_frac: share of each batch
+    drawn from event clips (chop, table, pickaxe, ...), see data/cache.py."""
     from dreamcrafter.evals.suite import run_suite
     from dreamcrafter.hub import HubMirror
     from dreamcrafter.world_model.dream import DreamModel
@@ -186,7 +189,12 @@ def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch
             raise StopRun(why)
         return res
 
-    tc = TrainConfig(run=run, steps=steps, batch=batch, ar_steps=ar_steps, eval_every=eval_every, amp=amp)
+    init = ""
+    if init_from:
+        from huggingface_hub import hf_hub_download
+        init = hf_hub_download(HF_RUNS, f"04_dream/{init_from[0]}/weights_{init_from[1]}.pt", repo_type="dataset", token=_token())
+    tc = TrainConfig(run=run, steps=steps, batch=batch, ar_steps=ar_steps, eval_every=eval_every, amp=amp,
+                     event_frac=event_frac, init_weights=init, lr=lr, warmup=warmup)
     return train_dream(tc, cache, run_dir, dcfg=dcfg, eval_fn=eval_fn, on_save=lambda p: mirror.upload(p), log=log)
 
 
