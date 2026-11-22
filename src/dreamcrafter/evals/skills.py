@@ -182,3 +182,85 @@ def run_skill_check(models: dict, referee, cases: dict, device: str = "cuda", lo
             log(f"{name:10s} {k:13s} " + " | ".join(f"{a} {b:.3f}" if isinstance(b, float) else f"{a} {b}"
                                                      for a, b in res[name][k].items()))
     return res
+
+
+# ---- Diagnosis: is a missed event the scoreboard's fault (the inventory numbers) or the drawing's (the pixels)?
+# Everything here is ONE step from REAL frames (no dream drift): context = the K real frames before the event,
+# the real action, the real numbers. Then each part is checked on its own:
+#   scoreboard   predicted inventory slot == the real new count (chop: wood, pickaxe: wooden pickaxe)
+#   drawing      the denoiser's next frame, HUD pasted from the REAL numbers, read by the referee:
+#                place_table: table next to the player; walk: static terrain accuracy (vs a frozen frame)
+#   action       the same frame drawn with NOOP instead of the real action: how much the map pixels change
+#                (mean abs difference, map rows), next to how much the real game changed them
+
+NOOP = 0
+
+
+def one_step_inputs(case: dict, device: str):
+    import torch
+
+    from dreamcrafter.world_model.dream import to_model
+    from dreamcrafter.world_model.hud import state_vector
+
+    K, E = case["context"], case["event_index"]
+    real = case["real"]
+    B = len(case["actions"])
+    obs = to_model(real["frame"][:, E - K:E].copy(), device).reshape(B, 3 * K, 63, 63)
+    act = torch.as_tensor(case["actions"][:, E - K:E], device=device).long()      # last = action into frame E
+    st = torch.as_tensor(state_vector(real["vitals"][:, E - 1].astype(int), real["inventory"][:, E - 1].astype(int)),
+                         device=device).long()
+    st_next = state_vector(real["vitals"][:, E].astype(int), real["inventory"][:, E].astype(int))
+    return obs, act, st, st_next
+
+
+def diagnose_event(kind: str, den, sb, referee, case: dict, device: str = "cuda", steps: int = 3, seed: int = 0) -> dict:
+    import torch
+
+    from dreamcrafter.evals.suite import read_frames
+    from dreamcrafter.world_model.dream import to_u8
+    from dreamcrafter.world_model.hud import paste_hud
+    from dreamcrafter.world_model.model import sample_next
+
+    K, E = case["context"], case["event_index"]
+    real = case["real"]
+    obs, act, st, st_next = one_step_inputs(case, device)
+    out = {"n": int(len(act))}
+    with torch.no_grad():
+        pred_state = sb.eval().predict(obs, act[:, -1], st)[0].cpu().numpy()
+        frames = {}
+        for name, a in [("action", act), ("noop", torch.cat([act[:, :-1], torch.full_like(act[:, -1:], NOOP)], 1))]:
+            g = torch.Generator(device=device).manual_seed(seed)
+            x = sample_next(den.eval(), obs, a, st, steps=steps, last_frame=obs[:, -3:], generator=g)
+            frames[name] = paste_hud(to_u8(x), st_next)
+    if kind in ("chop", "wood_pickaxe"):
+        slot = 4 + (WOOD if kind == "chop" else WOOD_PICKAXE)                 # state = 4 vitals, then 12 inventory
+        out["scoreboard_item_right"] = float((pred_state[:, slot] == st_next[:, slot]).mean())
+        out["scoreboard_item_went_up"] = float((pred_state[:, slot] > st[:, slot].cpu().numpy()).mean())
+        out["scoreboard_all_numbers_right"] = float((pred_state == st_next).all(-1).mean())
+    r = read_frames(referee, frames["action"], device)
+    if kind == "place_table":
+        near = r["block"][:, CENTER[0] - 1:CENTER[0] + 2, CENTER[1] - 1:CENTER[1] + 2]
+        out["drawing_table_shown"] = float((near == TABLE).any((1, 2)).mean())
+        rn = read_frames(referee, frames["noop"], device)
+        out["drawing_table_shown_with_noop"] = float((rn["block"][:, CENTER[0] - 1:CENTER[0] + 2,
+                                                      CENTER[1] - 1:CENTER[1] + 2] == TABLE).any((1, 2)).mean())
+    if kind == "walk":
+        m = static_mask(real["local_mobs"][:, E], real["light"][:, E])
+        acc = lambda blk: float((((blk == real["local_map"][:, E]) & m).sum((1, 2)) / np.maximum(m.sum((1, 2)), 1)).mean())  # noqa: E731
+        out["drawing_terrain_acc"] = acc(r["block"])
+        out["frozen_terrain_acc"] = acc(read_frames(referee, real["frame"][:, E - 1], device)["block"])
+    rows = slice(0, 49)                                                           # map rows (HUD below)
+    diff = lambda a, b: float(np.abs(a[:, rows].astype(int) - b[:, rows].astype(int)).mean())  # noqa: E731
+    out["pixels_action_vs_noop"] = diff(frames["action"], frames["noop"])
+    out["pixels_real_change"] = diff(real["frame"][:, E], real["frame"][:, E - 1])
+    out["pixels_error_vs_real"] = diff(frames["action"], real["frame"][:, E])
+    return out
+
+
+def diagnose(den, sb, referee, cases: dict, device: str = "cuda", log=print) -> dict:
+    res = {}
+    for k in ("chop", "place_table", "wood_pickaxe", "walk"):
+        if k in cases:
+            res[k] = diagnose_event(k, den, sb, referee, cases[k], device)
+            log(f"{k:13s} " + " | ".join(f"{a} {b:.3f}" if isinstance(b, float) else f"{a} {b}" for a, b in res[k].items()))
+    return res
