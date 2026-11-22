@@ -101,3 +101,12 @@ try:
     diag = diagnose_skills("dream_v1", 29_356, referee, shards_eval)
 finally:
     print("releasing the GPU", flush=True); runtime.unassign()
+
+# ---- 12. FINE-TUNE dream_v2 (~3.3 units, ~1.7 h on L4): from dream_v1's 29,356 weights, 10k steps, 25% of each batch
+#          from event clips (inventory changes; action types drawn evenly so place-table / make-pickaxe are boosted),
+#          lr 5e-5. Then the same checks as dream_v1: final evaluation, skill check, skill diagnosis.
+den, sb = train("dream_v2", steps=10_000, cache=cache, referee=referee, shards_eval=shards_eval, eval_every=5000,
+                init_from=("dream_v1", 29_356), event_frac=0.25, lr=5e-5, warmup=200)
+final = final_eval("dream_v2", den, sb, referee, shards_eval, weights_step=10_000)
+skills = skill_check("dream_v2", 10_000, referee, shards_eval)
+diag = diagnose_skills("dream_v2", 10_000, referee, shards_eval)
