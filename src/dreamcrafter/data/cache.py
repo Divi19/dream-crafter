@@ -126,10 +126,34 @@ def build_cache(shards: list[dict], out_dir: str | Path, max_frames: int, seed: 
     return meta
 
 
-class ClipSampler:
-    """Random clips of `length` consecutive frames from one episode of a cache directory."""
+def event_clip_starts(state: np.ndarray, action: np.ndarray, starts: np.ndarray, lengths: np.ndarray, length: int,
+                      context: int) -> tuple[np.ndarray, np.ndarray]:
+    """Clip starts whose PREDICTED frames (clip frames context .. length-1) include an event, and the action
+    behind each event. An event is a transition i -> i+1 that changes the inventory (chop, mine, place a table,
+    make a pickaxe, ...) or uses a dream-control key (17-19). Failed presses (no change) are not events."""
+    inv = state[:, 4:]
+    changed = np.zeros(len(state), bool)
+    changed[1:] = (inv[1:] != inv[:-1]).any(1)                  # frame i+1 differs from frame i
+    a = np.asarray(action).astype(np.int64)
+    ev_frame = np.nonzero(changed | np.r_[False, a[:-1] >= 17])[0]
+    ev_frame = ev_frame[a[ev_frame - 1] >= 0]                     # not across an episode boundary
+    ep = np.searchsorted(starts, ev_frame, side="right") - 1
+    first, last = starts[ep], starts[ep] + lengths[ep]           # frames of that episode: first .. last
+    out_s, out_a = [], []
+    for j in range(length - context):                             # event at clip frame context + j
+        s = ev_frame - context - j
+        ok = (s >= first) & (s + length - 1 <= last)
+        out_s.append(s[ok]); out_a.append(a[ev_frame[ok] - 1])
+    return np.concatenate(out_s), np.concatenate(out_a)
 
-    def __init__(self, cache_dir: str | Path, length: int, batch: int, seed: int = 0):
+
+class ClipSampler:
+    """Random clips of `length` consecutive frames from one episode of a cache directory.
+    With event_frac > 0, that share of each batch is event clips (see event_clip_starts), with the action
+    type chosen uniformly first, so rare keys (place table, make pickaxe) are drawn as often as common ones."""
+
+    def __init__(self, cache_dir: str | Path, length: int, batch: int, seed: int = 0, event_frac: float = 0.0,
+                 context: int = 4):
         d = Path(cache_dir)
         self.meta = json.loads((d / "meta.json").read_text())
         self.a = {k: np.load(d / f"{k}.npy", mmap_mode="r") for k in ["frames", "state", "light", "action", "reward", "done"]}
@@ -140,10 +164,22 @@ class ClipSampler:
         ok = n_clips > 0
         self.starts, self.n_clips = starts[ok], n_clips[ok]
         self.p = self.n_clips / self.n_clips.sum()
+        self.event_frac = event_frac
+        if event_frac > 0:
+            es, ea = event_clip_starts(np.asarray(self.a["state"]), np.asarray(self.a["action"]), starts,
+                                       np.array(self.meta["lengths"]), length, context)
+            self.event_types = {int(t): es[ea == t] for t in np.unique(ea)}
+            self.event_counts = {t: len(v) for t, v in self.event_types.items()}
 
     def next(self) -> dict:
         e = self.rng.choice(len(self.p), size=self.batch, p=self.p)
         s = self.starts[e] + (self.rng.random(self.batch) * self.n_clips[e]).astype(np.int64)
+        if self.event_frac > 0:
+            n = int(round(self.batch * self.event_frac))
+            types = list(self.event_types)
+            for i, t in enumerate(self.rng.choice(len(types), size=n)):
+                pool = self.event_types[types[t]]
+                s[i] = pool[self.rng.integers(len(pool))]
         idx = s[:, None] + np.arange(self.length)[None]
         out = {k: np.asarray(v[idx]) for k, v in self.a.items()}
         out["action"] = out["action"][:, :-1].astype(np.int64)   # action t leads from frame t to t+1
