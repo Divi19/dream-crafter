@@ -21,5 +21,8 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-21 | Precision test, first attempt (session stopped during the cache build) | L4 | ~15 min | ~0.4 (estimate) | No result |
 | 2026-11-21 | Precision test: fp32 vs bf16, 1,500 steps each (+ ~5 min idle after the notebook save failed, then released by hand) | L4 | ~50 min | ~1.4 | Precision ruled out (both ~27-28 one-step error vs 4.1 for copying) |
 | 2026-11-22 | Check run of the residual fix: 10k steps + bulk dream speed; released itself | L4 | ~85 min | ~2.4 | Fixed: one-step error 3.9 at 10k steps (copying 4.1; old model ~28). Bulk dream speed 230 frames/s |
+| 2026-11-22/23 | Step 4 main run dream_v1: 1.5M-frame cache (11 min) + 40k of 60k steps with tests every 10k; stopped by the (old, noise-sensitive) stop rule at 40k; released itself, confirmed "No active sessions" | L4 | 5.18 h | ~10.1 | One-step error 1.8 (copying ~4); 100-step terrain 0.56 -> 0.54 -> 0.51 (16 episodes) tripped the rule |
 
-**Total used:** ~21-28 units (estimates; check Colab's resource panel for the exact figure)
+**Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1).
+
+**Total used:** ~34-42 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
