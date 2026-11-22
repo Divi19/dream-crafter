@@ -1,0 +1,26 @@
+{
+ "run": "dream_v2",
+ "what": "fine-tune of dream_v1 at 29,356: 10k steps, 25% of each batch from event clips (inventory changes / dream-control keys, action types drawn evenly), lr 5e-5 cosine, warmup 200, batch 32, 4 autoregressive steps, bf16, L4",
+ "weights_step": 10000,
+ "train_evals_32_episodes_h100_cases": {
+  "5000":  {"one_step_mae": 3.4, "cold_h100_tiles": 0.467, "warm_h100_tiles": 0.466},
+  "10000": {"one_step_mae": 2.5, "cold_h100_tiles": 0.479, "warm_h100_tiles": 0.475, "cold_fake_diamonds_per_1k": 7.2}
+ },
+ "final_eval_same_cases_as_step3_validation": {
+  "cold": {"out_and_back": 0.702, "h10_tiles": 0.739, "h10_inv": 0.78, "h100_tiles": 0.284, "h100_inv": 0.12, "h1000_tiles": 0.181, "h1000_inv": 0.00, "made_up_diamonds_per_1k": 30.9, "actions_all_correct": 0.681},
+  "warm": {"out_and_back": 0.785, "h10_tiles": 0.609, "h10_inv": 0.59, "h100_tiles": 0.249, "h100_inv": 0.09, "h1000_tiles": 0.227, "h1000_inv": 0.03, "made_up_diamonds_per_1k": 181.2, "actions_all_correct": 0.672},
+  "per_action_cold_all_correct": {"0": 0.94, "1": 0.19, "2": 0.19, "3": 0.38, "4": 0.38, "5": 0.88, "6": 0.75, "7": 0.75, "8": 0.94, "9": 0.69, "10": 0.88, "11": 0.94, "12": 0.62, "13": 1.0, "14": 0.88, "15": 0.81, "16": 0.88, "17": 0.31, "18": 0.75, "19": 0.5}
+ },
+ "skill_check_pass": {
+  "dream_cold": {"chop": 0.375, "place_table": 0.396, "wood_pickaxe": 0.562, "walk": 0.062, "night": 0.729},
+  "dream_warm": {"chop": 0.104, "place_table": 0.042, "wood_pickaxe": 0.0, "walk": 0.021, "night": 0.104},
+  "cold_details": {"chop_shown": 0.521, "table_shown": 0.562, "pickaxe_shown": 0.562, "walk_terrain": 0.615, "night_dream_light_at_darkest": 0.309}
+ },
+ "skill_diagnosis_one_step_from_real": {
+  "chop": {"scoreboard_item_right": 1.0}, "wood_pickaxe": {"scoreboard_item_right": 0.958},
+  "place_table": {"drawing_table_shown": 0.729, "with_noop": 0.0, "pixels_action_vs_noop": 0.859},
+  "walk": {"drawing_terrain_acc": 0.937, "frozen": 0.719}
+ },
+ "vs_dream_v1_29356": "skills up a lot (table 2% -> 40%, pickaxe 19% -> 56%, chop 19% -> 38%, night 56% -> 73%; table drawn one step from real 0% -> 73%); short dreams similar (h10 0.75 -> 0.74, inv 0.69 -> 0.78); long dreams slightly worse (h1000 terrain 0.25 -> 0.18, below a frozen frame's 0.25) and more made-up diamonds (13 -> 31 per 1k cold)",
+ "session": {"hours": 1.77, "train_hours_incl_cache": 1.54}
+}
