@@ -27,6 +27,7 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-23 | dream_v1 skill check at 29,356: chop/table/pickaxe/walk/night from 96 real eval episodes (setup ~3 min + 5.0 min); released itself, confirmed "No active sessions" | L4 | ~9 min | ~0.3 | Pass (cold): chop 19%, table 2%, pickaxe 19%, walk 15%, night 56%; real 100%, frozen ~0% |
 | 2026-11-23 | dream_v1 skill diagnosis at 29,356: one step from real frames, scoreboard vs drawing (setup ~3 min + 3.3 min); released itself, confirmed "No active sessions" | L4 | ~7 min | ~0.2 | Scoreboard right (chop 100%, pickaxe 96%); drawing never shows a placed table; one walk step good, drift over many |
 | 2026-11-23 | dream_v2: 1.5M-frame cache (11.5 min) + 10k-step event-weighted fine-tune from dream_v1 29,356 + final evaluation + skill check + diagnosis; released itself, confirmed "No active sessions" | L4 | 1.77 h | ~3.4 | Skills up (table 2% -> 40%, pickaxe 19% -> 56%, chop 19% -> 38%, night 56% -> 73%); 1000-step terrain down (0.25 -> 0.18), made-up diamonds up (13 -> 31 per 1k) |
+| 2026-11-23 | dream_v3 start attempt: no L4 available, Colab attached a T4 instead; released by hand before any work, confirmed "No active sessions" | T4 | ~5 min | ~0.1 | Nothing run; dream_v3 waits for an L4 |
 
 **Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1).
 
