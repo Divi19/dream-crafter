@@ -3,17 +3,117 @@
  "chosen_weights_step": 29356,
  "why": "best 100-step terrain (cold start) in the 64-episode re-check; cold-start terrain fell by 39837 (0.519 -> 0.421, ~2 SE on the same episodes)",
  "recheck_64_episodes_h100_cases": {
-  "8457":  {"one_step_mae": 4.34, "cold_h100_tiles": 0.344, "cold_h100_se": 0.033, "warm_h100_tiles": 0.458},
-  "18835": {"one_step_mae": 3.68, "cold_h100_tiles": 0.451, "cold_h100_se": 0.027, "warm_h100_tiles": 0.477},
-  "29356": {"one_step_mae": 3.43, "cold_h100_tiles": 0.519, "cold_h100_se": 0.033, "warm_h100_tiles": 0.500},
-  "39837": {"one_step_mae": 3.64, "cold_h100_tiles": 0.421, "cold_h100_se": 0.033, "warm_h100_tiles": 0.482}
+  "8457": {
+   "one_step_mae": 4.34,
+   "cold_h100_tiles": 0.344,
+   "cold_h100_se": 0.033,
+   "warm_h100_tiles": 0.458
+  },
+  "18835": {
+   "one_step_mae": 3.68,
+   "cold_h100_tiles": 0.451,
+   "cold_h100_se": 0.027,
+   "warm_h100_tiles": 0.477
+  },
+  "29356": {
+   "one_step_mae": 3.43,
+   "cold_h100_tiles": 0.519,
+   "cold_h100_se": 0.033,
+   "warm_h100_tiles": 0.5
+  },
+  "39837": {
+   "one_step_mae": 3.64,
+   "cold_h100_tiles": 0.421,
+   "cold_h100_se": 0.033,
+   "warm_h100_tiles": 0.482
+  }
  },
  "final_eval_same_cases_as_step3_validation": {
   "note": "32 episodes with 1000-step windows, 8 worlds per out-and-back distance, 16 cases per action; copy_last and oracle from results/03_referee/referee_v1_summary.json on the identical cases",
-  "cold":      {"out_and_back": 0.729, "h10_tiles": 0.751, "h10_inv": 0.69, "h100_tiles": 0.279, "h100_inv": 0.12, "h1000_tiles": 0.246, "h1000_inv": 0.00, "made_up_diamonds_per_1k": 13.0, "actions_all_correct": 0.662},
-  "warm":      {"out_and_back": 0.788, "h10_tiles": 0.613, "h10_inv": 0.59, "h100_tiles": 0.241, "h100_inv": 0.09, "h1000_tiles": 0.240, "h1000_inv": 0.03, "made_up_diamonds_per_1k": 93.2, "actions_all_correct": 0.669},
-  "copy_last": {"out_and_back": 0.789, "h10_tiles": 0.602, "h10_inv": 0.625, "h100_tiles": 0.221, "h100_inv": 0.125, "h1000_tiles": 0.251, "h1000_inv": 0.031, "made_up_diamonds_per_1k": 163.8, "actions_all_correct": 0.666},
-  "oracle":    {"out_and_back": 1.0, "h10_tiles": 1.0, "h100_tiles": 1.0, "h1000_tiles": 1.0, "made_up_diamonds_per_1k": 0.06, "actions_all_correct": 0.994}
+  "cold": {
+   "out_and_back": 0.729,
+   "h10_tiles": 0.751,
+   "h10_inv": 0.69,
+   "h100_tiles": 0.279,
+   "h100_inv": 0.12,
+   "h1000_tiles": 0.246,
+   "h1000_inv": 0.0,
+   "made_up_diamonds_per_1k": 13.0,
+   "actions_all_correct": 0.662
+  },
+  "warm": {
+   "out_and_back": 0.788,
+   "h10_tiles": 0.613,
+   "h10_inv": 0.59,
+   "h100_tiles": 0.241,
+   "h100_inv": 0.09,
+   "h1000_tiles": 0.24,
+   "h1000_inv": 0.03,
+   "made_up_diamonds_per_1k": 93.2,
+   "actions_all_correct": 0.669
+  },
+  "copy_last": {
+   "out_and_back": 0.789,
+   "h10_tiles": 0.602,
+   "h10_inv": 0.625,
+   "h100_tiles": 0.221,
+   "h100_inv": 0.125,
+   "h1000_tiles": 0.251,
+   "h1000_inv": 0.031,
+   "made_up_diamonds_per_1k": 163.8,
+   "actions_all_correct": 0.666
+  },
+  "oracle": {
+   "out_and_back": 1.0,
+   "h10_tiles": 1.0,
+   "h100_tiles": 1.0,
+   "h1000_tiles": 1.0,
+   "made_up_diamonds_per_1k": 0.06,
+   "actions_all_correct": 0.994
+  }
  },
- "full_results_on_hub": "Divi19/dream-crafter-runs: 04_dream/dream_v1/final_eval.json, recheck.json, final_clip_0..3.gif"
+ "full_results_on_hub": "Divi19/dream-crafter-runs: 04_dream/dream_v1/final_eval.json, recheck.json, final_clip_0..3.gif",
+ "skill_check_29356": {
+  "note": "events found in 96 real eval episodes (first 1023 steps), 48 cases each; dream starts 8 steps before the event (night: 40 before, 120-step dream). pass = shown within 2 frames of the real event and still right 10 frames later (walk: terrain >= 0.9 after 8 moves; night: referee light < 0.5 at the darkest real frame). Inventory in the dream comes from the scoreboard's predicted numbers; tiles come from the denoiser's pixels.",
+  "pass": {
+   "real": {
+    "chop": 1.0,
+    "place_table": 1.0,
+    "wood_pickaxe": 1.0,
+    "walk": 1.0,
+    "night": 1.0
+   },
+   "frozen": {
+    "chop": 0.0,
+    "place_table": 0.021,
+    "wood_pickaxe": 0.0,
+    "walk": 0.021,
+    "night": 0.083
+   },
+   "dream_cold": {
+    "chop": 0.188,
+    "place_table": 0.021,
+    "wood_pickaxe": 0.188,
+    "walk": 0.146,
+    "night": 0.562
+   },
+   "dream_warm": {
+    "chop": 0.083,
+    "place_table": 0.042,
+    "wood_pickaxe": 0.021,
+    "walk": 0.042,
+    "night": 0.083
+   }
+  },
+  "details_cold": {
+   "chop_shown": 0.438,
+   "chop_kept": 0.375,
+   "pickaxe_shown": 0.188,
+   "walk_terrain": 0.648,
+   "walk_terrain_frozen": 0.43,
+   "night_dream_light_at_darkest": 0.453,
+   "night_real_light_at_darkest": 0.0
+  },
+  "verdict": "Step 4 done-when not met: table never appears, chop and pickaxe register in under a fifth of cases, walking moves the world but inaccurately, night falls in about half of cold dreams. Warm start barely changes the frame."
+ }
 }
