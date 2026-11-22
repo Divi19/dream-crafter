@@ -91,3 +91,13 @@ try:
     skills = skill_check("dream_v1", 29_356, referee, shards_eval)
 finally:
     print("releasing the GPU", flush=True); runtime.unassign()
+
+# ---- 11. SKILL DIAGNOSIS at the 29,356 weights (~0.2 units, <10 min on L4): one step from real frames on the
+#          skill-check cases; scoreboard numbers vs drawn pixels vs the action's effect.
+from google.colab import runtime
+try:
+    from dreamcrafter.world_model.step4 import load_referee_and_eval, diagnose_skills
+    referee, shards_eval = load_referee_and_eval()
+    diag = diagnose_skills("dream_v1", 29_356, referee, shards_eval)
+finally:
+    print("releasing the GPU", flush=True); runtime.unassign()
