@@ -36,6 +36,8 @@ class TrainConfig:
     ckpt_every_s: float = 900.0
     eval_every: int = 5000
     seed: int = 0
+    event_frac: float = 0.0            # share of each batch drawn from event clips (data/cache.py ClipSampler)
+    init_weights: str = ""             # start from these saved weights (weights_*.pt) instead of from scratch
 
 
 def _amp_dtype(mode: str):
@@ -60,7 +62,7 @@ def train_dream(tc: TrainConfig, cache_dir: str | Path, run_dir: str | Path, dcf
     dcfg = dcfg or DreamConfig()
     cfg_path = run_dir / "config.json"
     cfg = {"train": asdict(tc), "dream": asdict(dcfg)}
-    cosmetic = ("log_every", "ckpt_every_s", "eval_every")   # may change on resume; everything else must match
+    cosmetic = ("log_every", "ckpt_every_s", "eval_every", "init_weights")   # a local path: differs per session   # may change on resume; everything else must match
     strip = lambda c: {**c, "train": {k: v for k, v in c["train"].items() if k not in cosmetic}}  # noqa: E731
     if cfg_path.exists() and strip(json.loads(cfg_path.read_text())) != strip(cfg):
         raise ValueError("run_dir has a different config")
@@ -80,7 +82,14 @@ def train_dream(tc: TrainConfig, cache_dir: str | Path, run_dir: str | Path, dcf
         den.load_state_dict(st["den"]); sb.load_state_dict(st["sb"])
         opt.load_state_dict(st["opt"]); opt_sb.load_state_dict(st["opt_sb"]); step = st["step"]
         log(f"resumed at step {step}")
-    sampler = ClipSampler(cache_dir, length=dcfg.context + tc.ar_steps, batch=tc.batch, seed=tc.seed + step)
+    elif tc.init_weights:
+        st = torch.load(tc.init_weights, map_location=device)
+        den.load_state_dict(st["den"]); sb.load_state_dict(st["sb"])
+        log(f"starting from weights {tc.init_weights} (their step {st.get('step')})")
+    sampler = ClipSampler(cache_dir, length=dcfg.context + tc.ar_steps, batch=tc.batch, seed=tc.seed + step,
+                          event_frac=tc.event_frac, context=dcfg.context)
+    if tc.event_frac > 0:
+        log(f"event clips by action: {sampler.event_counts} | {tc.event_frac:.0%} of each batch")
     n_den, n_sb = sum(p.numel() for p in den.parameters()), sum(p.numel() for p in sb.parameters())
     log(f"dream: denoiser {n_den / 1e6:.2f}M + scoreboard {n_sb / 1e6:.2f}M params | {len(sampler.starts)} episodes in cache "
         f"| amp {dtype} | steps {step}/{tc.steps}")
