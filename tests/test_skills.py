@@ -71,3 +71,31 @@ def test_real_frames_pass_and_a_frozen_frame_fails():
             assert frozen["pass"] == 0.0, (k, frozen)
     walk = sk.make_case(ep, [(b, 162) for b in range(B)], 8, 0)   # terrain changed at 160: frozen must miss it
     assert sk.score_event("walk", CopyLast(), ref, walk, "cpu")["static_tile_acc"] < 1.0
+
+
+class ShapeReferee:
+    """Reads any frame: every label is a constant, so only shapes and plumbing are tested."""
+
+    def read(self, frames):
+        import torch
+        n = len(frames)
+        return {"block": torch.full((n, 7, 9), 2), "block_conf": torch.ones(n, 7, 9),
+                "inventory": torch.zeros(n, 12, dtype=torch.long), "vitals": torch.zeros(n, 4, dtype=torch.long),
+                "direction": torch.ones(n, dtype=torch.long), "light": torch.ones(n)}
+
+
+def test_diagnosis_runs_one_step_from_real_frames():
+    import torch
+
+    from dreamcrafter.world_model.model import DreamConfig, DreamDenoiser
+    from dreamcrafter.world_model.scoreboard import Scoreboard
+    torch.manual_seed(0)
+    d = DreamConfig(residual=True, sigma_offset_noise=0.0)
+    den, sb = DreamDenoiser(d), Scoreboard(d.context, d.num_actions)
+    ep = fake_episodes()
+    ev = sk.find_events(ep)
+    cases = {k: sk.make_case(ep, ev[k], *sk.WINDOWS[k]) for k in ("chop", "place_table", "wood_pickaxe", "walk")}
+    res = sk.diagnose(den, sb, ShapeReferee(), cases, device="cpu", log=lambda m: None)
+    assert set(res) == {"chop", "place_table", "wood_pickaxe", "walk"}
+    assert 0 <= res["chop"]["scoreboard_item_right"] <= 1 and "drawing_table_shown" in res["place_table"]
+    assert res["walk"]["n"] == B and res["walk"]["pixels_real_change"] >= 0
