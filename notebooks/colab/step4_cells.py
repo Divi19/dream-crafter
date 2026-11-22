@@ -70,3 +70,14 @@ try:
     recheck = recheck_checkpoints("dream_v1", referee, shards_eval)
 finally:
     print("releasing the GPU", flush=True); runtime.unassign()
+
+# ---- 9. FINAL EVALUATION of dream_v1 at the 29,356 weights (best in the re-check; ~0.5 units, ~15-20 min on L4).
+#          1000-step dreams cold + warm, out-and-back, actions, side-by-side clips -> 04_dream/dream_v1/final_eval.json.
+from google.colab import runtime
+try:
+    from dreamcrafter.world_model.step4 import load_referee_and_eval, load_weights, final_eval
+    referee, shards_eval = load_referee_and_eval()
+    den, sb = load_weights("dream_v1", 29_356)
+    final = final_eval("dream_v1", den, sb, referee, shards_eval, weights_step=29_356)
+finally:
+    print("releasing the GPU", flush=True); runtime.unassign()
