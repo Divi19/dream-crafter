@@ -13,3 +13,45 @@ Work in progress. See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the plan and [`ST
 - `reports/`: executed report notebooks per step
 - `web/`: browser app and Hugging Face Space files
 - `docs/`: compute ledger, model/dataset cards, write-up drafts
+
+## Play the dream locally (Step 5, laptop only)
+
+The play page (`web/play/`) runs the dream with ONNX Runtime Web: WebGPU, falling back to WASM
+(force one with `?ep=wasm`). The denoiser step and the scoreboard are ONNX graphs; the 3-step
+Euler sampler, the HUD drawn from the scoreboard numbers, and the 4-frame context live in
+`web/play/dream.js`. It starts from real frames of held-out worlds (`web/play/assets/start.json`)
+and ticks at 5-10 Hz with Craftax-Classic's keys (WASD move, Space do, Tab sleep, Q noop,
+T/R/F/P place table/stone/furnace/sapling, 1-6 make tools).
+
+One-time setup (CPU-only is fine):
+
+```bash
+python -m venv .venv && .venv/bin/pip install torch onnx==1.23.2 onnxruntime==1.32.0 onnxscript pytest && .venv/bin/pip install -e . --no-deps
+```
+
+```bash
+git clone -q https://github.com/eloialonso/diamond third_party/diamond && git -C third_party/diamond checkout -q 5bcd1599755b4f2fae8e5e079e02f0728e174965
+```
+
+Export the model (random weights until a trained checkpoint is downloaded) and check parity:
+
+```bash
+.venv/bin/python scripts/export_dream_onnx.py
+```
+
+To use real weights, download a `weights_<step>.pt` from the run (e.g. `04_dream/dream_v1/` in the
+Hub dataset repo `Divi19/dream-crafter-runs`) and pass it; this overwrites `web/play/model/` and prints the parity check:
+
+```bash
+.venv/bin/python scripts/export_dream_onnx.py --weights path/to/weights_60000.pt
+```
+
+Serve and open http://localhost:8766 (the server adds the cross-origin isolation headers WASM threads need):
+
+```bash
+python3 web/bench/serve.py 8766 web/play
+```
+
+Parity test (PyTorch vs ONNX Runtime, same inputs and noise): `.venv/bin/python -m pytest tests/test_onnx_export.py`.
+`web/play/model/` is gitignored (each graph is ~15 MB); `start.json` is rebuilt with
+`scripts/make_play_assets.py` (needs `craftax` and `jax`).
