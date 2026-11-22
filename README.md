@@ -17,7 +17,10 @@ Work in progress. See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the plan and [`ST
 ## Play the dream locally (Step 5, laptop only)
 
 The play page (`web/play/`) runs the dream with ONNX Runtime Web: WebGPU, falling back to WASM
-(force one with `?ep=wasm`). The denoiser step and the scoreboard are ONNX graphs; the 3-step
+(force one with `?ep=wasm`). With dream_v2's weights on an M-series Mac: WebGPU ~51 ms per frame (up to ~19
+frames/s), WASM ~150 ms. The export pads the denoiser's first conv from 15 to 16 input channels, because
+ONNX Runtime Web's WebGPU Conv is wrong when the channel count is not a multiple of 4 (see
+`pad_conv_channels` in `src/dreamcrafter/export/dream_onnx.py`). The denoiser step and the scoreboard are ONNX graphs; the 3-step
 Euler sampler, the HUD drawn from the scoreboard numbers, and the 4-frame context live in
 `web/play/dream.js`. It starts from real frames of held-out worlds (`web/play/assets/start.json`)
 and ticks at 5-10 Hz with Craftax-Classic's keys (WASD move, Space do, Tab sleep, Q noop,
