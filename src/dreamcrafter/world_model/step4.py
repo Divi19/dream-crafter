@@ -190,7 +190,22 @@ def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch
     return train_dream(tc, cache, run_dir, dcfg=dcfg, eval_fn=eval_fn, on_save=lambda p: mirror.upload(p), log=log)
 
 
-def final_eval(run: str, den, sb, referee, shards_eval, n_episodes: int = 32):
+def load_weights(run: str, step: int, device: str = "cuda"):
+    """Denoiser + scoreboard from the saved 04_dream/<run>/weights_<step>.pt on the Hub."""
+    from huggingface_hub import hf_hub_download
+
+    from dreamcrafter.world_model.model import DreamConfig, DreamDenoiser
+    from dreamcrafter.world_model.scoreboard import Scoreboard
+
+    st = torch.load(hf_hub_download(HF_RUNS, f"04_dream/{run}/weights_{step}.pt", repo_type="dataset", token=_token()),
+                    map_location=device)
+    dcfg = DreamConfig(**st["config"]["dream"])
+    den, sb = DreamDenoiser(dcfg).to(device), Scoreboard(dcfg.context, dcfg.num_actions).to(device)
+    den.load_state_dict(st["den"]); sb.load_state_dict(st["sb"])
+    return den.eval(), sb.eval()
+
+
+def final_eval(run: str, den, sb, referee, shards_eval, n_episodes: int = 32, weights_step: int | None = None):
     """Full suite with 1000-step dreams (cold and warm start) + several side-by-side clips."""
     from dreamcrafter.evals.suite import run_suite
     from dreamcrafter.hub import HubMirror
@@ -199,11 +214,13 @@ def final_eval(run: str, den, sb, referee, shards_eval, n_episodes: int = 32):
     run_dir = WORK / run
     mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token())
     cases = make_cases(shards_eval, horizon=1000, n_episodes=n_episodes, worlds_per=8, per_action=16)
+    run_dir.mkdir(parents=True, exist_ok=True)
     res = {}
     for name, dm in [("cold", DreamModel(den, sb, steps=3)), ("warm", DreamModel(den, sb, steps=3, warm_start=1.0))]:
         t0 = time.time()
         res[name] = run_suite(dm, referee, cases, device="cuda")
         print(f"final [{name} start] {summarize(res[name])} ({time.time() - t0:.0f}s)", flush=True)
+    res["weights_step"] = weights_step
     out = run_dir / "final_eval.json"
     out.write_text(json.dumps(res, indent=1, default=float))
     ec, gifs = cases["episodes"], []
@@ -230,13 +247,9 @@ def pick_checkpoints(files: list[str], targets: list[int]) -> dict[int, str]:
 def recheck_checkpoints(run: str, referee, shards_eval, targets=(10_000, 20_000, 30_000, 40_000), n_episodes: int = 64):
     """Re-test saved weights on more long-dream episodes (with standard errors), to tell a real decline from
     case-sampling noise. Writes 04_dream/<run>/recheck.json."""
-    from huggingface_hub import hf_hub_download
-
     from dreamcrafter.evals.suite import run_suite
     from dreamcrafter.hub import HubMirror
     from dreamcrafter.world_model.dream import DreamModel
-    from dreamcrafter.world_model.model import DreamConfig, DreamDenoiser
-    from dreamcrafter.world_model.scoreboard import Scoreboard
 
     run_dir = WORK / run
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -245,12 +258,9 @@ def recheck_checkpoints(run: str, referee, shards_eval, targets=(10_000, 20_000,
     print(f"checkpoints: {sorted(picked)}", flush=True)
     cases = make_cases(shards_eval, n_episodes=n_episodes)
     out = {"n_episodes": len(cases["episodes"]["episode_index"]), "results": {}}
-    for step, f in sorted(picked.items()):
+    for step in sorted(picked):
         t0 = time.time()
-        st = torch.load(hf_hub_download(HF_RUNS, f, repo_type="dataset", token=_token()), map_location="cuda")
-        dcfg = DreamConfig(**st["config"]["dream"])
-        den, sb = DreamDenoiser(dcfg).cuda(), Scoreboard(dcfg.context, dcfg.num_actions).cuda()
-        den.load_state_dict(st["den"]); sb.load_state_dict(st["sb"]); den.eval(); sb.eval()
+        den, sb = load_weights(run, step)
         res = {"one_step_mae": one_step_mae(den, cases["episodes"])}
         for name, dm in [("cold", DreamModel(den, sb, steps=3)), ("warm", DreamModel(den, sb, steps=3, warm_start=1.0))]:
             res[name] = run_suite(dm, referee, cases, device="cuda")
