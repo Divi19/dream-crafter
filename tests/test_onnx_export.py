@@ -59,3 +59,18 @@ def test_model_json(exported):
     _, _, out = exported
     info = json.loads((out / "model.json").read_text())
     assert info["residual"] is True and info["context"] == 4 and info["steps"] == 3 and info["sigma_max"] == 5.0
+
+
+def test_first_conv_is_padded_to_a_multiple_of_4_channels(exported):
+    """WebGPU Conv is wrong for input channel counts that are not multiples of 4 (see pad_conv_channels)."""
+    import onnx
+
+    _, _, out = exported
+    for f in ("denoiser.onnx", "scoreboard.onnx"):
+        m = onnx.shape_inference.infer_shapes(onnx.load(str(out / f)))
+        dims = {i.name: list(i.dims) for i in m.graph.initializer}
+        dims.update({v.name: [d.dim_value for d in v.type.tensor_type.shape.dim] for v in m.graph.value_info})
+        convs = [n for n in m.graph.node if n.op_type == "Conv"]
+        assert convs
+        for n in convs:   # weights shared between convs are not initializers; shape inference covers them
+            assert dims[n.input[1]][1] % 4 == 0, (f, n.name, dims[n.input[1]])
