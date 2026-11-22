@@ -59,3 +59,14 @@ finally:
                                                             repo_id="Divi19/dream-crafter-runs", repo_type="dataset")
     finally:
         print("releasing the GPU", flush=True); runtime.unassign()
+
+# ---- 8. RE-CHECK dream_v1 (2026-11-23, ~0.5-0.8 units, ~20 min on L4): the stop rule fired at 40k on 16 episodes
+#          (0.561 -> 0.542 -> 0.511). Re-test the saved weights nearest 10k/20k/30k/40k on 64 episodes with
+#          standard errors. No frame cache needed. ALWAYS releases the GPU.
+from google.colab import runtime
+try:
+    from dreamcrafter.world_model.step4 import load_referee_and_eval, recheck_checkpoints
+    referee, shards_eval = load_referee_and_eval()
+    recheck = recheck_checkpoints("dream_v1", referee, shards_eval)
+finally:
+    print("releasing the GPU", flush=True); runtime.unassign()
