@@ -273,3 +273,37 @@ def recheck_checkpoints(run: str, referee, shards_eval, targets=(10_000, 20_000,
         p.write_text(json.dumps(out, indent=1, default=float))
         mirror.upload([p])
     return out
+
+
+def skill_check(run: str, step: int, referee, shards_eval, n_episodes: int = 96, per_event: int = 48):
+    """Step 4 "done when" check (evals/skills.py): chop, place table, wooden pickaxe, walk, nightfall, found in
+    real evaluation episodes and dreamed from just before they happen. Dream (cold + warm start) next to a frozen
+    frame (must fail) and the real frames (must pass). One side-by-side clip per event.
+    Writes 04_dream/<run>/skill_check_<step>.json + skill_<event>_<step>.gif."""
+    from dreamcrafter.evals.models import CopyLast, Oracle
+    from dreamcrafter.evals.skills import build_skill_cases, run_skill_check
+    from dreamcrafter.hub import HubMirror
+    from dreamcrafter.world_model.dream import DreamModel
+
+    run_dir = WORK / run
+    run_dir.mkdir(parents=True, exist_ok=True)
+    mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token())
+    den, sb = load_weights(run, step)
+    t0 = time.time()
+    cases = build_skill_cases(shards_eval[0], n_episodes=n_episodes, per_event=per_event,
+                              log=lambda m: print(m, flush=True))
+    print(f"cases built in {time.time() - t0:.0f}s", flush=True)
+    models = {"real": Oracle(), "frozen": CopyLast(), "dream_cold": DreamModel(den, sb, steps=3),
+              "dream_warm": DreamModel(den, sb, steps=3, warm_start=1.0)}
+    res = run_skill_check(models, referee, cases, device="cuda", log=lambda m: print(m, flush=True))
+    res["weights_step"] = step
+    res["n_cases"] = {k: int(len(c["actions"])) for k, c in cases.items()}
+    out = run_dir / f"skill_check_{step}.json"
+    out.write_text(json.dumps(res, indent=1, default=float))
+    gifs = []
+    for k, c in cases.items():
+        one = {**c, "actions": c["actions"][:1], "real": {kk: v[:1] for kk, v in c["real"].items()}}
+        dream = models["dream_cold"].rollout(one["real"]["frame"][:, :4], one["actions"], one)
+        gifs.append(side_by_side_gif(dream[0], one["real"]["frame"][0, 4:], run_dir / f"skill_{k}_{step}.gif", fps=4))
+    mirror.upload([out, *gifs])
+    return res
