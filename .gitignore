@@ -41,3 +41,6 @@ secrets/
 
 # Pinned third-party checkouts (cloned at setup, not vendored)
 third_party/*/
+
+# Play page model files (built by scripts/export_dream_onnx.py)
+web/play/model/
