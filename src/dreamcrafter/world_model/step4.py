@@ -213,3 +213,53 @@ def final_eval(run: str, den, sb, referee, shards_eval, n_episodes: int = 32):
         gifs.append(side_by_side_gif(dream[i], ec["real"]["frame"][i, 4:], run_dir / f"final_clip_{i}.gif"))
     mirror.upload([out, *gifs])
     return res
+
+
+def pick_checkpoints(files: list[str], targets: list[int]) -> dict[int, str]:
+    """For each target step, the saved weights file whose step is closest to it at or below the target
+    (weights are saved every ~15 min, not at the eval steps)."""
+    steps = {int(f.rsplit("weights_", 1)[1].split(".")[0]): f for f in files if "/weights_" in f and f.endswith(".pt")}
+    out = {}
+    for t in targets:
+        below = [s for s in steps if s <= t]
+        if below:
+            out[max(below)] = steps[max(below)]
+    return out
+
+
+def recheck_checkpoints(run: str, referee, shards_eval, targets=(10_000, 20_000, 30_000, 40_000), n_episodes: int = 64):
+    """Re-test saved weights on more long-dream episodes (with standard errors), to tell a real decline from
+    case-sampling noise. Writes 04_dream/<run>/recheck.json."""
+    from huggingface_hub import hf_hub_download
+
+    from dreamcrafter.evals.suite import run_suite
+    from dreamcrafter.hub import HubMirror
+    from dreamcrafter.world_model.dream import DreamModel
+    from dreamcrafter.world_model.model import DreamConfig, DreamDenoiser
+    from dreamcrafter.world_model.scoreboard import Scoreboard
+
+    run_dir = WORK / run
+    run_dir.mkdir(parents=True, exist_ok=True)
+    mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token())
+    picked = pick_checkpoints(mirror.list_remote(), list(targets))
+    print(f"checkpoints: {sorted(picked)}", flush=True)
+    cases = make_cases(shards_eval, n_episodes=n_episodes)
+    out = {"n_episodes": len(cases["episodes"]["episode_index"]), "results": {}}
+    for step, f in sorted(picked.items()):
+        t0 = time.time()
+        st = torch.load(hf_hub_download(HF_RUNS, f, repo_type="dataset", token=_token()), map_location="cuda")
+        dcfg = DreamConfig(**st["config"]["dream"])
+        den, sb = DreamDenoiser(dcfg).cuda(), Scoreboard(dcfg.context, dcfg.num_actions).cuda()
+        den.load_state_dict(st["den"]); sb.load_state_dict(st["sb"]); den.eval(); sb.eval()
+        res = {"one_step_mae": one_step_mae(den, cases["episodes"])}
+        for name, dm in [("cold", DreamModel(den, sb, steps=3)), ("warm", DreamModel(den, sb, steps=3, warm_start=1.0))]:
+            res[name] = run_suite(dm, referee, cases, device="cuda")
+            h = res[name]["long_dream"]["horizon"][100]
+            print(f"step {step} [{name}] h100 tiles {h['static_tile_acc']:.3f} +- {h['static_tile_acc_se']:.3f} | "
+                  f"{summarize(res[name])}", flush=True)
+        print(f"step {step}: one-step error {res['one_step_mae']:.2f} ({time.time() - t0:.0f}s)", flush=True)
+        out["results"][step] = res
+        p = run_dir / "recheck.json"
+        p.write_text(json.dumps(out, indent=1, default=float))
+        mirror.upload([p])
+    return out
