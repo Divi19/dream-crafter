@@ -110,3 +110,12 @@ den, sb = train("dream_v2", steps=10_000, cache=cache, referee=referee, shards_e
 final = final_eval("dream_v2", den, sb, referee, shards_eval, weights_step=10_000)
 skills = skill_check("dream_v2", 10_000, referee, shards_eval)
 diag = diagnose_skills("dream_v2", 10_000, referee, shards_eval)
+
+# ---- 13. FINE-TUNE dream_v3 (~5.3 units, ~2.75 h on L4): from dream_v2's 10,000 weights, 10k steps with 8 autoregressive
+#          steps per clip (was 4: the model practises longer on its own predictions, against drift), 25% event clips,
+#          lr 5e-5. Then final evaluation, skill check, skill diagnosis. Hard ceiling 4 h.
+den, sb = train("dream_v3", steps=10_000, cache=cache, referee=referee, shards_eval=shards_eval, eval_every=5000, ar_steps=8,
+                init_from=("dream_v2", 10_000), event_frac=0.25, lr=5e-5, warmup=200)
+final = final_eval("dream_v3", den, sb, referee, shards_eval, weights_step=10_000)
+skills = skill_check("dream_v3", 10_000, referee, shards_eval)
+diag = diagnose_skills("dream_v3", 10_000, referee, shards_eval)
