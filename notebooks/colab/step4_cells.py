@@ -81,3 +81,13 @@ try:
     final = final_eval("dream_v1", den, sb, referee, shards_eval, weights_step=29_356)
 finally:
     print("releasing the GPU", flush=True); runtime.unassign()
+
+# ---- 10. SKILL CHECK at the 29,356 weights (~0.5 units, ~15 min on L4): chop, place table, wooden pickaxe, walk,
+#          nightfall, found in real evaluation episodes and dreamed from just before they happen.
+from google.colab import runtime
+try:
+    from dreamcrafter.world_model.step4 import load_referee_and_eval, skill_check
+    referee, shards_eval = load_referee_and_eval()
+    skills = skill_check("dream_v1", 29_356, referee, shards_eval)
+finally:
+    print("releasing the GPU", flush=True); runtime.unassign()
