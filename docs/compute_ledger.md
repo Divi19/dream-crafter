@@ -25,7 +25,8 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-23 | dream_v1 re-check: weights at 8.5k/18.8k/29.4k/39.8k re-tested on 64 episodes with standard errors (setup ~3 min + 10.7 min); released itself, confirmed "No active sessions" | L4 | ~16 min | ~0.5 | 100-step terrain (cold) 0.34 / 0.45 / 0.52 / 0.42 (+-0.03): peaked near 30k, real drop by 40k; warm start flat 0.46-0.50 |
 | 2026-11-23 | dream_v1 final evaluation at the 29,356 weights: 1000-step dreams cold + warm, clips (setup ~3 min + 11.3 min); released itself, confirmed "No active sessions" | L4 | ~15 min | ~0.5 | Beats copying the last frame at 10 steps (0.75 vs 0.60); level by 1000 steps; action response at copy level |
 | 2026-11-23 | dream_v1 skill check at 29,356: chop/table/pickaxe/walk/night from 96 real eval episodes (setup ~3 min + 5.0 min); released itself, confirmed "No active sessions" | L4 | ~9 min | ~0.3 | Pass (cold): chop 19%, table 2%, pickaxe 19%, walk 15%, night 56%; real 100%, frozen ~0% |
+| 2026-11-23 | dream_v1 skill diagnosis at 29,356: one step from real frames, scoreboard vs drawing (setup ~3 min + 3.3 min); released itself, confirmed "No active sessions" | L4 | ~7 min | ~0.2 | Scoreboard right (chop 100%, pickaxe 96%); drawing never shows a placed table; one walk step good, drift over many |
 
 **Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1).
 
-**Total used:** ~36-44 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
+**Total used:** ~36-45 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
