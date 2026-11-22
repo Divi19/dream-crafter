@@ -23,7 +23,8 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-22 | Check run of the residual fix: 10k steps + bulk dream speed; released itself | L4 | ~85 min | ~2.4 | Fixed: one-step error 3.9 at 10k steps (copying 4.1; old model ~28). Bulk dream speed 230 frames/s |
 | 2026-11-22/23 | Step 4 main run dream_v1: 1.5M-frame cache (11 min) + 40k of 60k steps with tests every 10k; stopped by the (old, noise-sensitive) stop rule at 40k; released itself, confirmed "No active sessions" | L4 | 5.18 h | ~10.1 | One-step error 1.8 (copying ~4); 100-step terrain 0.56 -> 0.54 -> 0.51 (16 episodes) tripped the rule |
 | 2026-11-23 | dream_v1 re-check: weights at 8.5k/18.8k/29.4k/39.8k re-tested on 64 episodes with standard errors (setup ~3 min + 10.7 min); released itself, confirmed "No active sessions" | L4 | ~16 min | ~0.5 | 100-step terrain (cold) 0.34 / 0.45 / 0.52 / 0.42 (+-0.03): peaked near 30k, real drop by 40k; warm start flat 0.46-0.50 |
+| 2026-11-23 | dream_v1 final evaluation at the 29,356 weights: 1000-step dreams cold + warm, clips (setup ~3 min + 11.3 min); released itself, confirmed "No active sessions" | L4 | ~15 min | ~0.5 | Beats copying the last frame at 10 steps (0.75 vs 0.60); level by 1000 steps; action response at copy level |
 
 **Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1).
 
-**Total used:** ~35-43 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
+**Total used:** ~36-44 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
