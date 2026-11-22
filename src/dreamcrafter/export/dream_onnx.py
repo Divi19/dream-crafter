@@ -95,6 +95,43 @@ def example_inputs(cfg: DreamConfig, seed: int = 0) -> dict:
     }
 
 
+def pad_conv_channels(path: str | Path, multiple: int = 4) -> list[str]:
+    """Pad every Conv whose input channel count is not a multiple of `multiple` with zero channels (a Pad node on
+    its input and zero weights for the new channels), in place. The output is mathematically unchanged.
+
+    Why: ONNX Runtime Web's WebGPU Conv (onnxruntime-web 1.2x) returns wrong values when the input channel count
+    is not a multiple of 4. Measured on one 3x3 Conv: 15 channels -> max relative error 1.6 vs WASM, at 63x63 and
+    64x64 alike; 12, 16 and 64 channels -> ~1e-6. The denoiser's first conv has 4 context frames + the noisy
+    frame = 15 channels, which turned every WebGPU dream frame into noise. Returns the padded nodes' names."""
+    import onnx
+    from onnx import helper, numpy_helper
+
+    m = onnx.load(str(path))
+    inits = {i.name: i for i in m.graph.initializer}
+    padded, new_nodes = [], []
+    for node in m.graph.node:
+        w = inits.get(node.input[1]) if node.op_type == "Conv" and len(node.input) > 1 else None
+        if w is None or w.dims[1] % multiple == 0:
+            new_nodes.append(node)
+            continue
+        if any(a.name == "group" and a.i != 1 for a in node.attribute):
+            raise ValueError(f"{node.name}: grouped conv, not padded")
+        wa = numpy_helper.to_array(w)
+        extra = -wa.shape[1] % multiple
+        w.CopyFrom(numpy_helper.from_array(np.concatenate([wa, np.zeros((wa.shape[0], extra, *wa.shape[2:]), wa.dtype)], 1), w.name))
+        pads_name, out_name = f"{node.name}/channel_pads", f"{node.name}/channel_padded"
+        m.graph.initializer.append(numpy_helper.from_array(np.array([0, 0, 0, 0, 0, extra, 0, 0], np.int64), pads_name))
+        new_nodes.append(helper.make_node("Pad", [node.input[0], pads_name], [out_name], name=f"{node.name}/channel_pad"))
+        node.input[0] = out_name
+        new_nodes.append(node)
+        padded.append(node.name)
+    del m.graph.node[:]
+    m.graph.node.extend(new_nodes)
+    onnx.checker.check_model(m)
+    onnx.save(m, str(path))
+    return padded
+
+
 def export(den: DreamDenoiser, sb: Scoreboard, out_dir: str | Path, meta: dict | None = None) -> dict:
     """Write denoiser.onnx, scoreboard.onnx and model.json (config the page needs) to out_dir."""
     if not den.cfg.residual:
@@ -112,9 +149,11 @@ def export(den: DreamDenoiser, sb: Scoreboard, out_dir: str | Path, meta: dict |
         torch.onnx.export(ScoreboardStep(sb), (x["obs"], x["act"][:, -1], x["state"]), str(out / "scoreboard.onnx"),
                           input_names=SB_INPUTS, output_names=["next_state", "reward", "end"],
                           opset_version=OPSET, dynamo=False)
+    padded = {f: pad_conv_channels(out / f) for f in ("denoiser.onnx", "scoreboard.onnx")}
     info = {"context": den.cfg.context, "num_actions": den.cfg.num_actions, "residual": den.cfg.residual,
             "sigma_data": den.cfg.sigma_data, "sigma_offset_noise": den.cfg.sigma_offset_noise,
-            "steps": 3, "sigma_min": 2e-3, "sigma_max": 5.0, "rho": 7.0, **(meta or {})}
+            "steps": 3, "sigma_min": 2e-3, "sigma_max": 5.0, "rho": 7.0,
+            "webgpu_conv_channel_padding": padded, **(meta or {})}
     (out / "model.json").write_text(json.dumps(info, indent=1))
     return info
 
