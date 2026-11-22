@@ -38,3 +38,24 @@ dcfg = DreamConfig(residual=True, sigma_offset_noise=0.0)
 den, sb = train_dream(TrainConfig(run="check_residual", steps=10_000, amp="bf16", eval_every=1000, log_every=500, ckpt_every_s=1e9),
                       small, "/content/runs/check_residual", dcfg=dcfg, eval_fn=ev)   # ev: one-step error + stop rule
 # Release cells must call runtime.unassign() in a `finally:` block (see runner_cells.py cell 4).
+
+# ---- 7. GPU SPEED TEST (~0.8 units, ~25 min on L4; run after dream_v1, before the Step 6 runs).
+#          dream_v1 used only 9.7 / 22.5 GB of GPU memory at batch 32. Measures clips/s, GPU utilization and memory for
+#          batch 32/64/128, torch.compile and channels_last, the data loader alone, and bulk dream frames/s.
+#          Speed only: a faster setting still needs a short quality check before a long run uses it. ALWAYS releases the GPU.
+import json, datetime, torch
+from google.colab import runtime
+from huggingface_hub import HfApi
+try:
+    from dreamcrafter.world_model.step4 import prepare_cache
+    from dreamcrafter.world_model.speedtest import run_speed_test
+    small = prepare_cache(max_frames=300_000, out=pathlib.Path("/content/cache/small"))
+    speed = run_speed_test(small)
+finally:
+    try:
+        stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d-%H%M%S")
+        p = f"/content/speed_test_{stamp}.json"; json.dump(speed if "speed" in dir() else {}, open(p, "w"), default=str)
+        HfApi(token=os.environ["HF_WRITE_TOKEN"]).upload_file(path_or_fileobj=p, path_in_repo=f"04_dream/speed_test_{stamp}.json",
+                                                            repo_id="Divi19/dream-crafter-runs", repo_type="dataset")
+    finally:
+        print("releasing the GPU", flush=True); runtime.unassign()
