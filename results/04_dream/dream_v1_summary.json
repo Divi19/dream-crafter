@@ -115,5 +115,48 @@
    "night_real_light_at_darkest": 0.0
   },
   "verdict": "Step 4 done-when not met: table never appears, chop and pickaxe register in under a fifth of cases, walking moves the world but inaccurately, night falls in about half of cold dreams. Warm start barely changes the frame."
+ },
+ "skill_diagnosis_29356": {
+  "note": "one step from REAL frames on the skill-check cases (no dream drift). pixels_* = mean abs difference over the map rows, 0-255.",
+  "chop": {
+   "scoreboard_item_right": 1.0,
+   "scoreboard_all_numbers_right": 0.854,
+   "pixels_action_vs_noop": 0.623,
+   "pixels_real_change": 3.604
+  },
+  "place_table": {
+   "drawing_table_shown": 0.0,
+   "drawing_table_shown_with_noop": 0.0,
+   "pixels_action_vs_noop": 0.173,
+   "pixels_real_change": 3.605
+  },
+  "wood_pickaxe": {
+   "scoreboard_item_right": 0.958,
+   "pixels_action_vs_noop": 0.168,
+   "pixels_real_change": 1.943
+  },
+  "walk": {
+   "drawing_terrain_acc": 0.937,
+   "frozen_terrain_acc": 0.719,
+   "pixels_action_vs_noop": 8.461,
+   "pixels_real_change": 13.785
+  },
+  "final_eval_per_action_cold_all_correct": {
+   "noop": 0.94,
+   "moves": [
+    0.25,
+    0.31,
+    0.25,
+    0.31
+   ],
+   "do": 0.88,
+   "place_table": 0.88,
+   "dream_controls_17_18_19": [
+    0.25,
+    0.75,
+    0.0
+   ]
+  },
+  "verdict": "Scoreboard is right on real frames (chop 100%, pickaxe 96%): dream misses of chop/pickaxe come from drift over the 8 dreamed steps, not the scoreboard. The drawing ignores PLACE_TABLE (table drawn 0% even one step from real frames; the action changes the pixels by 0.17 vs 3.6 in the real game). One walking step is good (terrain 0.94 vs frozen 0.72); errors build up over several steps."
  }
 }
