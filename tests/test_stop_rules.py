@@ -29,3 +29,10 @@ def test_one_fall_is_not_enough():
 def test_without_standard_errors_falls_back_to_min_drop():
     assert check_stop_rules([{"one_step_mae": 4, "tiles": 0.9}, {"one_step_mae": 4, "tiles": 0.85},
                              {"one_step_mae": 4, "tiles": 0.80}], 30_000) is not None
+
+
+def test_pick_checkpoints_takes_the_last_save_at_or_before_each_target():
+    from dreamcrafter.world_model.step4 import pick_checkpoints
+    fs = [f"04_dream/r/weights_{s}.pt" for s in (2100, 9800, 11900, 19700, 39500)] + ["04_dream/r/checkpoint.pt"]
+    assert pick_checkpoints(fs, [10_000, 20_000, 40_000, 500]) == {
+        9800: fs[1], 19700: fs[3], 39500: fs[4]}
