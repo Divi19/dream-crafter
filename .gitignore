@@ -38,3 +38,6 @@ secrets/
 .DS_Store
 .vscode/
 .idea/
+
+# Pinned third-party checkouts (cloned at setup, not vendored)
+third_party/*/
