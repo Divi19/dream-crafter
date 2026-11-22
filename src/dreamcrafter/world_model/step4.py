@@ -128,9 +128,10 @@ def check_stop_rules(history: list[dict], step: int, max_one_step: float = 8.0, 
 
 def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch: int = 32, ar_steps: int = 4,
           eval_every: int = 5000, dcfg=None, amp: str = "bf16", stop_rules: bool = True, init_from: tuple | None = None,
-          event_frac: float = 0.0, lr: float = 1e-4, warmup: int = 500):
+          event_frac: float = 0.0, lr: float = 1e-4, warmup: int = 500, skills: bool = True):
     """init_from=(run, step): start from those saved weights (a fine-tune); event_frac: share of each batch
-    drawn from event clips (chop, table, pickaxe, ...), see data/cache.py."""
+    drawn from event clips (chop, table, pickaxe, ...), see data/cache.py. skills: also run a light skill check
+    (evals/skills.py, cold start, 24 cases per event) at every evaluation, so a run shows whether it keeps them."""
     from dreamcrafter.evals.suite import run_suite
     from dreamcrafter.hub import HubMirror
     from dreamcrafter.world_model.dream import DreamModel
@@ -154,6 +155,7 @@ def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch
         if (run_dir / "checkpoint.pt").exists():
             print("hub: resuming from the uploaded checkpoint", flush=True)
     cases = make_cases(shards_eval)
+    skill_cases = {}
     run_dir.mkdir(parents=True, exist_ok=True)
     log_file = open(run_dir / "train.log", "a")
 
@@ -170,6 +172,16 @@ def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch
         for name, dm in [("cold", DreamModel(den, sb, steps=3)), ("warm", DreamModel(den, sb, steps=3, warm_start=1.0))]:
             res[name] = run_suite(dm, referee, cases, device="cuda")
             log(f"eval @ {step} [{name} start] {summarize(res[name])}")
+        if skills:
+            try:                               # a reporting extra: never let it end the run
+                from dreamcrafter.evals.skills import build_skill_cases, score_event
+                if "cases" not in skill_cases:     # built once per run (~1.5 min of real-game rendering)
+                    skill_cases["cases"] = build_skill_cases(shards_eval[0], n_episodes=48, per_event=24, log=log)
+                dm = DreamModel(den, sb, steps=3)
+                res["skills"] = {k: score_event(k, dm, referee, c, "cuda") for k, c in skill_cases["cases"].items()}
+                log(f"eval @ {step} [skills, cold] " + " | ".join(f"{k} {v['pass']:.2f}" for k, v in res["skills"].items()))
+            except Exception as e:
+                log(f"eval @ {step} skill check skipped: {e!r}")
         # a short side-by-side clip (dream vs real) from the first long-dream case
         ec = cases["episodes"]
         dream, _ = DreamModel(den, sb, steps=3).dream(ec["real"]["frame"][:1, :4],
