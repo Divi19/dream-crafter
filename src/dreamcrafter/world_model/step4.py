@@ -307,3 +307,32 @@ def skill_check(run: str, step: int, referee, shards_eval, n_episodes: int = 96,
         gifs.append(side_by_side_gif(dream[0], one["real"]["frame"][0, 4:], run_dir / f"skill_{k}_{step}.gif", fps=4))
     mirror.upload([out, *gifs])
     return res
+
+
+def diagnose_skills(run: str, step: int, referee, shards_eval, n_episodes: int = 96, per_event: int = 48):
+    """Why are skill events missed (see skill_check)? One step from real frames on the same cases: scoreboard
+    numbers vs drawn pixels vs the action's effect. Also prints the per-action one-step scores of the final
+    evaluation. Writes 04_dream/<run>/skill_diagnosis_<step>.json."""
+    from huggingface_hub import hf_hub_download
+
+    from dreamcrafter.evals.skills import build_skill_cases, diagnose
+    from dreamcrafter.hub import HubMirror
+
+    run_dir = WORK / run
+    run_dir.mkdir(parents=True, exist_ok=True)
+    mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token())
+    den, sb = load_weights(run, step)
+    cases = build_skill_cases(shards_eval[0], n_episodes=n_episodes, per_event=per_event, log=lambda m: print(m, flush=True))
+    res = {"weights_step": step, "one_step": diagnose(den, sb, referee, cases, log=lambda m: print(m, flush=True))}
+    try:
+        fe = json.loads(pathlib.Path(hf_hub_download(HF_RUNS, f"04_dream/{run}/final_eval.json", repo_type="dataset",
+                                                     token=_token())).read_text())
+        res["final_eval_per_action_cold"] = fe["cold"]["action_response"]["per_action"]
+        print("final eval, one-step all-correct per action (cold):",
+              json.dumps({k: round(v, 2) for k, v in res["final_eval_per_action_cold"].items()}), flush=True)
+    except Exception as e:
+        print("no final_eval per-action scores:", repr(e), flush=True)
+    out = run_dir / f"skill_diagnosis_{step}.json"
+    out.write_text(json.dumps(res, indent=1, default=float))
+    mirror.upload([out])
+    return res
