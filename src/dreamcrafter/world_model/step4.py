@@ -53,7 +53,7 @@ def load_referee_and_eval(run: str = "referee_v1"):
     return load_referee(p, device="cuda"), load_shards("eval-v0")
 
 
-def make_cases(shards_eval, context: int = 4, horizon: int = 100, n_episodes: int = 16, worlds_per: int = 4,
+def make_cases(shards_eval, context: int = 4, horizon: int = 100, n_episodes: int = 32, worlds_per: int = 4,
                per_action: int = 8):
     from dreamcrafter.evals.cases import action_cases, episode_cases, out_and_back_cases
 
@@ -104,17 +104,25 @@ class StopRun(RuntimeError):
 
 
 def check_stop_rules(history: list[dict], step: int, max_one_step: float = 8.0, min_step: int = 10_000,
-                     min_drop: float = 0.01) -> str | None:
+                     z: float = 2.0, min_drop: float = 0.01) -> str | None:
     """Auto stop rules for long runs. history: one dict per eval so far (newest last), each with
-    one_step_mae and "tiles" (cold-start long-dream static-tile accuracy at horizon 100).
+    one_step_mae, "tiles" (cold-start long-dream static-tile accuracy at horizon 100) and optionally
+    "tiles_se" (its standard error over episodes).
       1. one-step error above `max_one_step` at any eval from `min_step` on (the old model sat at ~28);
-      2. long-dream accuracy falling by more than `min_drop` at two evals in a row (dream_v0's collapse)."""
+      2. long-dream accuracy falling at two evals in a row (dream_v0's collapse), where a fall only counts
+         if it is larger than `z` standard errors of the difference (so case-sampling noise can't trigger
+         it) and larger than `min_drop`."""
     cur = history[-1]
     if step >= min_step and cur["one_step_mae"] > max_one_step:
         return f"one-step error {cur['one_step_mae']:.1f} > {max_one_step} at step {step}"
-    acc = [h["tiles"] for h in history]
-    if len(acc) >= 3 and acc[-3] - acc[-2] > min_drop and acc[-2] - acc[-1] > min_drop:
-        return f"long-dream tile accuracy fell twice in a row: {acc[-3]:.3f} -> {acc[-2]:.3f} -> {acc[-1]:.3f}"
+
+    def fell(a, b):
+        noise = z * (a.get("tiles_se", 0.0) ** 2 + b.get("tiles_se", 0.0) ** 2) ** 0.5
+        return a["tiles"] - b["tiles"] > max(min_drop, noise)
+
+    if len(history) >= 3 and fell(history[-3], history[-2]) and fell(history[-2], history[-1]):
+        acc = [h["tiles"] for h in history[-3:]]
+        return f"long-dream tile accuracy fell twice in a row (beyond noise): {acc[0]:.3f} -> {acc[1]:.3f} -> {acc[2]:.3f}"
     return None
 
 
@@ -167,8 +175,9 @@ def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch
         gif = side_by_side_gif(dream[0], ec["real"]["frame"][0, 4:], run_dir / f"clip_{step}.gif")
         mirror.upload([gif])
         log(f"eval took {time.time() - t0:.0f}s")
-        history.append({"one_step_mae": res["one_step_mae"],
-                        "tiles": res["cold"]["long_dream"]["horizon"][100]["static_tile_acc"]})
+        h100 = res["cold"]["long_dream"]["horizon"][100]
+        history.append({"one_step_mae": res["one_step_mae"], "tiles": h100["static_tile_acc"],
+                        "tiles_se": h100.get("static_tile_acc_se", 0.0)})
         why = check_stop_rules(history, step) if stop_rules else None
         if why:
             (run_dir / f"eval_{step}.json").write_text(json.dumps(res, indent=1, default=float))
