@@ -1,29 +1,36 @@
 # Status
 
-_Last updated: 2026-11-20_
+_Last updated: 2026-11-24_
 
-**Current step:** Steps 1-3 done and merged. Next: Step 4 (first dream: baseline world model + scoreboard), waiting for plan approval.
+**Current step:** 5 (launch v0). Step 4 closed with **dream_v3 @ 10,000** as the Step 4 model (HF `04_dream/dream_v3/weights_10000.pt`); its "done when" is only partly met (see Step 4 limits). Report: `reports/04_dream.ipynb`.
 
 ## Done
-- Step 0: setup + T4 benchmark (`reports/00_setup.ipynb`).
-- Step 1: PPO expert (`reports/01_expert.ipynb`): held-out Crafter score 88%, iron pickaxe 82-86%, diamond 33-35%.
-- Step 2: dataset v0 (`reports/02_dataset.ipynb`): 5.02M steps, 19,456 episodes, all replay-verified.
-- Step 3: referee + tests (`reports/03_referee.ipynb`):
-  - evaluation set `eval-v0` on held-out worlds (570k steps, 2,048 episodes);
-  - referee v1: 99.64% held-out tile accuracy (99.98% day, 99.12% night), inventory 99.96% per item, vitals 100%;
-  - tests (out-and-back, long dream 10/100/1000, action response, inventory, made-up diamonds) score ~1.0 on the real game and catch every deliberate defect.
-- GPU frame loader (`dreamcrafter.data.frames`) ready for world-model training.
+- Steps 0-3 merged (expert 88% held-out score, dataset v0 5.02M steps, referee v1 99.64% tiles, tests validated).
+- Step 4 (merged, closed 2026-11-24):
+  - dream_v0 collapsed; precision ruled out; the **residual dream** (diffuse only the change from the last frame, no offset noise) fixed it (one-step pixel error ~28 -> 3.4; copying the last frame ~4).
+  - dream_v1 (60k planned) stopped at 40k; a 64-episode re-check showed a real drop after **29,356**, which became the base.
+  - Skill check (`evals/skills.py`): chop, place table, wooden pickaxe, walk and nightfall found in real evaluation episodes and dreamed from just before they happen. Diagnosis: the scoreboard is right (100% / 96% from real frames); the drawing ignored rare keys (table 0%).
+  - dream_v2 = event-weighted fine-tune (25% of each batch from clips where the inventory changes, action types drawn evenly): table 2% -> 40%, pickaxe 19% -> 56%, chop 19% -> 38%, night 56% -> 73% in cold-start dreams. Cost: 1000-step terrain 0.25 -> 0.18, made-up diamonds 13 -> 31 per 1k frames.
+  - dream_v3 = fine-tune of v2 with 8 (not 4) autoregressive steps per clip (T4, fp16): **drift not fixed** (1000-step terrain 0.18 -> 0.16, frozen 0.25); made-up diamonds halved (31 -> 17); skills the same within noise (table 50%, pickaxe 54%, chop 33%, night 63%, walk 13%).
+- Side branches (not merged, prepared in parallel): `claude/goofy-raman-327d9c` (Step 5: ONNX export + browser play page), `claude/busy-agnesi-63a6c9` (Step 7: copier, dream env, PPO practicer).
 
-## Running
-- Nothing. GPU released.
+## Step 4 limits (dream_v3, written down when closing the step)
+- **Long dreams drift.** After 1000 steps terrain is 0.16, below a frozen frame (0.25); out-and-back is no better than frozen. The model sees only the last 4 frames, and training on 8 of its own steps (v3) did not change that. Moved to Step 6 (memory).
+- **Skills pass only part of the time** (cold start, 48 cases each): table 50%, pickaxe 54%, chop 33%, night 63%, walk 13%.
+- **Made-up diamonds:** 17 per 1,000 frames.
+- What works: short dreams (10-step terrain 0.76 vs 0.60 frozen) and the scoreboard (wood right after a chop 100%, pickaxe 98%, one step from real frames).
+- Decision: chosen over dream_v2 for half the made-up diamonds and better short dreams; v4 not tried, since more autoregressive steps did not move drift.
 
-## Waiting on the user
-- Approve the Step 4 plan.
-- Human play sessions with `scripts/play_and_record.py`, whenever convenient (for dataset v1).
-- Whether to delete the `dryrun/` test folder in the HF data repo.
-- Confirm Colab compute-unit expiry date. Optional: W&B yes/no.
+## Next
+- **Step 5 (launch v0):** rebase `claude/goofy-raman-327d9c` (ONNX export + browser play page) onto main, export dream_v3, check browser frames match PyTorch, add dream-control buttons and replay mode, build the HF Space private first. Ask the user before making anything public.
+- Optional cheap check (~0.5 units, no training): dream with more than 3 denoising steps to see whether some drift comes from the sampler.
+- Before Step 6's long runs: GPU speed test (cell 7, ~0.8 units). On a T4, run evaluations in a fresh kernel (12.7 GB RAM; dream_v3's kernel died after training).
 
-## Latest results
-- Referee v1 (held-out): tiles 99.64%, creatures 98.6% recall / 0.005% false alarms, inventory exact 99.53% per frame.
-- Tests on the real game: out-and-back 1.000, terrain@1000 1.000, inventory@1000 1.00, action response 0.994.
-- Compute used so far: ~11.5-14.5 units (estimate).
+## Latest results (cold start, held-out worlds)
+| | dream_v1 @ 29,356 | dream_v2 | dream_v3 | frozen frame |
+|---|---|---|---|---|
+| terrain after 10 / 100 / 1000 steps | 0.75 / 0.28 / 0.25 | 0.74 / 0.28 / 0.18 | 0.76 / 0.29 / 0.16 | 0.60 / 0.22 / 0.25 |
+| inventory after 10 steps | 0.69 | 0.78 | 0.78 | 0.63 |
+| skills passed: table / pickaxe / chop / night / walk | 2 / 19 / 19 / 56 / 15 % | 40 / 56 / 38 / 73 / 6 % | 50 / 54 / 33 / 63 / 13 % | ~0% |
+
+- Compute used so far: ~48-57 units (estimate; L4 at 1.94 units/h, T4 at 1.15), Step 4 ~32-36 of it. Balance: 586.55 units after dream_v3.

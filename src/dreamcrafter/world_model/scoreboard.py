@@ -1,0 +1,63 @@
+"""Scoreboard model: predicts the next HUD numbers (health, food, drink, energy, 12 inventory counts),
+the reward and whether the game ends, from the last K frames, the current numbers and the action.
+
+The numbers are fed back as conditioning to the dream and used to draw the HUD (hud.py), so the
+inventory stays exact and crisp, which matters for crafting chains (plan section 3.3, option 1).
+"""
+
+from __future__ import annotations
+
+import torch
+import torch.nn.functional as F
+from torch import nn
+
+from dreamcrafter.world_model.hud import N_SLOTS, N_VALUES
+
+
+class Scoreboard(nn.Module):
+    def __init__(self, context: int = 4, num_actions: int = 20, width: int = 64, hidden: int = 512):
+        super().__init__()
+        self.context = context
+        c = width
+        self.cnn = nn.Sequential(
+            nn.Conv2d(3 * context, c, 3, padding=1), nn.GELU(),
+            nn.Conv2d(c, c, 7, stride=7), nn.GELU(),                 # one vector per 7x7 tile -> 9x9
+            nn.Conv2d(c, c, 3, padding=1), nn.GELU(),
+            nn.Conv2d(c, c, 3, padding=1), nn.GELU(),
+        )
+        self.act_emb = nn.Embedding(num_actions, 64)
+        self.state_emb = nn.Embedding(N_SLOTS * N_VALUES, 32)
+        self.mlp = nn.Sequential(nn.Linear(c * 81 + 64 + N_SLOTS * 32, hidden), nn.GELU(), nn.Linear(hidden, hidden), nn.GELU())
+        self.delta_head = nn.Linear(hidden, N_SLOTS * N_VALUES)
+        self.rew_head = nn.Linear(hidden, 1)
+        self.end_head = nn.Linear(hidden, 1)
+        self.register_buffer("slot_offset", torch.arange(N_SLOTS) * N_VALUES, persistent=False)
+
+    def forward(self, obs, act, state):
+        """obs [B, 3K, 63, 63] in [-1, 1]; act [B] long; state [B, 16] long -> dict of logits."""
+        h = self.cnn(obs).flatten(1)
+        s = self.state_emb(state.clamp(0, N_VALUES - 1) + self.slot_offset).flatten(1)
+        z = self.mlp(torch.cat([h, self.act_emb(act), s], -1))
+        return {"next_state": self.delta_head(z).view(-1, N_SLOTS, N_VALUES),
+                "reward": self.rew_head(z).squeeze(-1), "end": self.end_head(z).squeeze(-1)}
+
+    def loss(self, frames, actions, states, rewards, dones):
+        """Same clip layout as DreamDenoiser.loss; trained on real frames (teacher forcing)."""
+        K = self.context
+        B, L = frames.shape[:2]
+        tot, acc = 0.0, []
+        for i in range(L - K):
+            obs = frames[:, i:i + K].reshape(B, 3 * K, *frames.shape[-2:])
+            o = self(obs, actions[:, i + K - 1], states[:, i + K - 1])
+            tgt = states[:, i + K]
+            tot = tot + F.cross_entropy(o["next_state"].reshape(-1, N_VALUES), tgt.reshape(-1).clamp(0, N_VALUES - 1)) \
+                + F.mse_loss(o["reward"], rewards[:, i + K - 1]) \
+                + F.binary_cross_entropy_with_logits(o["end"], dones[:, i + K - 1].float())
+            acc.append((o["next_state"].argmax(-1) == tgt).all(-1).float().mean())
+        n = L - K
+        return tot / n, {"loss_scoreboard": float(tot.detach() / n), "scoreboard_exact": float(torch.stack(acc).mean())}
+
+    @torch.no_grad()
+    def predict(self, obs, act, state):
+        o = self(obs, act, state)
+        return o["next_state"].argmax(-1), o["reward"], torch.sigmoid(o["end"])

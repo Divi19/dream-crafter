@@ -1,0 +1,107 @@
+{
+ "run": "dream_v3",
+ "what": "fine-tune of dream_v2 at 10,000: 10k steps with 8 (not 4) autoregressive steps per clip, backward after each dream step, 25% event clips, lr 5e-5 cosine, warmup 200, batch 32, fp16 + GradScaler, T4 (no L4 available)",
+ "weights_step": 10000,
+ "train_evals_32_episodes_h100_cases": {
+  "5000": {
+   "one_step_mae": 3.0,
+   "cold_h10_tiles": 0.827,
+   "cold_h10_inv": 0.91,
+   "cold_h100_tiles": 0.514,
+   "cold_h100_inv": 0.38,
+   "out_and_back": 0.662,
+   "cold_fake_diamonds_per_1k": 8.4
+  },
+  "10000": {
+   "one_step_mae": 3.0,
+   "cold_h10_tiles": 0.801,
+   "cold_h10_inv": 0.91,
+   "cold_h100_tiles": 0.524,
+   "cold_h100_inv": 0.41,
+   "out_and_back": 0.658,
+   "cold_fake_diamonds_per_1k": 2.8
+  }
+ },
+ "final_eval_same_cases_as_step3_validation": {
+  "cold": {
+   "out_and_back": 0.7,
+   "h10_tiles": 0.764,
+   "h10_inv": 0.78,
+   "h100_tiles": 0.285,
+   "h100_inv": 0.09,
+   "h1000_tiles": 0.158,
+   "h1000_inv": 0.0,
+   "made_up_diamonds_per_1k": 16.7,
+   "actions_all_correct": 0.684
+  },
+  "warm": {
+   "out_and_back": 0.785,
+   "h10_tiles": 0.614,
+   "h10_inv": 0.62,
+   "h100_tiles": 0.237,
+   "h100_inv": 0.06,
+   "h1000_tiles": 0.234,
+   "h1000_inv": 0.0,
+   "made_up_diamonds_per_1k": 181.0,
+   "actions_all_correct": 0.672
+  }
+ },
+ "skill_check_pass": {
+  "dream_cold": {
+   "chop": 0.333,
+   "place_table": 0.5,
+   "wood_pickaxe": 0.542,
+   "walk": 0.125,
+   "night": 0.625
+  },
+  "dream_warm": {
+   "chop": 0.104,
+   "place_table": 0.0,
+   "wood_pickaxe": 0.021,
+   "walk": 0.0,
+   "night": 0.062
+  },
+  "frozen": {
+   "chop": 0.0,
+   "place_table": 0.021,
+   "wood_pickaxe": 0.0,
+   "walk": 0.021,
+   "night": 0.083
+  },
+  "real": {
+   "chop": 1.0,
+   "place_table": 1.0,
+   "wood_pickaxe": 1.0,
+   "walk": 1.0,
+   "night": 1.0
+  },
+  "cold_details": {
+   "walk_static_tile_acc": 0.642
+  }
+ },
+ "skill_diagnosis_one_step_from_real": {
+  "chop": {
+   "scoreboard_item_right": 1.0
+  },
+  "wood_pickaxe": {
+   "scoreboard_item_right": 0.979
+  },
+  "place_table": {
+   "drawing_table_shown": 0.604,
+   "with_noop": 0.0,
+   "pixels_action_vs_noop": 0.795
+  },
+  "walk": {
+   "drawing_terrain_acc": 0.96,
+   "frozen": 0.719
+  }
+ },
+ "vs_dream_v2": "8 autoregressive steps did not fix drift: 1000-step terrain 0.18 -> 0.16 (frozen 0.25), 100-step 0.28 -> 0.29; 10-step terrain 0.74 -> 0.76; made-up diamonds halved (31 -> 17 per 1k). Skills mixed within noise (48 cases, SE ~0.07): table 40% -> 50%, walk 6% -> 13%, chop 38% -> 33%, pickaxe 56% -> 54%, night 73% -> 63%. Table drawn one step from real 73% -> 60%.",
+ "session": {
+  "train_hours": 4.23,
+  "hours_incl_cache_and_evals": 4.9,
+  "idle_after_kernel_crash_hours": 1.0,
+  "skill_check_rerun_hours": 0.4,
+  "note": "the training kernel died (likely out of the T4 VM's 12.7 GB RAM) when the skill check started; the skill check + diagnosis were rerun in a fresh kernel"
+ }
+}

@@ -1,0 +1,73 @@
+"""A playable dream: denoiser + scoreboard, rolled out autoregressively.
+
+Each step: the scoreboard predicts the next HUD numbers from the last K frames, the current numbers
+and the action; the denoiser draws the next frame conditioned on the same; the HUD rows are then
+drawn from the predicted numbers. DreamModel.rollout follows the evaluation-suite interface
+(dreamcrafter.evals.models), so the Step 3 tests can score it directly.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import torch
+
+from dreamcrafter.world_model.hud import HUD_TOP, compose_hud, state_vector
+from dreamcrafter.world_model.model import DreamDenoiser, sample_next
+from dreamcrafter.world_model.scoreboard import Scoreboard
+
+
+def to_model(frames_u8: np.ndarray | torch.Tensor, device) -> torch.Tensor:
+    """uint8 [..., 63, 63, 3] -> float [..., 3, 63, 63] in [-1, 1]."""
+    x = torch.as_tensor(np.asarray(frames_u8), device=device)
+    return x.movedim(-1, -3).float() / 127.5 - 1
+
+
+def to_u8(x: torch.Tensor) -> np.ndarray:
+    return ((x.clamp(-1, 1) + 1) * 127.5).round().to(torch.uint8).movedim(-3, -1).cpu().numpy()
+
+
+class DreamModel:
+    name = "dream"
+
+    def __init__(self, denoiser: DreamDenoiser, scoreboard: Scoreboard, steps: int = 3,
+                 warm_start: float | None = None, aug_level: float = 0.0, device: str = "cuda", batch: int = 64):
+        self.den, self.sb = denoiser.eval(), scoreboard.eval()
+        self.steps, self.warm_start, self.aug_level, self.device, self.batch = steps, warm_start, aug_level, device, batch
+        if warm_start:
+            self.name = f"dream_warm{warm_start}"
+
+    @torch.no_grad()
+    def dream(self, ctx_frames: np.ndarray, ctx_state: np.ndarray, actions: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """ctx_frames [B, K, 63, 63, 3] uint8, ctx_state [B, 16] (numbers at the last context frame),
+        actions [B, K-1+T] -> frames [B, T, 63, 63, 3] uint8, states [B, T, 16]."""
+        K = ctx_frames.shape[1]
+        T = actions.shape[1] - (K - 1)
+        frames = to_model(ctx_frames, self.device)                       # [B, K, 3, H, W]
+        state = torch.as_tensor(ctx_state, device=self.device).long()
+        acts = torch.as_tensor(actions, device=self.device).long()
+        out_f, out_s = [], []
+        B = frames.shape[0]
+        for t in range(T):
+            obs = frames[:, -K:].reshape(B, 3 * K, 63, 63)
+            act_win = acts[:, t:t + K]
+            nxt_state, _, _ = self.sb.predict(obs, act_win[:, -1], state)
+            x = sample_next(self.den, obs, act_win, state, steps=self.steps, warm_start=self.warm_start,
+                            aug_level=self.aug_level, last_frame=frames[:, -1])
+            x = x.clone()
+            hud = to_model(compose_hud(nxt_state.cpu().numpy()), self.device)   # [B, 3, 14, 63]
+            x[..., HUD_TOP:, :] = hud
+            frames = torch.cat([frames[:, -K + 1:], x[:, None]], 1)
+            state = nxt_state
+            out_f.append(to_u8(x))
+            out_s.append(nxt_state.cpu().numpy())
+        return np.stack(out_f, 1), np.stack(out_s, 1)
+
+    def rollout(self, ctx_frames, actions, case):
+        K = ctx_frames.shape[1]
+        real = case["real"]
+        st = state_vector(real["vitals"][:, K - 1].astype(int), real["inventory"][:, K - 1].astype(int))
+        outs = []
+        for s in range(0, len(ctx_frames), self.batch):
+            f, _ = self.dream(ctx_frames[s:s + self.batch], st[s:s + self.batch], actions[s:s + self.batch])
+            outs.append(f)
+        return np.concatenate(outs)
