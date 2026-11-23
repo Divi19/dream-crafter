@@ -166,3 +166,8 @@ except Exception as e:
     import traceback; traceback.print_exc()
 finally:
     print("releasing the GPU", flush=True); runtime.unassign()
+
+# ---- 13b. dream_v3 ON A T4 (~5 h, ~6-7 units): as cell 13 but fp16 (T4 has no bf16; torch.cuda.is_bf16_supported() wrongly
+#           says True, so amp must be set explicitly) and a 7 h ceiling. T4 check: fp16 stable, 0.73 steps/s, 2.7 GB peak.
+den, sb = train("dream_v3", steps=10_000, cache=cache, referee=referee, shards_eval=shards_eval, eval_every=5000, ar_steps=8,
+                init_from=("dream_v2", 10_000), event_frac=0.25, lr=5e-5, warmup=200, amp="fp16")
