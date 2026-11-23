@@ -30,7 +30,9 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-23 | dream_v3 start attempt: no L4 available, Colab attached a T4 instead; released by hand before any work, confirmed "No active sessions" | T4 | ~5 min | ~0.1 | Nothing run; dream_v3 waits for an L4 |
 | 2026-11-23 | T4 check for dream_v3, first try: 300k-frame cache (9.5 min), then out of GPU memory at 8 steps per clip, batch 32; released itself, confirmed "No active sessions" | T4 | ~15 min | ~0.3 | Led to backward-per-step (same gradients, far less memory) |
 | 2026-11-23 | T4 check for dream_v3, second try with backward-per-step: 300k cache (9.6 min) + 300 fp16 steps + 60 fp32 steps; released itself, confirmed "No active sessions" | T4 | ~25 min | ~0.5 | fp16 stable (no NaN, loss 0.024-0.027), one-step error 3.35 -> 3.21, 0.73 steps/s (fp32 0.52), peak memory 2.7 GB; full dream_v3 ~5 h |
+| 2026-11-23 | dream_v3 on a T4 (fp16): 1.5M-frame cache + 10k-step fine-tune with 8 autoregressive steps (12:18-16:32 UTC) + final evaluation; the kernel then died at the skill check start (likely out of the VM's 12.7 GB RAM), its release never ran, the T4 sat idle ~1 h until I terminated it, confirmed "No active sessions" | T4 | ~5.75 h (incl. ~1 h idle) | ~6.6 | Drift not fixed: 1000-step terrain 0.16 (v2 0.18); made-up diamonds 31 -> 17 per 1k |
+| 2026-11-23 | dream_v3 skill check + diagnosis rerun in a fresh kernel (setup + ~20 min); released itself, confirmed "No active sessions" | T4 | ~25 min | ~0.5 | Cold pass: table 50%, pickaxe 54%, chop 33%, night 63%, walk 13% (v2 within noise) |
 
-**Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1).
+**Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1); 586.55 after dream_v3.
 
-**Total used:** ~41-50 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
+**Total used:** ~48-57 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
