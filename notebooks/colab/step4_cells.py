@@ -171,3 +171,25 @@ finally:
 #           says True, so amp must be set explicitly) and a 7 h ceiling. T4 check: fp16 stable, 0.73 steps/s, 2.7 GB peak.
 den, sb = train("dream_v3", steps=10_000, cache=cache, referee=referee, shards_eval=shards_eval, eval_every=5000, ar_steps=8,
                 init_from=("dream_v2", 10_000), event_frac=0.25, lr=5e-5, warmup=200, amp="fp16")
+
+
+# ---- 15. dream_v3 SKILL CHECK + DIAGNOSIS in a fresh kernel (~0.5 units, ~25 min on a T4). Cell 13b's kernel died here
+#          (T4 machines have 12.7 GB RAM): these only need the eval shards and the saved weights, not the 18 GB training cache.
+#          Same cases as v1/v2 (96 episodes, 48 per event). Hard ceiling 1.5 h. ALWAYS releases the GPU.
+import json, time, threading, resource, torch
+from google.colab import runtime
+for name in [m for m in sys.modules if m.startswith("dreamcrafter")]:
+    del sys.modules[name]
+ceiling = threading.Timer(1.5 * 3600, lambda: (print("1.5 h ceiling reached: releasing the GPU", flush=True), runtime.unassign()))
+ceiling.daemon = True; ceiling.start()
+rss = lambda: f"RAM peak {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB"
+try:
+    from dreamcrafter.world_model.step4 import load_referee_and_eval, skill_check, diagnose_skills
+    referee, shards_eval = load_referee_and_eval(); print(rss(), flush=True)
+    skills = skill_check("dream_v3", 10_000, referee, shards_eval); print(rss(), flush=True)
+    diag = diagnose_skills("dream_v3", 10_000, referee, shards_eval); print(rss(), flush=True)
+    print("SKILLS", json.dumps(skills.get("pass", {}), default=float), flush=True)
+except Exception as e:
+    import traceback; traceback.print_exc()
+finally:
+    ceiling.cancel(); print("releasing the GPU", flush=True); runtime.unassign()
