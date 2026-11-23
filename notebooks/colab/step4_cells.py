@@ -124,7 +124,7 @@ diag = diagnose_skills("dream_v3", 10_000, referee, shards_eval)
 #          dream_v3's settings (8 autoregressive steps, 25% event clips, lr 5e-5): 300 steps in fp16 (T4 has no bf16),
 #          60 in fp32 for speed only. Checks speed, NaN/inf, loss and one-step error before/after; times a 300k-frame cache
 #          build to extrapolate the 1.5M one. Nothing goes to HF. ALWAYS releases the GPU.
-import json, time, math, shutil, torch
+import json, time, math, shutil, torch, numpy as np
 from google.colab import runtime
 res = {"gpu": torch.cuda.get_device_name(0)}
 try:
