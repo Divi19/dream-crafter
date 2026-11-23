@@ -119,3 +119,50 @@ den, sb = train("dream_v3", steps=10_000, cache=cache, referee=referee, shards_e
 final = final_eval("dream_v3", den, sb, referee, shards_eval, weights_step=10_000)
 skills = skill_check("dream_v3", 10_000, referee, shards_eval)
 diag = diagnose_skills("dream_v3", 10_000, referee, shards_eval)
+
+# ---- 14. T4 CHECK for dream_v3 (~0.3 units, ~15 min on T4; no L4/A100 available for days). From dream_v2's weights with
+#          dream_v3's settings (8 autoregressive steps, 25% event clips, lr 5e-5): 300 steps in fp16 (T4 has no bf16),
+#          60 in fp32 for speed only. Checks speed, NaN/inf, loss and one-step error before/after; times a 300k-frame cache
+#          build to extrapolate the 1.5M one. Nothing goes to HF. ALWAYS releases the GPU.
+import json, time, math, shutil, torch
+from google.colab import runtime
+res = {"gpu": torch.cuda.get_device_name(0)}
+try:
+    for name in [m for m in sys.modules if m.startswith("dreamcrafter")]:
+        del sys.modules[name]
+    from huggingface_hub import hf_hub_download
+    from dreamcrafter.world_model.step4 import prepare_cache, one_step_mae, load_weights, HF_RUNS
+    from dreamcrafter.world_model.train import TrainConfig, train_dream
+    from dreamcrafter.world_model.model import DreamConfig
+    from dreamcrafter.evals.step3 import load_shards
+    from dreamcrafter.evals.cases import episode_cases
+    res["torch_says_bf16_supported"] = torch.cuda.is_bf16_supported()
+    t0 = time.time(); small = prepare_cache(max_frames=300_000, out=pathlib.Path("/content/cache/small"))
+    res["cache_300k_min"] = (time.time() - t0) / 60
+    case = episode_cases(load_shards("eval-v0")[0], 4, horizon=2, n=64, seed=3)
+    den0, _ = load_weights("dream_v2", 10_000); res["one_step_before"] = one_step_mae(den0, case); del den0
+    print(json.dumps(res), flush=True)
+    w = hf_hub_download(HF_RUNS, "04_dream/dream_v2/weights_10000.pt", repo_type="dataset", token=os.environ["HF_WRITE_TOKEN"])
+    for amp, steps in [("fp16", 300), ("off", 60)]:
+        rd = pathlib.Path(f"/content/runs/t4check_{amp}"); shutil.rmtree(rd, ignore_errors=True)
+        after = {}
+        def ev(den, sb, step, after=after):
+            after["mae"] = one_step_mae(den, case); return {"one_step_mae": after["mae"]}
+        torch.cuda.reset_peak_memory_stats()
+        tc = TrainConfig(run=f"t4check_{amp}", steps=steps, batch=32, ar_steps=8, lr=5e-5, warmup=50, amp=amp, log_every=20,
+                         ckpt_every_s=1e9, eval_every=steps, event_frac=0.25, init_weights=w)
+        train_dream(tc, small, rd, dcfg=DreamConfig(residual=True, sigma_offset_noise=0.0), eval_fn=ev if amp == "fp16" else None)
+        recs = [json.loads(l) for l in open(rd / "metrics.jsonl")]
+        res[amp] = {"steps": steps, "steps_per_s": float(np.median([r["steps_per_s"] for r in recs[1:]])),
+                    "loss_first": recs[0]["loss_denoise"], "loss_last": recs[-1]["loss_denoise"],
+                    "loss_max": max(r["loss_denoise"] for r in recs),
+                    "nonfinite_logs": sum(not math.isfinite(r["loss_denoise"]) for r in recs),
+                    "one_step_after": after.get("mae"), "peak_mem_gb": torch.cuda.max_memory_allocated() / 1e9}
+        print(amp, json.dumps(res[amp]), flush=True)
+    sps = res["fp16"]["steps_per_s"]
+    res["estimate_full_run_h"] = 10_000 / sps / 3600 + res["cache_300k_min"] * 5 / 60 + 0.4   # + 1.5M cache + checks
+    print("RESULT", json.dumps(res), flush=True)
+except Exception as e:
+    import traceback; traceback.print_exc()
+finally:
+    print("releasing the GPU", flush=True); runtime.unassign()
