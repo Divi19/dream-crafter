@@ -130,10 +130,15 @@ class DreamDenoiser(nn.Module):
         s = torch.randn(n, device=device) * cfg.sigma_scale + cfg.sigma_loc
         return s.exp().clip(cfg.sigma_min_train, cfg.sigma_max_train)
 
-    def loss(self, frames, actions, states):
+    def loss(self, frames, actions, states, backward=None):
         """frames [B, K+n, 3, H, W] in [-1, 1]; actions [B, K+n-1] long; states [B, K+n, 16] long.
         Predicts frames K .. K+n-1 autoregressively (each prediction is fed back as context, as in
-        DIAMOND), with context-noise augmentation. Loss on map rows only. Returns (loss, logs)."""
+        DIAMOND), with context-noise augmentation. Loss on map rows only. Returns (loss, logs).
+
+        backward: optional callable run on each step's share of the loss right after that step. The fed-back
+        predictions carry no gradient, so the steps are independent and the summed gradients are exactly those
+        of the whole loss, but only one step's activations are kept at a time (8 steps per clip at batch 32 did
+        not fit a 15 GB T4 otherwise). The returned loss is then detached."""
         cfg, K = self.cfg, self.cfg.context
         B, L = frames.shape[:2]
         n = L - K
@@ -156,7 +161,11 @@ class DreamDenoiser(nn.Module):
             noisy = x0 + offset + torch.randn_like(nxt) * sigma.view(-1, 1, 1, 1)
             out, (c_in, c_out, c_skip) = self.model_output(noisy, sigma, obs, act, state, aug)
             target = (x0 - c_skip * noisy) / c_out
-            total = total + ((out - target) ** 2 * mask).sum() / (mask.sum() * 3)   # mean over map pixels
+            step_loss = ((out - target) ** 2 * mask).sum() / (mask.sum() * 3)   # mean over map pixels
+            if backward is not None:
+                backward(step_loss / n)
+                step_loss = step_loss.detach()
+            total = total + step_loss
             with torch.no_grad():
                 d = quantize(base + c_skip * noisy + c_out * out)
                 d[..., HUD_TOP:, :] = nxt[..., HUD_TOP:, :]   # HUD comes from the scoreboard, not the dream
