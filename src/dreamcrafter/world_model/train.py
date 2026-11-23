@@ -111,11 +111,12 @@ def train_dream(tc: TrainConfig, cache_dir: str | Path, run_dir: str | Path, dcf
         for g in opt.param_groups:
             g["lr"] = tc.lr * sched(step)
         frames, actions, states, rewards, dones = batch_to_torch(sampler.next(), device)
-        with torch.autocast("cuda", dtype=dtype, enabled=dtype is not None):
-            loss, logs = den.loss(frames, actions, states)
-            sb_loss, sb_logs = sb.loss(frames, actions, states, rewards, dones)
         opt.zero_grad(set_to_none=True); opt_sb.zero_grad(set_to_none=True)
-        scaler.scale(loss + sb_loss).backward()
+        with torch.autocast("cuda", dtype=dtype, enabled=dtype is not None):
+            # backward after each dream step: same gradients, one step's activations in memory at a time
+            loss, logs = den.loss(frames, actions, states, backward=lambda l: scaler.scale(l).backward())
+            sb_loss, sb_logs = sb.loss(frames, actions, states, rewards, dones)
+        scaler.scale(sb_loss).backward()
         scaler.unscale_(opt); scaler.unscale_(opt_sb)
         torch.nn.utils.clip_grad_norm_(den.parameters(), 1.0)
         torch.nn.utils.clip_grad_norm_(sb.parameters(), 1.0)
