@@ -18,6 +18,10 @@ const KEYS = {
 };
 const ACTION_NAMES = [];
 for (const [, [a, , name]] of Object.entries(KEYS)) ACTION_NAMES[a] = name;
+// Dream controls (src/dreamcrafter/env/dream_controls.py): extra actions recorded in the real game as state edits,
+// so the model learned them like any other key. Exposed as buttons on the page.
+const CONTROLS = [[17, "make night"], [18, "spawn zombie"], [19, "drop diamond"]];
+for (const [a, name] of CONTROLS) ACTION_NAMES[a] = name;
 
 function b64ToU8(s) {
   const bin = atob(s);
@@ -181,5 +185,5 @@ class Dream {
   }
 }
 
-window.DreamCrafter = { Dream, KEYS, ACTION_NAMES, buildSigmas };
+window.DreamCrafter = { Dream, KEYS, CONTROLS, ACTION_NAMES, buildSigmas };
 })();

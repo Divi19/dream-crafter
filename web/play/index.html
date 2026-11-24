@@ -40,6 +40,7 @@ The HUD is drawn from the dream's predicted numbers. <span id="weights"></span><
       <label>Steps <select id="steps"><option>1</option><option>2</option><option selected>3</option></select></label>
       <label>σ<sub>max</sub> <select id="sigmax"><option>1</option><option>2</option><option selected>5</option></select></label>
     </div>
+    <div class="controls" id="dreamctl"><span class="muted">Dream controls:</span></div>
     <div class="muted">Click the picture, then play with the keys. Garbage frames mean the weights are random.</div>
   </div>
   <div class="side">
@@ -64,13 +65,20 @@ The HUD is drawn from the dream's predicted numbers. <span id="weights"></span><
 "use strict";
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/";
 ort.env.wasm.numThreads = crossOriginIsolated ? Math.min(8, navigator.hardwareConcurrency || 4) : 1;
-const { Dream, KEYS, ACTION_NAMES } = window.DreamCrafter;
+const { Dream, KEYS, CONTROLS, ACTION_NAMES } = window.DreamCrafter;
 const $ = (id) => document.getElementById(id);
 const status = (m) => { $("status").textContent += m + "\n"; };
 const ctx = $("screen").getContext("2d");
 
 for (const [, [a, key, name]] of Object.entries(KEYS))
   $("keys").insertAdjacentHTML("beforeend", `<tr><td><kbd>${key}</kbd></td><td>${name}</td></tr>`);
+
+for (const [a, name] of CONTROLS) {
+  const b = document.createElement("button");
+  b.textContent = name; b.dataset.action = a;
+  b.onclick = () => { pressed = a; $("screen").focus(); };   // applied on the next tick, like a key
+  $("dreamctl").appendChild(b);
+}
 
 // input: the last key pressed since the previous tick wins; a held key repeats; otherwise noop
 let pressed = null;
