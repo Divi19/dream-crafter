@@ -1,0 +1,24 @@
+{
+ "run": "ctx16_v1",
+ "what": "Longer-context baseline for Step 6: the same fine-tune of dream_v3 (10k steps, 8 dream steps per clip, 25% event clips, lr 5e-5, batch 32, fp16, T4) with a 16-frame context instead of the map memory (the latest 4 actions condition it; the 12 older frames' input weights start at zero; at evaluation a shorter real context is padded with its first frame).",
+ "weights_step": 10000,
+ "train_eval_5000_32_episodes": {"out_and_back": 0.709, "cold_h10_tiles": 0.794, "cold_h100_tiles": 0.465},
+ "final_eval_same_cases_as_step3_validation": {
+  "cold": {
+   "out_and_back": 0.699,
+   "out_and_back_by_distance": {"2": 0.822, "4": 0.769, "8": 0.643, "12": 0.561},
+   "h10_tiles": 0.739, "h10_inv": 0.81,
+   "h100_tiles": 0.278, "h100_inv": 0.16,
+   "h1000_tiles": 0.158, "h1000_tiles_se": 0.017, "h1000_inv": 0.03,
+   "made_up_diamonds_per_1k": 10.5,
+   "actions_all_correct": 0.691
+  },
+  "warm": {
+   "out_and_back": 0.785,
+   "out_and_back_by_distance": {"2": 0.946, "4": 0.855, "8": 0.738, "12": 0.602},
+   "h1000_tiles": 0.228,
+   "made_up_diamonds_per_1k": 138.8
+  }
+ },
+ "reading": "16 frames of context do not help out-and-back (0.699, the same as no memory 0.708 and dream_v3 0.700); the map memory with the same training reaches 0.793 (mem_v1) and 0.803 (mem_v2). Note: the cold out-and-back cases start from 4 real frames, so the 16-frame context starts padded and only fills with the dream's own frames."
+}
