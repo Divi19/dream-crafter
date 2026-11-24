@@ -71,3 +71,22 @@ def test_move_classes_round_trip():
     cls = move_class(pos[:-1], pos[1:])
     assert torch.equal(apply_move(pos[:-1], cls), pos[1:].long())
     assert set(cls.tolist()) <= {0, 1, 2, 3, 4} and len(set(cls.tolist())) >= 4
+
+
+def test_keep_mode_keeps_the_first_view_and_updates_near_the_player():
+    """Walking out and back with drifted (here: inverted) frames after the 4 real context frames: in "keep" mode
+    most of the returning view is still the real one (only tiles the player walked next to were updated), in
+    "newest" mode almost none of it is."""
+    frames, pos, _, _ = _walk()
+    back = 3 + 5 + 3 + 5 + 3
+    real = frames[3, :, :MAP_H]
+    share = {}
+    for mode in ("newest", "keep"):
+        mem = MapMemory(1, "cpu", mode=mode)
+        for t in range(4):
+            mem.write(frames[t:t + 1], pos[t:t + 1])               # real context frames
+        for t in range(4, back):
+            mem.write(-frames[t:t + 1], pos[t:t + 1])              # "dreamed" frames that drifted
+        got = mem.read(pos[back:back + 1])[0, :3, :MAP_H]
+        share[mode] = float(((got - real).abs() < 0.05).all(0).float().mean())
+    assert share["keep"] > 0.4 and share["newest"] < 0.1, share       # the loop passes close to much of the view
