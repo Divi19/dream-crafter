@@ -113,11 +113,15 @@ class Dream {
 
   reset(i) {
     const s = this.assets.starts[i];
-    const u8 = b64ToU8(s.frames);
+    this.resetFrom(b64ToU8(s.frames), s.actions, s.state);
+  }
+
+  // Start from K real frames (uint8 HWC, back to back), the K-1 actions between them and the 16 HUD numbers.
+  resetFrom(u8, actions, state) {
     this.frames = [];
     for (let k = 0; k < this.K; k++) this.frames.push(hwcToChw(u8, k * PIX));
-    this.actions = s.actions.slice();                   // the K-1 actions before the next one
-    this.state = BigInt64Array.from(s.state.map(BigInt));
+    this.actions = actions.slice(0, this.K - 1);        // the K-1 actions before the next one
+    this.state = BigInt64Array.from(state.map(BigInt));
     this.t = 0;
     this.reward = 0;
     this.pEnd = 0;
