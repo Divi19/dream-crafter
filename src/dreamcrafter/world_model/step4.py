@@ -93,7 +93,7 @@ def one_step_mae(den, case, steps: int = 3) -> float:
     ctx = frames.reshape(n, 3 * Kd, 63, 63)
     if den.cfg.memory:                                                          # map memory at the TRUE next position
         from dreamcrafter.world_model.memory import MapMemory
-        pos = torch.as_tensor(real["position"], device="cuda").long()
+        pos = torch.as_tensor(np.array(real["position"]), device="cuda").long()
         mem = MapMemory(n, "cuda")
         for j in range(K):
             mem.write(frames[:, Kd - K + j], pos[:, j])
@@ -202,12 +202,15 @@ def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch
             except Exception as e:
                 log(f"eval @ {step} skill check skipped: {e!r}")
         # a short side-by-side clip (dream vs real) from the first long-dream case
-        ec = cases["episodes"]
-        dream, _ = DreamModel(den, sb, steps=3).dream(ec["real"]["frame"][:1, :4],
-                                                      np.concatenate([ec["real"]["vitals"][:1, 3], ec["real"]["inventory"][:1, 3]], -1).clip(0, 9),
-                                                      ec["actions"][:1])
-        gif = side_by_side_gif(dream[0], ec["real"]["frame"][0, 4:], run_dir / f"clip_{step}.gif")
-        mirror.upload([gif])
+        try:                                   # a reporting extra: never let it end the run
+            ec = cases["episodes"]
+            dream, _ = DreamModel(den, sb, steps=3).dream(ec["real"]["frame"][:1, :4],
+                                                          np.concatenate([ec["real"]["vitals"][:1, 3], ec["real"]["inventory"][:1, 3]], -1).clip(0, 9),
+                                                          ec["actions"][:1], ctx_pos=ec["real"]["position"][:1, :4])
+            gif = side_by_side_gif(dream[0], ec["real"]["frame"][0, 4:], run_dir / f"clip_{step}.gif")
+            mirror.upload([gif])
+        except Exception as e:
+            log(f"eval @ {step} clip skipped: {e!r}")
         log(f"eval took {time.time() - t0:.0f}s")
         h100 = res["cold"]["long_dream"]["horizon"][100]
         history.append({"one_step_mae": res["one_step_mae"], "tiles": h100["static_tile_acc"],
@@ -265,7 +268,8 @@ def final_eval(run: str, den, sb, referee, shards_eval, n_episodes: int = 32, we
     out.write_text(json.dumps(res, indent=1, default=float))
     ec, gifs = cases["episodes"], []
     st = np.concatenate([ec["real"]["vitals"][:4, 3], ec["real"]["inventory"][:4, 3]], -1).clip(0, 9)
-    dream, _ = DreamModel(den, sb, steps=3).dream(ec["real"]["frame"][:4, :4], st, ec["actions"][:4, :300 + 3])
+    dream, _ = DreamModel(den, sb, steps=3).dream(ec["real"]["frame"][:4, :4], st, ec["actions"][:4, :300 + 3],
+                                                  ctx_pos=ec["real"]["position"][:4, :4])
     for i in range(4):
         gifs.append(side_by_side_gif(dream[i], ec["real"]["frame"][i, 4:], run_dir / f"final_clip_{i}.gif"))
     mirror.upload([out, *gifs])
