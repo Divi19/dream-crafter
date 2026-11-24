@@ -9,6 +9,7 @@ memory-mapped arrays, in episode order:
     action  int8   [N]       action taken AFTER frame i (-1 on an episode's last frame)
     reward  float16[N]       reward of that transition
     done    bool   [N]       True if that transition ended the episode
+    pos     int16  [N, 2]    player position (map row, col) at frame i, for the map memory (Step 6)
     meta.json                episode start offsets and lengths (frames per episode = length + 1)
 
 ClipSampler draws clips of L consecutive frames from inside one episode, so clip frame t+1 is the
@@ -35,7 +36,7 @@ BUCKETS = (128, 256, 512, 1024, 2048, 4096, 10_000)
 @lru_cache(maxsize=None)
 def make_episode_renderer(T: int):
     """jit(vmap(fn(world_key, episode_key, scenario, actions[T]))) -> frames [T+1], state [T+1, 16],
-    light [T+1], reward [T], done [T]. Lighter than the full label renderer."""
+    light [T+1], position [T+1, 2], reward [T], done [T]. Lighter than the full label renderer."""
     prepare()
     env, params = get_env()
     render = get_renderer()
@@ -46,7 +47,7 @@ def make_episode_renderer(T: int):
                         inv.wood, inv.stone, inv.coal, inv.iron, inv.diamond, inv.sapling,
                         inv.wood_pickaxe, inv.stone_pickaxe, inv.iron_pickaxe,
                         inv.wood_sword, inv.stone_sword, inv.iron_sword]).clip(0, 9).astype(jnp.int8)
-        return render(s), st, jnp.asarray(s.light_level, jnp.float16)
+        return render(s), st, jnp.asarray(s.light_level, jnp.float16), s.player_position.astype(jnp.int16)
 
     def one(wk, ek, sc, actions):
         s0 = reset(wk, ek, sc)
@@ -56,10 +57,10 @@ def make_episode_renderer(T: int):
             _, s, r, d, _ = step_with_controls(env, step_key(ek, t), s, a, params)
             return s, (*obs(s), r.astype(jnp.float16), d)
 
-        _, (f, st, li, r, d) = jax.lax.scan(body, s0, (jnp.arange(T), actions))
-        f0, st0, li0 = obs(s0)
+        _, (f, st, li, po, r, d) = jax.lax.scan(body, s0, (jnp.arange(T), actions))
+        f0, st0, li0, po0 = obs(s0)
         return (jnp.concatenate([f0[None], f]), jnp.concatenate([st0[None], st]),
-                jnp.concatenate([li0[None], li]), r, d)
+                jnp.concatenate([li0[None], li]), jnp.concatenate([po0[None], po]), r, d)
 
     return jax.jit(jax.vmap(one))
 
@@ -88,6 +89,7 @@ def build_cache(shards: list[dict], out_dir: str | Path, max_frames: int, seed: 
         "action": np.lib.format.open_memmap(out / "action.npy", "w+", np.int8, (N,)),
         "reward": np.lib.format.open_memmap(out / "reward.npy", "w+", np.float16, (N,)),
         "done": np.lib.format.open_memmap(out / "done.npy", "w+", np.bool_, (N,)),
+        "pos": np.lib.format.open_memmap(out / "pos.npy", "w+", np.int16, (N, 2)),
     }
     bucket_of = np.searchsorted(np.array(BUCKETS), ep["length"][pick])
     starts, lengths, ep_ids, cursor, t0 = [], [], [], 0, time.time()
@@ -99,13 +101,14 @@ def build_cache(shards: list[dict], out_dir: str | Path, max_frames: int, seed: 
             a = np.zeros((len(idx), T), np.int32)
             for j, i in enumerate(idx):
                 a[j, :len(acts[i])] = acts[i][:T]
-            f, st, li, r, d = jax.device_get(make_episode_renderer(T)(
+            f, st, li, po, r, d = jax.device_get(make_episode_renderer(T)(
                 jnp.asarray(ep["world_keys"][idx]), jnp.asarray(ep["episode_keys"][idx]),
                 jnp.asarray(ep["scenario"][idx], jnp.int32), jnp.asarray(a)))
             for j, i in enumerate(idx):
                 L = int(ep["length"][i])
                 sl = slice(cursor, cursor + L + 1)
                 mm["frames"][sl], mm["state"][sl], mm["light"][sl] = f[j, :L + 1], st[j, :L + 1], li[j, :L + 1]
+                mm["pos"][sl] = po[j, :L + 1]
                 mm["action"][sl] = np.concatenate([acts[i][:L], [-1]]).astype(np.int8)
                 mm["reward"][sl] = np.concatenate([r[j, :L], [0]])
                 mm["done"][sl] = np.concatenate([d[j, :L], [False]])
@@ -156,7 +159,8 @@ class ClipSampler:
                  context: int = 4):
         d = Path(cache_dir)
         self.meta = json.loads((d / "meta.json").read_text())
-        self.a = {k: np.load(d / f"{k}.npy", mmap_mode="r") for k in ["frames", "state", "light", "action", "reward", "done"]}
+        keys = ["frames", "state", "light", "action", "reward", "done"] + (["pos"] if (d / "pos.npy").exists() else [])
+        self.a = {k: np.load(d / f"{k}.npy", mmap_mode="r") for k in keys}
         self.length, self.batch, self.rng = length, batch, np.random.default_rng(seed)
         starts = np.array(self.meta["starts"])
         frames_per_ep = np.array(self.meta["lengths"]) + 1
