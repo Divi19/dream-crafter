@@ -380,3 +380,29 @@ def diagnose_skills(run: str, step: int, referee, shards_eval, n_episodes: int =
     out.write_text(json.dumps(res, indent=1, default=float))
     mirror.upload([out])
     return res
+
+
+def compare_mem_modes(run: str, step: int, referee, shards_eval, modes=("newest", "keep"), n_episodes: int = 32):
+    """Same weights, different map-memory write rules (memory.py), cold start: out-and-back (8 worlds per walk
+    length, the final-eval cases) and 100-step dreams. Writes <run>/mem_modes_<step>.json."""
+    from dreamcrafter.evals.suite import run_suite
+    from dreamcrafter.hub import HubMirror
+    from dreamcrafter.world_model.dream import DreamModel
+
+    den, sb = load_weights(run, step)
+    run_dir = WORK.parent / _folder(run)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    cases = make_cases(shards_eval, horizon=100, n_episodes=n_episodes, worlds_per=8)
+    cases = {k: cases[k] for k in ("out_and_back", "episodes")}
+    res = {"weights_step": step}
+    for mode in modes:
+        t0 = time.time()
+        res[mode] = run_suite(DreamModel(den, sb, steps=3, mem_mode=mode), referee, cases, device="cuda")
+        oab = res[mode]["out_and_back"]
+        print(f"mem mode {mode}: out&back {oab['static_tile_acc']:.3f} by length "
+              f"{ {k: round(v, 3) for k, v in oab['static_tile_acc_by_distance'].items()} } | h100 tiles "
+              f"{res[mode]['long_dream']['horizon'][100]['static_tile_acc']:.3f} ({time.time() - t0:.0f}s)", flush=True)
+    out = run_dir / f"mem_modes_{step}.json"
+    out.write_text(json.dumps(res, indent=1, default=float))
+    HubMirror(HF_RUNS, _folder(run), run_dir, token=_token()).upload([out])
+    return res
