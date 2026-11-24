@@ -46,3 +46,4 @@ third_party/*/
 web/play/model/
 # rendered from the dataset; rebuilt by scripts/make_replay_assets.py, shipped with the Space
 web/play/assets/replays.json
+build/
