@@ -1,0 +1,36 @@
+{
+ "run": "mem_v1",
+ "what": "dream_v3 at 10,000 + map memory (picture + seen mask read at the player's position, 'newest' write rule) + scoreboard move head; fine-tuned 10k steps, 32-frame prefix written to memory, 8 dream steps per clip, 25% event clips, lr 5e-5, warmup 200, batch 32, fp16, T4. Crashed at the step-5000 eval GIF (missing context positions), fixed and resumed from checkpoint 4777.",
+ "weights_step": 10000,
+ "train_evals_32_episodes_h100_cases": {
+  "5000_resumed_run": {"one_step_mae": 2.04, "cold_h10_tiles": 0.859, "cold_h10_inv": 0.91, "cold_h100_tiles": 0.489, "cold_h100_inv": 0.38, "out_and_back": 0.736, "cold_fake_diamonds_per_1k": 33.1},
+  "10000": {"one_step_mae": 1.971, "cold_h10_tiles": 0.88, "cold_h10_inv": 0.969, "cold_h100_tiles": 0.505, "cold_h100_inv": 0.469, "out_and_back": 0.758, "cold_fake_diamonds_per_1k": 4.4}
+ },
+ "final_eval_same_cases_as_step3_validation": {
+  "cold": {
+   "out_and_back": 0.793,
+   "out_and_back_by_distance": {"2": 0.907, "4": 0.889, "8": 0.74, "12": 0.636},
+   "h10_tiles": 0.806, "h10_inv": 0.81,
+   "h100_tiles": 0.267, "h100_inv": 0.13,
+   "h1000_tiles": 0.155, "h1000_inv": 0.03,
+   "made_up_diamonds_per_1k": 11.6,
+   "actions_all_correct": 0.719
+  },
+  "warm": {
+   "out_and_back": 0.733,
+   "out_and_back_by_distance": {"2": 0.902, "4": 0.8, "8": 0.678, "12": 0.554},
+   "h10_tiles": 0.61, "h10_inv": 0.59,
+   "h100_tiles": 0.23, "h100_inv": 0.09,
+   "h1000_tiles": 0.143, "h1000_inv": 0.0,
+   "made_up_diamonds_per_1k": 166.5,
+   "actions_all_correct": 0.659
+  }
+ },
+ "vs_dream_v3_final": {
+  "cold_out_and_back": [0.7, 0.793],
+  "cold_out_and_back_by_distance_v3": {"2": 0.81, "4": 0.78, "8": 0.666, "12": 0.543},
+  "warm_out_and_back": [0.785, 0.733],
+  "cold_h1000_tiles": [0.158, 0.155]
+ },
+ "notes": "Cold out-and-back +9 points over dream_v3 at every distance; long dreams unchanged; warm out-and-back lower. Not yet separated from the extra fine-tuning: nomem_v1 (same fine-tune, no memory) is the control."
+}
