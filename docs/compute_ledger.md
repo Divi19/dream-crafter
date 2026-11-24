@@ -38,6 +38,8 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-24 | Second notebook opened by mistake, asked for secret access; declined and its runtime deleted | T4 | ~2 min | ~0.04 | - |
 | 2026-11-24 | Step 6 mem_v1, resumed from checkpoint 4777: cache rebuild + steps 4777-10000 + final evaluation; released itself (Colab shows Reconnect) | T4 | ~3.4 h | ~3.9 | Cold out-and-back 0.700 -> 0.793 (all distances up); long dreams unchanged; warm out-and-back 0.785 -> 0.733 |
 
+| 2026-11-24 | Step 6 write-rule comparison on mem_v1 at 10k (newest vs keep, cold); released itself (Colab shows Reconnect) | T4 | ~22 min (incl. ~3 min allocating) | ~0.4 | keep 0.810 vs newest 0.797 out-and-back |
+
 **Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1); 586.55 after dream_v3.
 
 **Total used:** ~48-57 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
