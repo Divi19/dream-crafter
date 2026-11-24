@@ -63,6 +63,49 @@ function gaussian(n) {
 
 const quantize = (v) => Math.round((Math.min(1, Math.max(-1, v)) + 1) * 127.5) / 127.5 - 1;
 
+// Step 6 map memory, as MapMemory in src/dreamcrafter/world_model/memory.py: a pixel map of the world built from the
+// frames the dream has seen or drawn, indexed by the player's map position. The view's map part is 7 x 9 tiles of 7 px
+// (rows 0..48) centred on the player's tile (3, 4); one step moves it by exactly one tile.
+const TILE = 7, MAP_H = 49, MAP_W = 63, CENTER_ROW = 3, CENTER_COL = 4, WORLD = 64, PAD = 6;
+const MOVES = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];   // scoreboard move classes: none, row-1, row+1, col-1, col+1
+const clampPos = (p) => [Math.min(WORLD - 1, Math.max(0, p[0])), Math.min(WORLD - 1, Math.max(0, p[1]))];
+
+class MapMemory {
+  constructor(mode = "newest") {
+    this.mode = mode;
+    this.size = (WORLD + 2 * PAD) * TILE;
+    this.canvas = new Float32Array(3 * this.size * this.size);
+    this.seen = new Float32Array(this.size * this.size);
+  }
+  origin(pos) {
+    const [r, c] = clampPos(pos);
+    return [(r - CENTER_ROW + PAD) * TILE, (c - CENTER_COL + PAD) * TILE];
+  }
+  // Paste the map rows of a CHW frame at pos. "keep": only pixels never seen, plus the 3 x 3 tiles around the player.
+  write(frame, pos) {
+    const [y0, x0] = this.origin(pos), S = this.size, plane = S * S;
+    const r0 = (CENTER_ROW - 1) * TILE, c0 = (CENTER_COL - 1) * TILE, n = 3 * TILE;
+    for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+      const i = (y0 + y) * S + x0 + x;
+      const near = y >= r0 && y < r0 + n && x >= c0 && x < c0 + n;
+      if (this.mode === "keep" && this.seen[i] >= 0.5 && !near) continue;
+      for (let c = 0; c < 3; c++) this.canvas[c * plane + i] = frame[c * H * W + y * W + x];
+      this.seen[i] = 1;
+    }
+  }
+  // The remembered view at pos: 4 channels (picture, seen mask) of 63 x 63, HUD rows zero.
+  read(pos, out = new Float32Array(4 * H * W)) {
+    out.fill(0);
+    const [y0, x0] = this.origin(pos), S = this.size, plane = S * S;
+    for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+      const i = (y0 + y) * S + x0 + x, o = y * W + x;
+      for (let c = 0; c < 3; c++) out[c * H * W + o] = this.canvas[c * plane + i];
+      out[3 * H * W + o] = this.seen[i];
+    }
+    return out;
+  }
+}
+
 class Hud {
   constructor(h) {
     this.base = b64ToU8(h.base);        // [14, 63, 3]
@@ -105,6 +148,8 @@ class Dream {
   constructor(ep, cfg, assets, den, sb) {
     Object.assign(this, { ep, cfg, assets, den, sb });
     this.K = cfg.context;
+    this.Ksb = cfg.sb_context || cfg.context;      // the scoreboard sees its own (last 4) frames
+    this.memory = !!cfg.memory;                    // Step 6 map memory: kept here, read into the denoiser's obs
     this.hud = new Hud(assets.hud);
     this.steps = cfg.steps;
     this.sigmaMax = cfg.sigma_max;
@@ -113,13 +158,23 @@ class Dream {
 
   reset(i) {
     const s = this.assets.starts[i];
-    this.resetFrom(b64ToU8(s.frames), s.actions, s.state);
+    this.resetFrom(b64ToU8(s.frames), s.actions, s.state, s.positions);
   }
 
-  // Start from K real frames (uint8 HWC, back to back), the K-1 actions between them and the 16 HUD numbers.
-  resetFrom(u8, actions, state) {
+  // Start from real frames (uint8 HWC, back to back; the last K are used, a longer context is padded with the
+  // first), the K-1 actions between them, the 16 HUD numbers and (map memory) each frame's map position.
+  resetFrom(u8, actions, state, positions) {
+    const n = Math.floor(u8.length / PIX);
+    const real = [];
+    for (let k = 0; k < n; k++) real.push(hwcToChw(u8, k * PIX));
     this.frames = [];
-    for (let k = 0; k < this.K; k++) this.frames.push(hwcToChw(u8, k * PIX));
+    for (let k = 0; k < this.K; k++) this.frames.push(real[Math.max(0, n - this.K + k)]);
+    if (this.memory) {
+      if (!positions || positions.length < n) throw new Error("the map-memory model needs the start positions");
+      this.mem = new MapMemory(this.cfg.mem_mode || "newest");
+      for (let k = 0; k < n; k++) this.mem.write(real[k], positions[k]);
+      this.pos = clampPos(positions[n - 1]);
+    }
     this.actions = actions.slice(0, this.K - 1);        // the K-1 actions before the next one
     this.state = BigInt64Array.from(state.map(BigInt));
     this.t = 0;
@@ -127,23 +182,34 @@ class Dream {
     this.pEnd = 0;
   }
 
-  obsTensor() {
-    const obs = new Float32Array(this.K * PIX);
-    this.frames.forEach((f, k) => obs.set(f, k * PIX));
-    return new ort.Tensor("float32", obs, [1, 3 * this.K, H, W]);
+  // The last k frames stacked oldest first, after `extra` (the memory's 4 channels) if given.
+  obsTensor(k = this.K, extra = null) {
+    const pre = extra ? extra.length : 0;
+    const obs = new Float32Array(pre + k * PIX);
+    if (extra) obs.set(extra, 0);
+    this.frames.slice(-k).forEach((f, i) => obs.set(f, pre + i * PIX));
+    return new ort.Tensor("float32", obs, [1, pre / (H * W) + 3 * k, H, W]);
   }
 
   // One dream frame for action a. Returns timings in ms.
   async step(a) {
     const K = this.K;
-    const obs = this.obsTensor();
     const acts = [...this.actions.slice(-(K - 1)), a];
     const act = new ort.Tensor("int64", BigInt64Array.from(acts.map(BigInt)), [1, K]);
     const state = new ort.Tensor("int64", this.state, [1, 16]);
     const aug = new ort.Tensor("float32", new Float32Array([0]), [1]);
 
     const t0 = performance.now();
-    const so = await this.sb.run({ obs, act: new ort.Tensor("int64", BigInt64Array.from([BigInt(a)]), [1]), state });
+    const so = await this.sb.run({ obs: this.obsTensor(this.Ksb),
+                                   act: new ort.Tensor("int64", BigInt64Array.from([BigInt(a)]), [1]), state });
+    let obs;
+    if (this.memory) {          // where the player will be, from the move head; read the remembered view there
+      const m = MOVES[Number(so.move.data[0])] || MOVES[0];
+      this.pos = clampPos([this.pos[0] + m[0], this.pos[1] + m[1]]);
+      obs = this.obsTensor(K, this.mem.read(this.pos));
+    } else {
+      obs = this.obsTensor(K);
+    }
     const t1 = performance.now();
 
     // residual Euler sampler (sample_next with cfg.residual): x is the change from the last frame
@@ -167,6 +233,7 @@ class Dream {
     for (let j = 0; j < PIX; j++) next[j] = quantize(base[j] + x[j]);
     const nextState = so.next_state.data;
     this.hud.paste(next, nextState, this.assets.hud_top);
+    if (this.memory) this.mem.write(next, this.pos);
 
     this.frames = [...this.frames.slice(1), next];
     this.actions = [...this.actions.slice(1), a];
@@ -189,5 +256,5 @@ class Dream {
   }
 }
 
-window.DreamCrafter = { Dream, KEYS, CONTROLS, ACTION_NAMES, buildSigmas };
+window.DreamCrafter = { Dream, MapMemory, KEYS, CONTROLS, ACTION_NAMES, buildSigmas };
 })();
