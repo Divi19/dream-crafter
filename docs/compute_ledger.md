@@ -40,6 +40,6 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 
 | 2026-11-24 | Step 6 write-rule comparison on mem_v1 at 10k (newest vs keep, cold); released itself (Colab shows Reconnect) | T4 | ~22 min (incl. ~3 min allocating) | ~0.4 | keep 0.810 vs newest 0.797 out-and-back |
 
-**Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1); 586.55 after dream_v3.
+**Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1); 586.55 after dream_v3; 579.12 on 2026-11-24 after mem_v1 and the write-rule comparison (Step 6 so far: 7.4 units).
 
 **Total used:** ~48-57 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
