@@ -22,6 +22,11 @@ WORK = pathlib.Path("/content/runs/04_dream")
 CACHE = pathlib.Path("/content/cache/v0")
 
 
+def _folder(run: str) -> str:
+    """Hub folder of a run: "dream_v3" -> "04_dream/dream_v3"; "06_memory/mem_v1" stays as it is."""
+    return run if "/" in run else f"04_dream/{run}"
+
+
 def _token():
     return os.environ["HF_WRITE_TOKEN"]
 
@@ -81,7 +86,18 @@ def one_step_mae(den, case, steps: int = 3) -> float:
     real = case["real"]
     n = len(real["frame"])
     st = torch.as_tensor(np.concatenate([real["vitals"][:, K - 1], real["inventory"][:, K - 1]], -1).clip(0, 9), device="cuda").long()
-    ctx = to_model(real["frame"][:, :K].copy(), "cuda").reshape(n, 3 * K, 63, 63)
+    frames = to_model(real["frame"][:, :K].copy(), "cuda")                      # [n, K, 3, 63, 63]
+    Kd = den.cfg.context
+    if Kd > K:                                                                  # long context: pad with the first frame
+        frames = torch.cat([frames[:, :1].expand(-1, Kd - K, -1, -1, -1), frames], 1)
+    ctx = frames.reshape(n, 3 * Kd, 63, 63)
+    if den.cfg.memory:                                                          # map memory at the TRUE next position
+        from dreamcrafter.world_model.memory import MapMemory
+        pos = torch.as_tensor(real["position"], device="cuda").long()
+        mem = MapMemory(n, "cuda")
+        for j in range(K):
+            mem.write(frames[:, Kd - K + j], pos[:, j])
+        ctx = torch.cat([mem.read(pos[:, K]), ctx], 1)
     act = torch.as_tensor(case["actions"][:, :K], device="cuda").long()
     pred = to_u8(sample_next(den.eval(), ctx, act, st, steps=steps))
     den.train()
@@ -128,10 +144,13 @@ def check_stop_rules(history: list[dict], step: int, max_one_step: float = 8.0, 
 
 def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch: int = 32, ar_steps: int = 4,
           eval_every: int = 5000, dcfg=None, amp: str = "bf16", stop_rules: bool = True, init_from: tuple | None = None,
-          event_frac: float = 0.0, lr: float = 1e-4, warmup: int = 500, skills: bool = True):
+          event_frac: float = 0.0, lr: float = 1e-4, warmup: int = 500, skills: bool = True, prefix: int = 0,
+          area: str = "04_dream"):
     """init_from=(run, step): start from those saved weights (a fine-tune); event_frac: share of each batch
     drawn from event clips (chop, table, pickaxe, ...), see data/cache.py. skills: also run a light skill check
-    (evals/skills.py, cold start, 24 cases per event) at every evaluation, so a run shows whether it keeps them."""
+    (evals/skills.py, cold start, 24 cases per event) at every evaluation, so a run shows whether it keeps them.
+    prefix: frames before each clip's context that only feed the map memory (Step 6). area: the Hub folder
+    (04_dream, 06_memory); init_from may name a run in another area as "area/run"."""
     from dreamcrafter.evals.suite import run_suite
     from dreamcrafter.hub import HubMirror
     from dreamcrafter.world_model.dream import DreamModel
@@ -141,15 +160,15 @@ def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch
     # default: the residual dream (diffuses the change from the last frame), which fixed dream_v0
     dcfg = dcfg or DreamConfig(residual=True, sigma_offset_noise=0.0)
     history = []
-    run_dir = WORK / run
-    mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token(), log=lambda m: print(m, flush=True))
+    run_dir = WORK.parent / area / run
+    mirror = HubMirror(HF_RUNS, f"{area}/{run}", run_dir, token=_token(), log=lambda m: print(m, flush=True))
     # resume: pull the newest checkpoint + logs from the Hub if this machine has none
     if not (run_dir / "checkpoint.pt").exists():
         files = mirror.list_remote()
         from huggingface_hub import hf_hub_download
         for f in files:
             if f.endswith(("/checkpoint.pt", "/config.json", "/metrics.jsonl", "/train.log")):
-                local = run_dir / f[len(f"04_dream/{run}/"):]
+                local = run_dir / f[len(f"{area}/{run}/"):]
                 local.parent.mkdir(parents=True, exist_ok=True)
                 local.write_bytes(pathlib.Path(hf_hub_download(HF_RUNS, f, repo_type="dataset", token=_token())).read_bytes())
         if (run_dir / "checkpoint.pt").exists():
@@ -204,9 +223,10 @@ def train(run: str, steps: int, cache: pathlib.Path, referee, shards_eval, batch
     init = ""
     if init_from:
         from huggingface_hub import hf_hub_download
-        init = hf_hub_download(HF_RUNS, f"04_dream/{init_from[0]}/weights_{init_from[1]}.pt", repo_type="dataset", token=_token())
+        src = init_from[0] if "/" in init_from[0] else f"04_dream/{init_from[0]}"
+        init = hf_hub_download(HF_RUNS, f"{src}/weights_{init_from[1]}.pt", repo_type="dataset", token=_token())
     tc = TrainConfig(run=run, steps=steps, batch=batch, ar_steps=ar_steps, eval_every=eval_every, amp=amp,
-                     event_frac=event_frac, init_weights=init, lr=lr, warmup=warmup)
+                     event_frac=event_frac, init_weights=init, lr=lr, warmup=warmup, prefix=prefix)
     return train_dream(tc, cache, run_dir, dcfg=dcfg, eval_fn=eval_fn, on_save=lambda p: mirror.upload(p), log=log)
 
 
@@ -217,7 +237,7 @@ def load_weights(run: str, step: int, device: str = "cuda"):
     from dreamcrafter.world_model.model import DreamConfig, DreamDenoiser
     from dreamcrafter.world_model.scoreboard import Scoreboard, load_scoreboard
 
-    st = torch.load(hf_hub_download(HF_RUNS, f"04_dream/{run}/weights_{step}.pt", repo_type="dataset", token=_token()),
+    st = torch.load(hf_hub_download(HF_RUNS, f"{_folder(run)}/weights_{step}.pt", repo_type="dataset", token=_token()),
                     map_location=device)
     dcfg = DreamConfig(**st["config"]["dream"])
     den, sb = DreamDenoiser(dcfg).to(device), Scoreboard(min(dcfg.context, 4), dcfg.num_actions).to(device)
@@ -231,8 +251,8 @@ def final_eval(run: str, den, sb, referee, shards_eval, n_episodes: int = 32, we
     from dreamcrafter.hub import HubMirror
     from dreamcrafter.world_model.dream import DreamModel
 
-    run_dir = WORK / run
-    mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token())
+    run_dir = WORK.parent / _folder(run)
+    mirror = HubMirror(HF_RUNS, _folder(run), run_dir, token=_token())
     cases = make_cases(shards_eval, horizon=1000, n_episodes=n_episodes, worlds_per=8, per_action=16)
     run_dir.mkdir(parents=True, exist_ok=True)
     res = {}
@@ -271,9 +291,9 @@ def recheck_checkpoints(run: str, referee, shards_eval, targets=(10_000, 20_000,
     from dreamcrafter.hub import HubMirror
     from dreamcrafter.world_model.dream import DreamModel
 
-    run_dir = WORK / run
+    run_dir = WORK.parent / _folder(run)
     run_dir.mkdir(parents=True, exist_ok=True)
-    mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token())
+    mirror = HubMirror(HF_RUNS, _folder(run), run_dir, token=_token())
     picked = pick_checkpoints(mirror.list_remote(), list(targets))
     print(f"checkpoints: {sorted(picked)}", flush=True)
     cases = make_cases(shards_eval, n_episodes=n_episodes)
@@ -305,9 +325,9 @@ def skill_check(run: str, step: int, referee, shards_eval, n_episodes: int = 96,
     from dreamcrafter.hub import HubMirror
     from dreamcrafter.world_model.dream import DreamModel
 
-    run_dir = WORK / run
+    run_dir = WORK.parent / _folder(run)
     run_dir.mkdir(parents=True, exist_ok=True)
-    mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token())
+    mirror = HubMirror(HF_RUNS, _folder(run), run_dir, token=_token())
     den, sb = load_weights(run, step)
     t0 = time.time()
     cases = build_skill_cases(shards_eval[0], n_episodes=n_episodes, per_event=per_event,
@@ -338,14 +358,14 @@ def diagnose_skills(run: str, step: int, referee, shards_eval, n_episodes: int =
     from dreamcrafter.evals.skills import build_skill_cases, diagnose
     from dreamcrafter.hub import HubMirror
 
-    run_dir = WORK / run
+    run_dir = WORK.parent / _folder(run)
     run_dir.mkdir(parents=True, exist_ok=True)
-    mirror = HubMirror(HF_RUNS, f"04_dream/{run}", run_dir, token=_token())
+    mirror = HubMirror(HF_RUNS, _folder(run), run_dir, token=_token())
     den, sb = load_weights(run, step)
     cases = build_skill_cases(shards_eval[0], n_episodes=n_episodes, per_event=per_event, log=lambda m: print(m, flush=True))
     res = {"weights_step": step, "one_step": diagnose(den, sb, referee, cases, log=lambda m: print(m, flush=True))}
     try:
-        fe = json.loads(pathlib.Path(hf_hub_download(HF_RUNS, f"04_dream/{run}/final_eval.json", repo_type="dataset",
+        fe = json.loads(pathlib.Path(hf_hub_download(HF_RUNS, f"{_folder(run)}/final_eval.json", repo_type="dataset",
                                                      token=_token())).read_text())
         res["final_eval_per_action_cold"] = fe["cold"]["action_response"]["per_action"]
         print("final eval, one-step all-correct per action (cold):",
