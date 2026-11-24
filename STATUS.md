@@ -33,6 +33,15 @@ _Last updated: 2026-11-24_
 - **Write rule:** "keep" (keep the first view, update only around the player) beats "newest" a little on the same weights: 0.810 vs 0.797 (8 steps out: 0.77 vs 0.73).
 - **Open question:** how much of the gain is just the extra fine-tuning. The control `nomem_v1` (same fine-tune, no memory) is next, then `ctx16_v1` (16-frame context) and a "keep" fine-tune (`mem_v2`). On 2026-11-24 afternoon Colab had no T4 or L4 free; retrying.
 
+## Ideas for later (parked by the user on 2026-11-24: finish Step 6, then Step 7, then decide)
+Ranked by value for units; each starts with a cheap test.
+1. Bigger test sets (128 episodes, not 32): ~1-2 units per model. Made-up diamonds swung 8 -> 33 on the same model at 32.
+2. More denoising steps (5-10, not 3), no training: ~0.5 units.
+3. Longer self-practice with memory (16-32 dream steps per clip), fine-tuned from the memory model: ~6-10 units. If it fixes drift, a matching no-memory control (~6) shows whether memory was needed.
+4. Bigger model (~15-30M parameters): 2k-step test ~2 units, full run ~15-30; must still reach 8 frames/s in the browser.
+5. More walking practice (weight movement clips; feed the predicted move to the denoiser): ~5-7 units. Left/right response is ~31% correct.
+6. Step 7 with 5 seeds instead of 3: +30-50 units.
+
 ## Next
 - Finish Step 6's comparison (above), then decide on browser support for the memory model.
 - Optional cheap check (~0.5 units, no training): more than 3 denoising steps, to see whether some drift comes from the sampler.
