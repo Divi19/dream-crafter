@@ -17,7 +17,7 @@ Work in progress. See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the plan and [`ST
 ## Play the dream locally (Step 5, laptop only)
 
 The play page (`web/play/`) runs the dream with ONNX Runtime Web: WebGPU, falling back to WASM
-(force one with `?ep=wasm`). With dream_v2's weights on an M-series Mac: WebGPU ~51 ms per frame (up to ~19
+(force one with `?ep=wasm`). With dream_v3's weights (the Step 4 model) on an M-series Mac: WebGPU ~51 ms per frame (up to ~19
 frames/s), WASM ~150 ms. The export pads the denoiser's first conv from 15 to 16 input channels, because
 ONNX Runtime Web's WebGPU Conv is wrong when the channel count is not a multiple of 4 (see
 `pad_conv_channels` in `src/dreamcrafter/export/dream_onnx.py`). The denoiser step and the scoreboard are ONNX graphs; the 3-step
@@ -42,11 +42,11 @@ Export the model (random weights until a trained checkpoint is downloaded) and c
 .venv/bin/python scripts/export_dream_onnx.py
 ```
 
-To use real weights, download a `weights_<step>.pt` from the run (e.g. `04_dream/dream_v1/` in the
+To use real weights, download a `weights_<step>.pt` from the run (the Step 4 model is `04_dream/dream_v3/weights_10000.pt` in the
 Hub dataset repo `Divi19/dream-crafter-runs`) and pass it; this overwrites `web/play/model/` and prints the parity check:
 
 ```bash
-.venv/bin/python scripts/export_dream_onnx.py --weights path/to/weights_60000.pt
+.venv/bin/python scripts/export_dream_onnx.py --weights path/to/weights_10000.pt
 ```
 
 Serve and open http://localhost:8766 (the server adds the cross-origin isolation headers WASM threads need):
@@ -54,6 +54,15 @@ Serve and open http://localhost:8766 (the server adds the cross-origin isolation
 ```bash
 python3 web/bench/serve.py 8766 web/play
 ```
+
+**Dream controls** (buttons): make night, spawn zombie, drop diamond, the extra actions 17-19 recorded in the
+real game as state edits. Measured with dream_v3 from real starting frames: drop diamond draws a diamond, make night
+changes the picture but only darkens it a little, spawn zombie does nothing visible.
+
+**Replay mode:** real expert recordings from held-out evaluation worlds play next to the dream, which starts from
+the same 4 real frames and receives the same keypresses (the first dream frame matches exactly; the two drift apart
+within tens of steps, as the Step 4 evaluations measure). Build the recordings with
+`scripts/make_replay_assets.py --shard <eval-v0 shard.npz>` (needs `craftax` and `jax`; the file is gitignored).
 
 Parity test (PyTorch vs ONNX Runtime, same inputs and noise): `.venv/bin/python -m pytest tests/test_onnx_export.py`.
 `web/play/model/` is gitignored (each graph is ~15 MB); `start.json` is rebuilt with
