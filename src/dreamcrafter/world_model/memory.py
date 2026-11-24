@@ -9,7 +9,14 @@ any other position, aligned to the pixel.
 Each step the dream writes its newest frame at its position; before drawing the next frame it reads the
 canvas at the next position: the remembered picture (3 channels, map rows only) plus a "seen" mask
 (1 channel). Tiles that left the screen and come back are then in the remembered picture, which the
-4-frame context cannot hold. The newest write wins (a chopped tree replaces the tree).
+4-frame context cannot hold.
+
+Write rule (`mode`):
+  "newest"  every write overwrites (mem_v1). On a walk back, the dream's own recent (drifted) frames then
+            overwrite the original view, so the memory mostly repeats what the context already holds.
+  "keep"    the first view of each pixel is kept; only the tiles within NEAR tiles of the player are
+            updated, which is where the world changes (chopping, placing, mining), so remembered terrain
+            stays as first seen (the real context frames, in a dream) while the player's edits persist.
 
 Everything is slicing and pasting (no learned parts), so the browser can do the same in JavaScript.
 """
@@ -38,7 +45,11 @@ class MapMemory:
 
     SIZE = (WORLD + 2 * PAD) * TILE
 
-    def __init__(self, batch: int, device, dtype=torch.float32):
+    NEAR = 1                           # "keep" mode: tiles around the player that are always updated
+
+    def __init__(self, batch: int, device, dtype=torch.float32, mode: str = "newest"):
+        assert mode in ("newest", "keep")
+        self.mode = mode
         self.canvas = torch.zeros(batch, 3, self.SIZE, self.SIZE, device=device, dtype=dtype)
         self.seen = torch.zeros(batch, 1, self.SIZE, self.SIZE, device=device, dtype=dtype)
         self.batch = batch
@@ -51,7 +62,17 @@ class MapMemory:
             if valid is not None and not bool(valid[b]):
                 continue
             yb, xb = int(y[b]), int(x[b])
-            self.canvas[b, :, yb:yb + MAP_H, xb:xb + MAP_W] = frames[b, :, :MAP_H].to(self.canvas.dtype)
+            new = frames[b, :, :MAP_H].to(self.canvas.dtype)
+            if self.mode == "keep":
+                seen = self.seen[b, :, yb:yb + MAP_H, xb:xb + MAP_W]
+                upd = seen < 0.5                                       # never seen: write
+                n = self.NEAR
+                r0, c0 = (CENTER_ROW - n) * TILE, (CENTER_COL - n) * TILE
+                upd = upd.clone()
+                upd[:, r0:r0 + (2 * n + 1) * TILE, c0:c0 + (2 * n + 1) * TILE] = True   # near the player: always
+                old = self.canvas[b, :, yb:yb + MAP_H, xb:xb + MAP_W]
+                new = torch.where(upd, new, old)
+            self.canvas[b, :, yb:yb + MAP_H, xb:xb + MAP_W] = new
             self.seen[b, :, yb:yb + MAP_H, xb:xb + MAP_W] = 1.0
 
     @torch.no_grad()
