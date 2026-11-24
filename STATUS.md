@@ -27,8 +27,14 @@ _Last updated: 2026-11-24_
 - Replay mode: 3 real expert recordings (held-out worlds) next to the dream with the same keypresses; first frame identical, drift within tens of steps.
 - Parked: making the Space public and the stranger test ("done when"), plus the Step 5 report. The user chose to focus on the model first.
 
+## Step 6 (memory, in progress on branch `step6/memory`)
+- **Map memory** (`world_model/memory.py`): a pixel map of the world, pasted at the player's position each frame and read back at the next position (picture + seen mask, 4 extra input channels). The scoreboard gained a move head that predicts the position change, so a dream tracks its own position.
+- **mem_v1** (dream_v3 + memory, 10k fine-tune steps, T4): cold out-and-back **0.70 -> 0.79**, better at every distance (12 steps out: 0.54 -> 0.64). Long dreams unchanged (1000-step terrain 0.16). Warm out-and-back fell (0.785 -> 0.733).
+- **Write rule:** "keep" (keep the first view, update only around the player) beats "newest" a little on the same weights: 0.810 vs 0.797 (8 steps out: 0.77 vs 0.73).
+- **Open question:** how much of the gain is just the extra fine-tuning. The control `nomem_v1` (same fine-tune, no memory) is next, then `ctx16_v1` (16-frame context) and a "keep" fine-tune (`mem_v2`). On 2026-11-24 afternoon Colab had no T4 or L4 free; retrying.
+
 ## Next
-- **Step 6 (memory)**, the fix for long-dream drift (branch `step6/memory`, from `step5/launch`). Before its long runs: GPU speed test (cell 7, ~0.8 units). On a T4, run evaluations in a fresh kernel.
+- Finish Step 6's comparison (above), then decide on browser support for the memory model.
 - Optional cheap check (~0.5 units, no training): more than 3 denoising steps, to see whether some drift comes from the sampler.
 
 ## Latest results (cold start, held-out worlds)
