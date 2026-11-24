@@ -74,3 +74,48 @@ def test_first_conv_is_padded_to_a_multiple_of_4_channels(exported):
         assert convs
         for n in convs:   # weights shared between convs are not initializers; shape inference covers them
             assert dims[n.input[1]][1] % 4 == 0, (f, n.name, dims[n.input[1]])
+
+
+@pytest.fixture(scope="module")
+def exported_memory(tmp_path_factory):
+    from dreamcrafter.export.dream_onnx import export, random_dream
+
+    den, sb = random_dream(0, memory=True)
+    out = tmp_path_factory.mktemp("onnx_mem")
+    export(den, sb, out)
+    return den, sb, out
+
+
+def test_memory_model_parity(exported_memory):
+    """Step 6 map-memory denoiser: obs carries the 4 memory channels first; the scoreboard also returns the move."""
+    import json
+
+    from dreamcrafter.export.dream_onnx import parity
+
+    den, sb, out = exported_memory
+    r = parity(den, sb, out)
+    print(r)
+    assert r["denoise"] < 1e-4
+    assert r["frame"] <= 2 / 255 + 1e-6 and r["frame_levels_off"] <= 0.001 * r["pixels_checked"]
+    assert r["sb_state_mismatch"] == 0
+    info = json.loads((out / "model.json").read_text())
+    assert info["memory"] is True and info["context"] == 4 and info["sb_context"] == 4
+
+
+def test_memory_channels_change_the_output(exported_memory):
+    """The memory input must reach the network (else the page could feed it anything)."""
+    import numpy as np
+    import onnxruntime as ort
+
+    from dreamcrafter.export.dream_onnx import example_inputs
+
+    den, _, out = exported_memory
+    s = ort.InferenceSession(str(out / "denoiser.onnx"), providers=["CPUExecutionProvider"])
+    x = {k: v.numpy() for k, v in example_inputs(den.cfg).items()}
+    feed = {"noisy_next": np.zeros((1, 3, 63, 63), np.float32), "sigma": np.array([1.0], np.float32),
+            "obs": x["obs"], "act": x["act"], "state": x["state"], "aug": x["aug"]}
+    a = s.run(None, feed)[0]
+    feed["obs"] = x["obs"].copy()
+    feed["obs"][:, :4] = 0
+    b = s.run(None, feed)[0]
+    assert np.abs(a - b).max() > 1e-3
