@@ -1,0 +1,83 @@
+"""Map memory (Step 6, plan option 2 "GPS + photo album"): a pixel map of the world built from the frames
+the dream has seen or drawn, indexed by the player's position.
+
+The Craftax-Classic view is 7 x 9 tiles of 7 px (map rows 0..48 of the 63 x 63 frame), centred on the
+player: the tile at view (3, 4) is the player's tile. One step moves the view by exactly one tile, so a
+frame seen at position p can be pasted into a world canvas at p's pixel offset and cut out again later at
+any other position, aligned to the pixel.
+
+Each step the dream writes its newest frame at its position; before drawing the next frame it reads the
+canvas at the next position: the remembered picture (3 channels, map rows only) plus a "seen" mask
+(1 channel). Tiles that left the screen and come back are then in the remembered picture, which the
+4-frame context cannot hold. The newest write wins (a chopped tree replaces the tree).
+
+Everything is slicing and pasting (no learned parts), so the browser can do the same in JavaScript.
+"""
+
+from __future__ import annotations
+
+import torch
+
+TILE = 7
+VIEW_ROWS, VIEW_COLS = 7, 9              # tiles in the map part of the view
+MAP_H, MAP_W = VIEW_ROWS * TILE, VIEW_COLS * TILE   # 49 x 63 px (the HUD is below)
+CENTER_ROW, CENTER_COL = 3, 4            # the player's tile within the view
+WORLD = 64                               # Craftax-Classic map size in tiles
+PAD = 6                                  # tiles of margin around the world, so views at the edge fit
+CHANNELS = 4                             # remembered picture (3) + seen mask (1)
+
+
+def view_origin(pos: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """Top-left canvas pixel (y, x) of the view centred on map position pos [B, 2] (row, col)."""
+    pos = pos.long().clamp(0, WORLD - 1)
+    return (pos[:, 0] - CENTER_ROW + PAD) * TILE, (pos[:, 1] - CENTER_COL + PAD) * TILE
+
+
+class MapMemory:
+    """One canvas per batch item. Frames are in the model's range [-1, 1], shape [B, 3, 63, 63]."""
+
+    SIZE = (WORLD + 2 * PAD) * TILE
+
+    def __init__(self, batch: int, device, dtype=torch.float32):
+        self.canvas = torch.zeros(batch, 3, self.SIZE, self.SIZE, device=device, dtype=dtype)
+        self.seen = torch.zeros(batch, 1, self.SIZE, self.SIZE, device=device, dtype=dtype)
+        self.batch = batch
+
+    @torch.no_grad()
+    def write(self, frames: torch.Tensor, pos: torch.Tensor, valid: torch.Tensor | None = None):
+        """Paste the map rows of frames [B, 3, 63, 63] at positions pos [B, 2]; skip items where valid is False."""
+        y, x = view_origin(pos)
+        for b in range(self.batch):
+            if valid is not None and not bool(valid[b]):
+                continue
+            yb, xb = int(y[b]), int(x[b])
+            self.canvas[b, :, yb:yb + MAP_H, xb:xb + MAP_W] = frames[b, :, :MAP_H].to(self.canvas.dtype)
+            self.seen[b, :, yb:yb + MAP_H, xb:xb + MAP_W] = 1.0
+
+    @torch.no_grad()
+    def read(self, pos: torch.Tensor) -> torch.Tensor:
+        """The remembered view at positions pos [B, 2]: [B, 4, 63, 63] (picture, seen mask; HUD rows zero)."""
+        y, x = view_origin(pos)
+        out = torch.zeros(self.batch, CHANNELS, 63, 63, device=self.canvas.device, dtype=self.canvas.dtype)
+        for b in range(self.batch):
+            yb, xb = int(y[b]), int(x[b])
+            out[b, :3, :MAP_H] = self.canvas[b, :, yb:yb + MAP_H, xb:xb + MAP_W]
+            out[b, 3:, :MAP_H] = self.seen[b, :, yb:yb + MAP_H, xb:xb + MAP_W]
+        return out
+
+
+# movement classes predicted by the scoreboard's move head: the change of position from one frame to the next
+MOVES = torch.tensor([[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]])   # none, row-1, row+1, col-1, col+1
+
+
+def move_class(pos_now: torch.Tensor, pos_next: torch.Tensor) -> torch.Tensor:
+    """Movement class (index into MOVES) of a position change [..., 2]; anything else (should not happen) -> 0."""
+    d = (pos_next.long() - pos_now.long())
+    m = MOVES.to(d.device)
+    hit = (d[..., None, :] == m).all(-1)                  # [..., 5]
+    cls = hit.float().argmax(-1)
+    return torch.where(hit.any(-1), cls, torch.zeros_like(cls))
+
+
+def apply_move(pos: torch.Tensor, cls: torch.Tensor) -> torch.Tensor:
+    return (pos.long() + MOVES.to(pos.device)[cls]).clamp(0, WORLD - 1)
