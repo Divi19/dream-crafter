@@ -1,0 +1,24 @@
+{
+ "run": "nomem_v1",
+ "what": "Control for mem_v1: the same fine-tune of dream_v3 (10k steps, 8 dream steps per clip, 25% event clips, lr 5e-5, batch 32, fp16, T4, scoreboard move head) WITHOUT the map memory (prefix 0, 4-frame context).",
+ "weights_step": 10000,
+ "train_eval_5000_32_episodes": {"one_step_mae": 3.418, "out_and_back": 0.674, "cold_h10_tiles": 0.817, "cold_h100_tiles": 0.45, "cold_fake_diamonds_per_1k": 19.4},
+ "final_eval_same_cases_as_step3_validation": {
+  "cold": {
+   "out_and_back": 0.708,
+   "out_and_back_by_distance": {"2": 0.814, "4": 0.784, "8": 0.677, "12": 0.557},
+   "h10_tiles": 0.788, "h10_inv": 0.81,
+   "h100_tiles": 0.315, "h100_inv": 0.13,
+   "h1000_tiles": 0.147, "h1000_tiles_se": 0.014, "h1000_inv": 0.0,
+   "made_up_diamonds_per_1k": 21.2,
+   "actions_all_correct": 0.691
+  },
+  "warm": {
+   "out_and_back": 0.786,
+   "out_and_back_by_distance": {"2": 0.948, "4": 0.857, "8": 0.738, "12": 0.6},
+   "h1000_tiles": 0.237,
+   "made_up_diamonds_per_1k": 158.2
+  }
+ },
+ "reading": "The extra fine-tuning alone does nothing for out-and-back (dream_v3 0.700 -> nomem_v1 0.708). With the map memory and the same training, mem_v1 reaches 0.793 (+8.5 points), higher at every distance (2: .814 -> .907, 4: .784 -> .889, 8: .677 -> .740, 12: .557 -> .636). The gain is the memory's. Warm-start out-and-back is lower with memory (0.786 vs 0.733 for mem_v1, 0.761 for mem_v2)."
+}
