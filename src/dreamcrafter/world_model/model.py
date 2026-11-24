@@ -64,6 +64,20 @@ class DreamConfig:
     # residual: diffuse the change from the last context frame instead of the frame itself, so
     # "nothing changed" is the zero default and the network only has to learn what moves
     residual: bool = False
+    # Step 6. memory: 4 extra input channels from the map memory (memory.py): the remembered view at the next
+    # position + a seen mask, placed BEFORE the context frames in obs (so obs[:, -3:] is still the last frame).
+    # act_context: how many of the latest actions condition the denoiser (0 = all `context` of them); lets a
+    # long-context variant keep the 4-action conditioning of the model it starts from.
+    memory: bool = False
+    act_context: int = 0
+
+    @property
+    def mem_channels(self) -> int:
+        return 4 if self.memory else 0
+
+    @property
+    def n_act(self) -> int:
+        return self.act_context or self.context
 
 
 class InnerModel(nn.Module):
@@ -74,10 +88,10 @@ class InnerModel(nn.Module):
         self.cfg = cfg
         self.noise_emb = b.FourierFeatures(c)
         self.aug_emb = b.FourierFeatures(c)
-        self.act_emb = nn.Embedding(cfg.num_actions, c // cfg.context)
+        self.act_emb = nn.Embedding(cfg.num_actions, c // cfg.n_act)
         self.state_emb = nn.Embedding(N_SLOTS * N_VALUES, c)
         self.cond_proj = nn.Sequential(nn.Linear(c, c), nn.SiLU(), nn.Linear(c, c))
-        self.conv_in = b.Conv3x3((cfg.context + 1) * 3, cfg.channels[0])
+        self.conv_in = b.Conv3x3(cfg.mem_channels + (cfg.context + 1) * 3, cfg.channels[0])
         self.unet = b.UNet(c, cfg.depths, cfg.channels, cfg.attn_depths)
         self.norm_out = b.GroupNorm(cfg.channels[0])
         self.conv_out = b.Conv3x3(cfg.channels[0], 3)
@@ -85,9 +99,10 @@ class InnerModel(nn.Module):
         self.register_buffer("slot_offset", torch.arange(N_SLOTS) * N_VALUES, persistent=False)
 
     def forward(self, noisy_next, c_noise, obs, act, state, aug):
-        """noisy_next [B,3,H,W], c_noise [B], obs [B,3K,H,W], act [B,K] long, state [B,16] long, aug [B]."""
+        """noisy_next [B,3,H,W], c_noise [B], obs [B,(4 if memory)+3K,H,W], act [B,>=n_act] long (the latest
+        n_act are used), state [B,16] long, aug [B]."""
         cond = (self.noise_emb(c_noise) + self.aug_emb(aug)
-                + self.act_emb(act).flatten(1)
+                + self.act_emb(act[:, -self.cfg.n_act:]).flatten(1)
                 + self.state_emb(state.clamp(0, N_VALUES - 1) + self.slot_offset).mean(1))
         cond = self.cond_proj(cond)
         x = self.conv_in(torch.cat([obs, noisy_next], dim=1))
@@ -130,8 +145,11 @@ class DreamDenoiser(nn.Module):
         s = torch.randn(n, device=device) * cfg.sigma_scale + cfg.sigma_loc
         return s.exp().clip(cfg.sigma_min_train, cfg.sigma_max_train)
 
-    def loss(self, frames, actions, states, backward=None):
-        """frames [B, K+n, 3, H, W] in [-1, 1]; actions [B, K+n-1] long; states [B, K+n, 16] long.
+    def loss(self, frames, actions, states, backward=None, positions=None, prefix: int = 0):
+        """frames [B, P+K+n, 3, H, W] in [-1, 1]; actions [B, P+K+n-1] long; states [B, P+K+n, 16] long.
+        positions [B, P+K+n, 2] and prefix P (map memory only): the first P frames only go into the memory, as
+        do the K context frames; each prediction is read against the memory at the true next position and then
+        written into it.
         Predicts frames K .. K+n-1 autoregressively (each prediction is fed back as context, as in
         DIAMOND), with context-noise augmentation. Loss on map rows only. Returns (loss, logs).
 
@@ -139,23 +157,32 @@ class DreamDenoiser(nn.Module):
         predictions carry no gradient, so the steps are independent and the summed gradients are exactly those
         of the whole loss, but only one step's activations are kept at a time (8 steps per clip at batch 32 did
         not fit a 15 GB T4 otherwise). The returned loss is then detached."""
-        cfg, K = self.cfg, self.cfg.context
+        cfg, K, P = self.cfg, self.cfg.context, prefix
         B, L = frames.shape[:2]
-        n = L - K
+        n = L - P - K
         all_obs = frames.clone()
+        mem = None
+        if cfg.memory:
+            from dreamcrafter.world_model.memory import MapMemory
+            mem = MapMemory(B, frames.device)
+            for j in range(P + K):
+                mem.write(frames[:, j], positions[:, j])
         mask = torch.zeros_like(frames[:, 0, :1])
         mask[..., :HUD_TOP, :] = 1.0
         total = 0.0
         for i in range(n):
-            obs = all_obs[:, i:i + K].reshape(B, K * 3, *frames.shape[-2:])
+            t = P + i + K                                   # index of the frame being predicted
+            obs = all_obs[:, t - K:t].reshape(B, K * 3, *frames.shape[-2:])
+            if mem is not None:
+                obs = torch.cat([mem.read(positions[:, t]), obs], 1)
             aug = torch.rand(B, device=frames.device) * cfg.ctx_aug_max
             aug = torch.where(torch.rand(B, device=frames.device) < cfg.ctx_aug_prob, aug, torch.zeros_like(aug))
             obs = obs + aug.view(-1, 1, 1, 1) * torch.randn_like(obs)
-            nxt = frames[:, i + K]
-            base = all_obs[:, i + K - 1] if cfg.residual else torch.zeros_like(nxt)
+            nxt = frames[:, t]
+            base = all_obs[:, t - 1] if cfg.residual else torch.zeros_like(nxt)
             x0 = nxt - base
-            act = actions[:, i:i + K]
-            state = states[:, i + K - 1]
+            act = actions[:, t - K:t]
+            state = states[:, t - 1]
             sigma = self.sample_sigma(B, frames.device)
             offset = cfg.sigma_offset_noise * torch.randn(B, 3, 1, 1, device=frames.device)
             noisy = x0 + offset + torch.randn_like(nxt) * sigma.view(-1, 1, 1, 1)
@@ -169,9 +196,27 @@ class DreamDenoiser(nn.Module):
             with torch.no_grad():
                 d = quantize(base + c_skip * noisy + c_out * out)
                 d[..., HUD_TOP:, :] = nxt[..., HUD_TOP:, :]   # HUD comes from the scoreboard, not the dream
-                all_obs[:, i + K] = d
+                all_obs[:, t] = d
+                if mem is not None:
+                    mem.write(d, positions[:, t])
         loss = total / n
         return loss, {"loss_denoise": float(loss.detach())}
+
+
+def load_compatible(den: "DreamDenoiser", sd: dict, log=print):
+    """Load a denoiser state dict saved with fewer input channels (no memory and/or a shorter context) into
+    `den`: the old conv_in weights go to the LAST channels (latest frames + noisy frame), the new channels
+    (memory, older frames) start at zero, so the model starts out computing exactly what the old one did."""
+    own = den.state_dict()
+    sd = dict(sd)
+    for k in ("inner.conv_in.weight",):
+        if k in sd and sd[k].shape != own[k].shape:
+            old = sd[k]
+            w = torch.zeros_like(own[k])
+            w[:, -old.shape[1]:] = old
+            sd[k] = w
+            log(f"load: {k} {tuple(own[k].shape)} from {tuple(old.shape)}: new input channels start at zero")
+    den.load_state_dict(sd)
 
 
 def quantize(x):
