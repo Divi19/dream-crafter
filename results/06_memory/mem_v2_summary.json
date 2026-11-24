@@ -1,0 +1,33 @@
+{
+ "run": "mem_v2",
+ "what": "mem_v1 at 10,000 fine-tuned 5,000 more steps with the 'keep' map-memory write rule (keep the first view of each pixel, always update the 3x3 tiles around the player); otherwise as mem_v1 (32-frame prefix, 8 dream steps per clip, 25% event clips, lr 5e-5, batch 32, fp16, T4). Ran in a second Colab session in parallel with nomem_v1.",
+ "weights_step": 5000,
+ "train_eval_5000_32_episodes": {"one_step_mae": 2.052, "out_and_back": 0.757, "cold_h10_tiles": 0.867, "cold_h100_tiles": 0.524, "cold_fake_diamonds_per_1k": 10.3},
+ "final_eval_same_cases_as_step3_validation": {
+  "cold": {
+   "out_and_back": 0.803,
+   "out_and_back_by_distance": {"2": 0.896, "4": 0.885, "8": 0.786, "12": 0.643},
+   "h10_tiles": 0.81, "h10_inv": 0.81,
+   "h100_tiles": 0.306, "h100_inv": 0.09,
+   "h1000_tiles": 0.201, "h1000_tiles_se": 0.022, "h1000_inv": 0.0,
+   "made_up_diamonds_per_1k": 27.0,
+   "actions_all_correct": 0.7
+  },
+  "warm": {
+   "out_and_back": 0.761,
+   "out_and_back_by_distance": {"2": 0.934, "4": 0.839, "8": 0.699, "12": 0.571},
+   "h10_tiles": 0.615, "h100_tiles": 0.233, "h1000_tiles": 0.241,
+   "made_up_diamonds_per_1k": 168.5,
+   "actions_all_correct": 0.659
+  }
+ },
+ "vs_mem_v1_final": {
+  "cold_out_and_back": [0.793, 0.803],
+  "cold_by_distance_8": [0.74, 0.786],
+  "cold_h100_tiles": [0.267, 0.306],
+  "cold_h1000_tiles": [0.155, 0.201],
+  "cold_made_up_diamonds_per_1k": [11.6, 27.0],
+  "warm_out_and_back": [0.733, 0.761]
+ },
+ "notes": "Small gains everywhere except made-up diamonds (11.6 -> 27 per 1k, noisy at 32 episodes). 1000-step terrain 0.155 -> 0.201 (about 2 standard errors) is the first long-dream gain since dream_v1, though still below a frozen frame (0.25). mem_v2 also had 5k more training steps than mem_v1."
+}
