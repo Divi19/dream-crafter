@@ -215,13 +215,13 @@ def load_weights(run: str, step: int, device: str = "cuda"):
     from huggingface_hub import hf_hub_download
 
     from dreamcrafter.world_model.model import DreamConfig, DreamDenoiser
-    from dreamcrafter.world_model.scoreboard import Scoreboard
+    from dreamcrafter.world_model.scoreboard import Scoreboard, load_scoreboard
 
     st = torch.load(hf_hub_download(HF_RUNS, f"04_dream/{run}/weights_{step}.pt", repo_type="dataset", token=_token()),
                     map_location=device)
     dcfg = DreamConfig(**st["config"]["dream"])
-    den, sb = DreamDenoiser(dcfg).to(device), Scoreboard(dcfg.context, dcfg.num_actions).to(device)
-    den.load_state_dict(st["den"]); sb.load_state_dict(st["sb"])
+    den, sb = DreamDenoiser(dcfg).to(device), Scoreboard(min(dcfg.context, 4), dcfg.num_actions).to(device)
+    den.load_state_dict(st["den"]); load_scoreboard(sb, st["sb"])
     return den.eval(), sb.eval()
 
 

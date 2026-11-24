@@ -35,7 +35,7 @@ from torch import nn
 
 from dreamcrafter.world_model.hud import N_SLOTS
 from dreamcrafter.world_model.model import DreamConfig, DreamDenoiser, build_sigmas
-from dreamcrafter.world_model.scoreboard import Scoreboard
+from dreamcrafter.world_model.scoreboard import Scoreboard, load_scoreboard
 
 H = W = 63
 OPSET = 17
@@ -77,9 +77,9 @@ def load_dream(weights: str | Path) -> tuple[DreamDenoiser, Scoreboard, dict]:
     """Load a training checkpoint (weights_<step>.pt from world_model/train.py)."""
     st = torch.load(weights, map_location="cpu", weights_only=False)
     cfg = DreamConfig(**st["config"]["dream"])
-    den, sb = DreamDenoiser(cfg), Scoreboard(cfg.context, cfg.num_actions)
+    den, sb = DreamDenoiser(cfg), Scoreboard(min(cfg.context, 4), cfg.num_actions)
     den.load_state_dict(st["den"])
-    sb.load_state_dict(st["sb"])
+    load_scoreboard(sb, st["sb"], log=lambda m: None)
     return den.eval(), sb.eval(), {"step": st.get("step"), "dream": st["config"]["dream"]}
 
 
