@@ -70,6 +70,7 @@ class DreamConfig:
     # long-context variant keep the 4-action conditioning of the model it starts from.
     memory: bool = False
     act_context: int = 0
+    mem_mode: str = "newest"           # map memory write rule (memory.py): "newest" or "keep"
 
     @property
     def mem_channels(self) -> int:
@@ -164,7 +165,7 @@ class DreamDenoiser(nn.Module):
         mem = None
         if cfg.memory:
             from dreamcrafter.world_model.memory import MapMemory
-            mem = MapMemory(B, frames.device)
+            mem = MapMemory(B, frames.device, mode=cfg.mem_mode)
             for j in range(P + K):
                 mem.write(frames[:, j], positions[:, j])
         mask = torch.zeros_like(frames[:, 0, :1])

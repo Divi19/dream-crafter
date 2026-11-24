@@ -37,9 +37,11 @@ class DreamModel:
     name = "dream"
 
     def __init__(self, denoiser: DreamDenoiser, scoreboard: Scoreboard, steps: int = 3,
-                 warm_start: float | None = None, aug_level: float = 0.0, device: str = "cuda", batch: int = 64):
+                 warm_start: float | None = None, aug_level: float = 0.0, device: str = "cuda", batch: int = 64,
+                 mem_mode: str | None = None):
         self.den, self.sb = denoiser.eval(), scoreboard.eval()
         self.steps, self.warm_start, self.aug_level, self.device, self.batch = steps, warm_start, aug_level, device, batch
+        self.mem_mode = mem_mode or denoiser.cfg.mem_mode            # override the write rule at evaluation time
         if warm_start:
             self.name = f"dream_warm{warm_start}"
 
@@ -62,7 +64,7 @@ class DreamModel:
         if self.den.cfg.memory:
             assert ctx_pos is not None, "the map memory needs the context positions"
             p = torch.as_tensor(ctx_pos, device=self.device).long()
-            mem = MapMemory(B, self.device)
+            mem = MapMemory(B, self.device, mode=self.mem_mode)
             for j in range(K):
                 mem.write(frames[:, frames.shape[1] - K + j], p[:, j])
             pos = p[:, -1]

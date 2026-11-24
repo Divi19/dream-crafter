@@ -94,7 +94,7 @@ def one_step_mae(den, case, steps: int = 3) -> float:
     if den.cfg.memory:                                                          # map memory at the TRUE next position
         from dreamcrafter.world_model.memory import MapMemory
         pos = torch.as_tensor(np.array(real["position"]), device="cuda").long()
-        mem = MapMemory(n, "cuda")
+        mem = MapMemory(n, "cuda", mode=den.cfg.mem_mode)
         for j in range(K):
             mem.write(frames[:, Kd - K + j], pos[:, j])
         ctx = torch.cat([mem.read(pos[:, K]), ctx], 1)
