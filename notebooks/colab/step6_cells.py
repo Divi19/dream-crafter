@@ -125,3 +125,43 @@ except Exception as e:
     import traceback; traceback.print_exc()
 finally:
     ceiling.cancel(); print("releasing the GPU", flush=True); runtime.unassign()
+
+
+# 23. UPDATE THE PRIVATE HF SPACE TO mem_v2 (CPU runtime, no GPU units, ~10 min): code from step6/memory, mem_v2 weights
+#     -> ONNX (parity check incl. the memory channels and move output), 3 replay recordings (now with map positions),
+#     then upload to the PRIVATE static Space. Making it public is the user's call.
+import os, sys, subprocess, pathlib
+from google.colab import userdata
+GITHUB_TOKEN = userdata.get("GITHUB_TOKEN"); os.environ["HF_WRITE_TOKEN"] = HF = userdata.get("HF_WRITE_TOKEN")
+REPO, REF = "Divi19/dream-crafter", "step6/memory"
+ROOT = pathlib.Path("/content/dream-crafter")
+def run(cmd, **kw):
+    r = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    out = (r.stdout + r.stderr).replace(GITHUB_TOKEN, "***").replace(HF, "***")
+    print(out[-1500:], flush=True)
+    if r.returncode: raise RuntimeError(f"failed: {cmd[:3]}")
+if not ROOT.exists():
+    run(["git", "clone", "-q", f"https://x-access-token:{GITHUB_TOKEN}@github.com/{REPO}.git", str(ROOT)])
+run(["git", "fetch", "-q", f"https://x-access-token:{GITHUB_TOKEN}@github.com/{REPO}.git", f"+refs/heads/{REF}:refs/remotes/origin/{REF}"], cwd=ROOT)
+run(["git", "remote", "set-url", "origin", f"https://github.com/{REPO}.git"], cwd=ROOT)
+run(["git", "checkout", "-q", "--detach", f"origin/{REF}"], cwd=ROOT)
+run(["git", "log", "--oneline", "-1"], cwd=ROOT)
+DIAMOND = pathlib.Path("/content/third_party/diamond")
+if not DIAMOND.exists():
+    run(["git", "clone", "-q", "https://github.com/eloialonso/diamond", str(DIAMOND)])
+run(["git", "checkout", "-q", "5bcd1599755b4f2fae8e5e079e02f0728e174965"], cwd=DIAMOND)
+run(["pip", "install", "-q", "craftax==1.7.0", "flax==0.12.12", "distrax==0.1.9", "imageio", "onnx==1.23.2", "onnxruntime==1.32.0", "onnxscript"])
+env = {**os.environ, "DIAMOND_SRC": str(DIAMOND / "src"), "PYTHONPATH": str(ROOT / "src")}
+from huggingface_hub import hf_hub_download, HfApi
+w = hf_hub_download("Divi19/dream-crafter-runs", "06_memory/mem_v2/weights_5000.pt", repo_type="dataset", token=HF)
+shard = hf_hub_download("Divi19/dream-crafter-data", "eval-v0/shards/shard_00000.npz", repo_type="dataset", token=HF)
+run([sys.executable, "scripts/export_dream_onnx.py", "--weights", w], cwd=ROOT, env=env)
+run([sys.executable, "scripts/make_replay_assets.py", "--shard", shard], cwd=ROOT, env=env)
+run([sys.executable, "scripts/build_space.py", "--out", "/content/space"], cwd=ROOT, env=env)
+import json; print(json.loads(pathlib.Path("/content/space/model/model.json").read_text()), flush=True)
+api = HfApi(token=HF)
+SPACE = api.whoami()["name"] + "/dream-crafter"
+api.create_repo(SPACE, repo_type="space", space_sdk="static", private=True, exist_ok=True)
+assert api.space_info(SPACE).private, "Space is not private: stopping before upload"
+api.upload_folder(repo_id=SPACE, repo_type="space", folder_path="/content/space", commit_message="Dream Crafter: mem_v2 (map memory), replay mode, dream controls")
+print("SPACE", SPACE, "private:", api.space_info(SPACE).private, flush=True)
