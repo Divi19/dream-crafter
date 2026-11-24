@@ -29,9 +29,20 @@ _Last updated: 2026-11-24_
 
 ## Step 6 (memory, in progress on branch `step6/memory`)
 - **Map memory** (`world_model/memory.py`): a pixel map of the world, pasted at the player's position each frame and read back at the next position (picture + seen mask, 4 extra input channels). The scoreboard gained a move head that predicts the position change, so a dream tracks its own position.
-- **mem_v1** (dream_v3 + memory, 10k fine-tune steps, T4): cold out-and-back **0.70 -> 0.79**, better at every distance (12 steps out: 0.54 -> 0.64). Long dreams unchanged (1000-step terrain 0.16). Warm out-and-back fell (0.785 -> 0.733).
-- **Write rule:** "keep" (keep the first view, update only around the player) beats "newest" a little on the same weights: 0.810 vs 0.797 (8 steps out: 0.77 vs 0.73).
-- **Open question:** how much of the gain is just the extra fine-tuning. The control `nomem_v1` (same fine-tune, no memory) is next, then `ctx16_v1` (16-frame context) and a "keep" fine-tune (`mem_v2`). On 2026-11-24 afternoon Colab had no T4 or L4 free; retrying.
+- **Results (cold start, final evaluation, 32 cases each):**
+
+| | dream_v3 | nomem_v1 (same training, no memory) | mem_v1 (memory) | mem_v2 (+5k steps, "keep" rule) | ctx16_v1 (16 frames) |
+|---|---|---|---|---|---|
+| out-and-back | 0.700 | 0.708 | 0.793 | **0.803** | running |
+| by distance 2 / 4 / 8 / 12 | .81 / .78 / .67 / .54 | .81 / .78 / .68 / .56 | .91 / .89 / .74 / .64 | .90 / .89 / .79 / .64 | |
+| terrain after 1000 steps | 0.16 | 0.15 | 0.16 | **0.20** | |
+| made-up diamonds per 1k | 16.7 | 21.2 | **11.6** | 27.0 | |
+| warm out-and-back | **0.785** | **0.786** | 0.733 | 0.761 | |
+
+- **The gain is the memory's:** the same extra training without it does nothing (0.700 -> 0.708). With memory every walk length improves.
+- **Weak spots:** warm-start out-and-back is lower with memory; made-up diamonds are noisy at 32 episodes.
+- **Browser:** export, JavaScript map memory and play page support it (tests: ONNX parity with memory, JS memory = Python memory). Not yet checked with real weights in the browser; that happens when the Space is rebuilt with the chosen model.
+- **Left:** ctx16_v1 (running, chained cell 22), then pick the model, rebuild the Space, write the Step 6 report.
 
 ## Ideas for later (parked by the user on 2026-11-24: finish Step 6, then Step 7, then decide)
 Ranked by value for units; each starts with a cheap test.
