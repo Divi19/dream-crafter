@@ -18,8 +18,8 @@ import numpy as np
 import torch
 
 from dreamcrafter.data.cache import ClipSampler
-from dreamcrafter.world_model.model import DreamConfig, DreamDenoiser
-from dreamcrafter.world_model.scoreboard import Scoreboard
+from dreamcrafter.world_model.model import DreamConfig, DreamDenoiser, load_compatible
+from dreamcrafter.world_model.scoreboard import Scoreboard, load_scoreboard
 
 
 @dataclass
@@ -38,6 +38,7 @@ class TrainConfig:
     seed: int = 0
     event_frac: float = 0.0            # share of each batch drawn from event clips (data/cache.py ClipSampler)
     init_weights: str = ""             # start from these saved weights (weights_*.pt) instead of from scratch
+    prefix: int = 0                    # Step 6: frames before the context that only go into the map memory
 
 
 def _amp_dtype(mode: str):
@@ -46,6 +47,10 @@ def _amp_dtype(mode: str):
     if mode in ("bf16", "auto") and torch.cuda.is_bf16_supported():
         return torch.bfloat16
     return torch.float16
+
+
+def positions_to_torch(b: dict, device):
+    return torch.as_tensor(b["pos"], device=device).long() if "pos" in b else None
 
 
 def batch_to_torch(b: dict, device):
@@ -69,7 +74,7 @@ def train_dream(tc: TrainConfig, cache_dir: str | Path, run_dir: str | Path, dcf
     cfg_path.write_text(json.dumps(cfg, indent=1))
 
     torch.manual_seed(tc.seed)
-    den, sb = DreamDenoiser(dcfg).to(device), Scoreboard(dcfg.context, dcfg.num_actions).to(device)
+    den, sb = DreamDenoiser(dcfg).to(device), Scoreboard(min(dcfg.context, 4), dcfg.num_actions).to(device)
     opt = torch.optim.AdamW(den.parameters(), lr=tc.lr, weight_decay=1e-2, eps=1e-8)
     opt_sb = torch.optim.AdamW(sb.parameters(), lr=tc.sb_lr, weight_decay=1e-4)
     sched = lambda s: min(1.0, (s + 1) / tc.warmup) * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * min(s, tc.steps) / tc.steps)))  # noqa: E731
@@ -84,9 +89,11 @@ def train_dream(tc: TrainConfig, cache_dir: str | Path, run_dir: str | Path, dcf
         log(f"resumed at step {step}")
     elif tc.init_weights:
         st = torch.load(tc.init_weights, map_location=device)
-        den.load_state_dict(st["den"]); sb.load_state_dict(st["sb"])
+        load_compatible(den, st["den"], log=log); load_scoreboard(sb, st["sb"], log=log)
         log(f"starting from weights {tc.init_weights} (their step {st.get('step')})")
-    sampler = ClipSampler(cache_dir, length=dcfg.context + tc.ar_steps, batch=tc.batch, seed=tc.seed + step,
+    if (dcfg.memory or tc.prefix) and not (Path(cache_dir) / "pos.npy").exists():
+        raise ValueError("the map memory needs a cache with positions (pos.npy): rebuild it")
+    sampler = ClipSampler(cache_dir, length=tc.prefix + dcfg.context + tc.ar_steps, batch=tc.batch, seed=tc.seed + step,
                           event_frac=tc.event_frac, context=dcfg.context)
     if tc.event_frac > 0:
         log(f"event clips by action: {sampler.event_counts} | {tc.event_frac:.0%} of each batch")
@@ -110,12 +117,16 @@ def train_dream(tc: TrainConfig, cache_dir: str | Path, run_dir: str | Path, dcf
     while step < tc.steps:
         for g in opt.param_groups:
             g["lr"] = tc.lr * sched(step)
-        frames, actions, states, rewards, dones = batch_to_torch(sampler.next(), device)
+        b = sampler.next()
+        frames, actions, states, rewards, dones = batch_to_torch(b, device)
+        pos, P = positions_to_torch(b, device), tc.prefix
         opt.zero_grad(set_to_none=True); opt_sb.zero_grad(set_to_none=True)
         with torch.autocast("cuda", dtype=dtype, enabled=dtype is not None):
             # backward after each dream step: same gradients, one step's activations in memory at a time
-            loss, logs = den.loss(frames, actions, states, backward=lambda l: scaler.scale(l).backward())
-            sb_loss, sb_logs = sb.loss(frames, actions, states, rewards, dones)
+            loss, logs = den.loss(frames, actions, states, backward=lambda l: scaler.scale(l).backward(),
+                                  positions=pos, prefix=P)
+            sb_loss, sb_logs = sb.loss(frames[:, P:], actions[:, P:], states[:, P:], rewards[:, P:], dones[:, P:],
+                                       positions=None if pos is None else pos[:, P:])
         scaler.scale(sb_loss).backward()
         scaler.unscale_(opt); scaler.unscale_(opt_sb)
         torch.nn.utils.clip_grad_norm_(den.parameters(), 1.0)
@@ -130,8 +141,9 @@ def train_dream(tc: TrainConfig, cache_dir: str | Path, run_dir: str | Path, dcf
             acc, t0 = {}, time.time()
             with open(run_dir / "metrics.jsonl", "a") as f:
                 f.write(json.dumps(rec) + "\n")
+            mv = f", move {rec['move_acc']:.3f}" if "move_acc" in rec else ""
             log(f"step {step}/{tc.steps} | denoise {rec['loss_denoise']:.4f} | scoreboard {rec['loss_scoreboard']:.4f} "
-                f"(exact {rec['scoreboard_exact']:.3f}) | {rec['steps_per_s']:.2f} steps/s")
+                f"(exact {rec['scoreboard_exact']:.3f}{mv}) | {rec['steps_per_s']:.2f} steps/s")
         if time.time() - last_save > tc.ckpt_every_s or step == tc.steps:
             save(); last_save = time.time()
         if eval_fn and (step % tc.eval_every == 0 or step == tc.steps):
