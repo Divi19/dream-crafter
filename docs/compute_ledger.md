@@ -43,6 +43,8 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-24 | ~5 h of retries: Colab had no T4 or L4 free ("No backend with GPU available", also on a second account) | - | - | 0 | Led to chaining queued runs in one cell (cell 22) |
 | 2026-11-24/25 | Step 6 mem_v2 in a second notebook (Untitled16) in parallel with the chain: cache + 5k-step "keep" fine-tune from mem_v1 + final evaluation; one failed start (secret request timed out, ~2 min); released itself (Colab shows Reconnect) | T4 | ~3.4 h | ~3.9 | Cold out-and-back 0.803 (mem_v1 0.793); 1000-step terrain 0.155 -> 0.201; made-up diamonds 11.6 -> 27 per 1k |
 
+| 2026-11-24/25 | Step 6 nomem_v1 (control, no memory) in the scratchpad: cache + 10k steps + final evaluation; the old single-run cell had been queued, so it released the GPU instead of continuing to ctx16_v1 | T4 | ~5.2 h | ~6.0 | Cold out-and-back 0.708 (dream_v3 0.700, mem_v1 0.793): the gain is the memory's |
+
 **Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1); 586.55 after dream_v3; 579.12 on 2026-11-24 after mem_v1 and the write-rule comparison (Step 6 so far: 7.4 units).
 
 **Total used:** ~48-57 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
