@@ -34,6 +34,10 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-23 | dream_v3 skill check + diagnosis rerun in a fresh kernel (setup + ~20 min); released itself, confirmed "No active sessions" | T4 | ~25 min | ~0.5 | Cold pass: table 50%, pickaxe 54%, chop 33%, night 63%, walk 13% (v2 within noise) |
 | 2026-11-24 | Step 5: build the private HF Space (ONNX export of dream_v3, 3 replay recordings, upload); runtime deleted by hand, Colab showed "Reconnect" | CPU | ~10 min | ~0 (CPU runtime) | Space `Divi19/dream-crafter` (private) plays at 8 frames/s on WebGPU |
 
+| 2026-11-24 | Step 6 mem_v1, first try: cache with positions (~20 min) + ~5k steps; crashed at the step-5000 eval clip (context positions not passed); about 220 steps and the cache rebuild lost | T4 | ~2.7 h | ~3.1 (incl. ~0.6 lost) | Bug fixed, clip made non-fatal |
+| 2026-11-24 | Second notebook opened by mistake, asked for secret access; declined and its runtime deleted | T4 | ~2 min | ~0.04 | - |
+| 2026-11-24 | Step 6 mem_v1, resumed from checkpoint 4777: cache rebuild + steps 4777-10000 + final evaluation; released itself (Colab shows Reconnect) | T4 | ~3.4 h | ~3.9 | Cold out-and-back 0.700 -> 0.793 (all distances up); long dreams unchanged; warm out-and-back 0.785 -> 0.733 |
+
 **Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1); 586.55 after dream_v3.
 
 **Total used:** ~48-57 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
