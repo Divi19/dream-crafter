@@ -21,10 +21,16 @@ _Last updated: 2026-11-24_
 - What works: short dreams (10-step terrain 0.76 vs 0.60 frozen) and the scoreboard (wood right after a chop 100%, pickaxe 98%, one step from real frames).
 - Decision: chosen over dream_v2 for half the made-up diamonds and better short dreams; v4 not tried, since more autoregressive steps did not move drift.
 
+## Step 5 (in progress, branch `step5/launch`)
+- Private Space **`Divi19/dream-crafter`** (static, built by `scripts/build_space.py`, notebook cell 16): dream_v3 in ONNX Runtime Web, WebGPU ~51 ms per frame (8 frames/s at an 8 Hz tick), WASM fallback; export matches PyTorch (4 of 35,721 values off by one 8-bit level).
+- Dream-control buttons: drop diamond works; make night darkens only slightly; spawn zombie does nothing visible (model limit, written in the README).
+- Replay mode: 3 real expert recordings (held-out worlds) next to the dream with the same keypresses; first frame identical, drift within tens of steps.
+- Left: "done when" needs a stranger to click a link and play, so the Space must go **public (user's decision)**; then the Step 5 report and merge to main.
+
 ## Next
-- **Step 5 (launch v0):** rebase `claude/goofy-raman-327d9c` (ONNX export + browser play page) onto main, export dream_v3, check browser frames match PyTorch, add dream-control buttons and replay mode, build the HF Space private first. Ask the user before making anything public.
-- Optional cheap check (~0.5 units, no training): dream with more than 3 denoising steps to see whether some drift comes from the sampler.
-- Before Step 6's long runs: GPU speed test (cell 7, ~0.8 units). On a T4, run evaluations in a fresh kernel (12.7 GB RAM; dream_v3's kernel died after training).
+- Make the Space public once the user approves; write `reports/05_launch.ipynb`; merge `step5/launch`.
+- Then Step 6 (memory), the fix for long-dream drift. Before its long runs: GPU speed test (cell 7, ~0.8 units). On a T4, run evaluations in a fresh kernel.
+- Optional cheap check (~0.5 units, no training): more than 3 denoising steps, to see whether some drift comes from the sampler.
 
 ## Latest results (cold start, held-out worlds)
 | | dream_v1 @ 29,356 | dream_v2 | dream_v3 | frozen frame |
