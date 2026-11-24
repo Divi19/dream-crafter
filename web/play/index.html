@@ -20,6 +20,11 @@
   kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 13px; }
   .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
   button, select { font: inherit; padding: 4px 10px; }
+  .screens { display: flex; gap: 12px; flex-wrap: wrap; }
+  .screens figure { margin: 0; }
+  .screens figcaption { color: #999; font-size: 13px; }
+  .screens.two figure { flex: 1 1 240px; max-width: 400px; }
+  .screens.two canvas { width: 100%; }
   .big { font-size: 28px; font-variant-numeric: tabular-nums; }
   #status { white-space: pre-wrap; }
 </style>
@@ -31,11 +36,15 @@ The HUD is drawn from the dream's predicted numbers. <span id="weights"></span><
 
 <div class="wrap">
   <div>
-    <canvas id="screen" width="63" height="63" tabindex="0"></canvas>
+    <div class="screens">
+      <figure><canvas id="screen" width="63" height="63" tabindex="0"></canvas><figcaption id="dreamcap" hidden>dream</figcaption></figure>
+      <figure id="realfig" hidden><canvas id="real" width="63" height="63"></canvas><figcaption>real game (recording)</figcaption></figure>
+    </div>
     <div class="controls">
       <button id="play" disabled>Play</button>
       <button id="reset" disabled>Restart</button>
       <label>World <select id="world"></select></label>
+      <label>Replay <select id="replay"><option value="">off (play yourself)</option></select></label>
       <label>Tick <select id="hz"><option>5</option><option selected>8</option><option>10</option></select> Hz</label>
       <label>Steps <select id="steps"><option>1</option><option>2</option><option selected>3</option></select></label>
       <label>σ<sub>max</sub> <select id="sigmax"><option>1</option><option>2</option><option selected>5</option></select></label>
@@ -91,7 +100,28 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("keyup", (e) => held.delete(e.code));
 window.addEventListener("blur", () => held.clear());
+// replay mode: the dream receives the recording's keypresses, and the real frames are shown beside it
+let replay = null;   // {actions, strip: ImageData of the PNG strip, i: index of the next action}
+const realCtx = $("real").getContext("2d");
+function drawReal(t) {   // frame t of the recording = the state after actions[:t]
+  realCtx.putImageData(new ImageData(replay.strip.data.slice(t * 63 * 63 * 4, (t + 1) * 63 * 63 * 4), 63, 63), 0, 0);
+}
+async function loadReplay(r) {
+  const img = new Image();
+  img.src = "data:image/png;base64," + r.frames_png;
+  await img.decode();
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const cx = c.getContext("2d"); cx.drawImage(img, 0, 0);
+  return { actions: r.actions, state: r.state, strip: cx.getImageData(0, 0, img.width, img.height) };
+}
+function replayStart() {   // the first K real frames as uint8 HWC
+  const K = dream.K, rgba = replay.strip.data, u8 = new Uint8Array(K * 63 * 63 * 3);
+  for (let p = 0, q = 0; q < u8.length; p += 4) { u8[q++] = rgba[p]; u8[q++] = rgba[p + 1]; u8[q++] = rgba[p + 2]; }
+  return u8;
+}
+
 function nextAction() {
+  if (replay) return replay.actions[replay.i];
   if (pressed !== null) { const a = pressed; pressed = null; return a; }
   const last = [...held].pop();
   return last ? KEYS[last][0] : 0;
@@ -107,8 +137,10 @@ async function tick() {
   busy = true;
   try {
     const a = nextAction();
+    if (replay && replay.i >= replay.actions.length) { setRunning(false); status("replay finished"); return; }
     const ms = await dream.step(a);
     dream.draw(ctx);
+    if (replay) { replay.i++; drawReal(replay.i); }
     const now = performance.now();
     times.push(now);
     while (times.length && now - times[0] > 3000) times.shift();
@@ -157,10 +189,29 @@ async function main() {
   dream.draw(ctx);
   $("play").disabled = $("reset").disabled = false;
   $("play").onclick = () => setRunning(!running);
+  let replays = null;
   $("reset").onclick = async () => {
     while (busy) await new Promise((r) => setTimeout(r, 5));   // let an in-flight frame finish first
-    dream.reset(Number($("world").value)); dream.draw(ctx); skipped = 0; $("screen").focus();
+    const which = $("replay").value;
+    if (which === "") {
+      replay = null;
+      dream.reset(Number($("world").value));
+    } else {
+      replay = await loadReplay(replays[Number(which)]);
+      replay.i = dream.K - 1;                                  // actions[0..K-2] lead to the K start frames
+      dream.resetFrom(replayStart(), replay.actions, replay.state);
+      drawReal(replay.i);
+    }
+    $("realfig").hidden = $("dreamcap").hidden = !replay;
+    document.querySelector(".screens").classList.toggle("two", !!replay);
+    $("world").disabled = !!replay;
+    dream.draw(ctx); skipped = 0; $("screen").focus();
   };
+  fetch("assets/replays.json").then((r) => r.json()).then((j) => {
+    replays = j.replays;
+    replays.forEach((r, i) => $("replay").insertAdjacentHTML("beforeend", `<option value="${i}">${r.name}, ${r.actions.length} steps</option>`));
+  }).catch((e) => status("no replays: " + e));
+  $("replay").onchange = $("reset").onclick;
   $("world").onchange = $("reset").onclick;
   $("hz").onchange = () => running && setRunning(true);
   $("steps").onchange = () => { dream.steps = Number($("steps").value); };
