@@ -81,3 +81,47 @@ except Exception as e:
     import traceback; traceback.print_exc()
 finally:
     ceiling.cancel(); print("releasing the GPU", flush=True); runtime.unassign()
+
+
+# ---- 22. STEP 6 chain: nomem_v1 -> ctx16_v1 -> mem_v2 back to back on ONE runtime (GPUs were scarce on 2026-11-24).
+#          Each run saves to HF as it goes and resumes from its HF checkpoint; a run with final_eval.json is skipped.
+#          One failing run does not stop the next. 17 h ceiling. Releases the GPU only at the very end.
+import threading, json, time, gc
+from google.colab import runtime
+from huggingface_hub import file_exists
+for name in [m for m in sys.modules if m.startswith("dreamcrafter")]:
+    del sys.modules[name]
+gpu = torch.cuda.get_device_name(0); amp = "bf16" if ("L4" in gpu or "A100" in gpu) else "fp16"
+print("GPU", gpu, "amp", amp, flush=True)
+ceiling = threading.Timer(17 * 3600, lambda: (print("17 h ceiling reached: releasing the GPU", flush=True), runtime.unassign()))
+ceiling.daemon = True; ceiling.start()
+try:
+    from dreamcrafter.world_model.step4 import prepare_cache, load_referee_and_eval, train, final_eval
+    from dreamcrafter.world_model.model import DreamConfig
+    cache = prepare_cache(out=pathlib.Path("/content/cache/v0pos"))
+    referee, shards_eval = load_referee_and_eval()
+    RUNS = [
+        ("nomem_v1", 10_000, ("dream_v3", 10_000), 0, DreamConfig(residual=True, sigma_offset_noise=0.0)),
+        ("ctx16_v1", 10_000, ("dream_v3", 10_000), 0, DreamConfig(residual=True, sigma_offset_noise=0.0, context=16, act_context=4)),
+        ("mem_v2", 5_000, ("06_memory/mem_v1", 10_000), 32,
+         DreamConfig(residual=True, sigma_offset_noise=0.0, memory=True, mem_mode="keep")),
+    ]
+    for run, steps, init, prefix, dcfg in RUNS:
+        if file_exists("Divi19/dream-crafter-runs", f"06_memory/{run}/final_eval.json", repo_type="dataset",
+                       token=os.environ["HF_WRITE_TOKEN"]):
+            print("SKIP", run, "(already done)", flush=True); continue
+        try:
+            print("START", run, time.strftime("%H:%M:%S"), flush=True)
+            den, sb = train(run, steps, cache, referee, shards_eval, ar_steps=8, init_from=init,
+                            event_frac=0.25, lr=5e-5, warmup=200, amp=amp, prefix=prefix, area="06_memory", dcfg=dcfg)
+            final_eval(f"06_memory/{run}", den, sb, referee, shards_eval, weights_step=steps)
+            print("DONE", run, time.strftime("%H:%M:%S"), flush=True)
+        except Exception:
+            import traceback; traceback.print_exc(); print("FAILED", run, "- moving on", flush=True)
+        finally:
+            den = sb = None; gc.collect(); torch.cuda.empty_cache()
+    print("DONE chain", flush=True)
+except Exception as e:
+    import traceback; traceback.print_exc()
+finally:
+    ceiling.cancel(); print("releasing the GPU", flush=True); runtime.unassign()
