@@ -40,3 +40,30 @@ def download(remote: str) -> str:
     """A file from the runs repo (path relative to the repo root, e.g. '06_memory/mem_v2/weights_5000.pt')."""
     from huggingface_hub import hf_hub_download
     return hf_hub_download(HF_RUNS, remote, repo_type="dataset", token=token())
+
+
+class Log:
+    """print + a log file mirrored to 07_proof/logs/<name>.log at most every `every` seconds (and on flush())."""
+
+    def __init__(self, name: str, every: float = 600):
+        import time
+        self.name, self.every, self.path = name, every, Path(f"/content/logs/{name}.log")
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.last = time.time()
+
+    def __call__(self, msg: str) -> None:
+        import time
+        line = f"[{time.strftime('%H:%M:%S')}] {msg}"
+        print(line, flush=True)
+        with open(self.path, "a") as f:
+            f.write(line + "\n")
+        if time.time() - self.last > self.every:
+            self.flush()
+
+    def flush(self) -> None:
+        import time
+        try:
+            upload_file(self.path, f"logs/{self.name}.log")
+        except Exception as e:                      # a failed upload never stops a run
+            print(f"log upload failed: {e}", flush=True)
+        self.last = time.time()
