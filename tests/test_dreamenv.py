@@ -85,3 +85,19 @@ def test_practicer_update_runs(tmp_path):
     assert out["update"] == 1 and np.isfinite(out["loss_v"]) and sum(out["actions"]) == 9
     assert any((q - b).abs().max() > 0 for q, b in zip(p.pol.parameters(), before))
     p2 = Practicer(env, horizon=3, device="cpu"); p2.load_state_dict(p.state_dict()); assert p2.update == 1
+
+
+def test_copier_block_reads_match_single_reads(tmp_path):
+    from dreamcrafter.agents.copier import BCSampler
+
+    _fake_cache(tmp_path, eps=6)
+    s = BCSampler(tmp_path, np.zeros(6, int), batch=40)
+    s.BLOCK = 8
+    s.rng = np.random.default_rng(3)
+    b = s.next()
+    s.rng = np.random.default_rng(3)
+    anchors = s.rng.integers(len(s.idx) - 8, size=5)
+    j = (anchors[:, None] + np.arange(8)[None]).ravel()
+    assert np.array_equal(b["frames"][:, 1], np.asarray(s.frames[s.idx[j]]))
+    assert np.array_equal(b["frames"][:, 0], np.asarray(s.frames[s.prev[j]]))
+    assert np.array_equal(b["action"], s.action[j])

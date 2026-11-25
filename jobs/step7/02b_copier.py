@@ -1,4 +1,4 @@
-"""Step 7 job 02: the copier (behaviour cloning on the expert episodes of the frozen dataset v0), 3 seeds.
+"""Step 7 job 02b (replaces 02, whose random single-frame reads trained at 2.4 steps/s): the copier (behaviour cloning on the expert episodes of the frozen dataset v0), 3 seeds.
 Each seed: 15k steps, then 256 real-game episodes on held-out worlds. Weights and results to 07_proof/copier_s<seed>/."""
 import json
 import pathlib
@@ -12,7 +12,7 @@ from dreamcrafter.agents.realgame import evaluate_real
 from dreamcrafter.evals.step3 import load_shards
 from dreamcrafter.world_model.step4 import prepare_cache
 
-log = Log("02_copier")
+log = Log("02b_copier")
 cache = prepare_cache(out=pathlib.Path("/content/cache/v0pos"))
 policy_of_episode = np.concatenate([s["policy"] for s in load_shards("v0")])
 for seed in (0, 1, 2):
@@ -25,4 +25,4 @@ for seed in (0, 1, 2):
         + ", ".join(f"{k} {v:.0f}" for k, v in res["success_rates"].items() if v > 0))
     upload_json({"run": run, "train": info, "real_game": res}, f"{run}/results.json")
     log.flush()
-mark_done("02_copier")
+mark_done("02b_copier")

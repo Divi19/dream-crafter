@@ -50,9 +50,24 @@ class BCSampler:
     def __len__(self):
         return len(self.idx)
 
+    BLOCK = 16          # consecutive samples per random draw: one contiguous disk read instead of 2 x 16 random ones
+
     def next(self) -> dict:
-        j = np.sort(self.rng.integers(len(self.idx), size=self.batch))   # sorted reads are kinder to the memmap
-        f = np.stack([self.frames[self.prev[j]], self.frames[self.idx[j]]], 1)   # [B, 2, 63, 63, 3]
+        """B samples as B/BLOCK runs of consecutive training steps. Random single-frame reads from the 18 GB cache were
+        the bottleneck on Colab's disk (2.4 steps/s); contiguous blocks read ~16x fewer, larger chunks."""
+        n = max(1, self.batch // self.BLOCK)
+        anchors = self.rng.integers(len(self.idx) - self.BLOCK, size=n)
+        j = (anchors[:, None] + np.arange(self.BLOCK)[None]).ravel()[:self.batch]
+        out = []
+        for a in anchors:                                   # each block: one slice covering its frames and the ones before
+            k = a + np.arange(self.BLOCK)
+            s, e = int(self.prev[k].min()), int(self.idx[k].max()) + 1
+            if e - s <= 4 * self.BLOCK:                     # inside one episode (skipped dream-control steps are few)
+                chunk = np.asarray(self.frames[s:e])
+                out.append(np.stack([chunk[self.prev[k] - s], chunk[self.idx[k] - s]], 1))
+            else:                                           # the block crosses into another episode: read one by one
+                out.append(np.stack([self.frames[self.prev[k]], self.frames[self.idx[k]]], 1))
+        f = np.concatenate(out)[:self.batch]                # [B, 2, 63, 63, 3]
         return {"frames": f, "action": self.action[j]}
 
 
