@@ -56,7 +56,7 @@ def test_dyna_end_to_end_tiny():
 
     cfg = PPOConfig(total_steps=64, n_env=2, t_env=8, minibatches=2, epochs=1, hidden=8, head=16, channels=(8, 8, 8))
     dyna = Dyna(DynaConfig(capacity=200, warmup=32, horizon=2, ac_updates=1, wm_updates=1, wm_batch=2, wm_ar=1, wm_prefix=1,
-                           sampler_steps=1), n_env=2, total_steps=64, device="cpu")
+                           sampler_steps=1, min_wm_steps=1), n_env=2, total_steps=64, device="cpu")
     logs = []
     out = train(cfg, seed=0, device="cpu", log=logs.append, imagine=dyna, on_step=dyna.on_step)
     assert dyna.replay.size() == 32 and dyna.wm_steps >= 3 and dyna.imagined > 0

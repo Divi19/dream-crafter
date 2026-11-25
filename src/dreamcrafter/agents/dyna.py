@@ -31,14 +31,17 @@ class DynaConfig:
     anneal_ac: bool = True
     wm_updates: int = 100            # N_WM: dream training steps per iteration
     wm_batch: int = 32
-    wm_ar: int = 4                   # dream steps predicted per training clip
-    wm_prefix: int = 8               # frames before the context that only feed the map memory
+    wm_ar: int = 2                   # dream steps predicted per training clip (2: ~2x the updates of 4 per second)
+    wm_prefix: int = 4               # frames before the context that only feed the map memory
+    min_wm_steps: int = 10_000       # imagine only once the dream has had this many training steps
+    imag_lr_scale: float = 0.3       # imagined PPO updates use this fraction of the learning rate
     sampler_steps: int = 3           # denoising steps when imagining
     lr: float = 1e-4
     sb_lr: float = 3e-4
     event_weight: float = 1.0        # scoreboard loss weight on rewards / game-overs. 10 made it invent rewards 6x as
                                      # often (job 15), and the first pilot's policy chased them and collapsed
-    target_kl: float = 0.03          # stop this iteration's imagined updates once one moves the policy further
+    target_kl: float = 0.02          # stop this iteration's imagined updates once one moves the policy further
+                                     # (measured AFTER the update on the same batch)
     wm_seconds: float = 0.0          # if > 0: cap on dream-training time per iteration (stops early)
     imag_seconds: float = 0.0        # if > 0: cap on imagination time per iteration (stops early)
 
@@ -133,7 +136,7 @@ class Dyna:
         t0 = time.time()
         wm = self.train_world_model()
         out = {"wm_seconds": round(time.time() - t0, 1), **wm}
-        if t >= self.cfg.warmup:
+        if t >= self.cfg.warmup and self.wm_steps >= self.cfg.min_wm_steps:
             n = self.cfg.ac_updates
             if self.cfg.anneal_ac:                     # 0 -> 2 x ac_updates over training, as in the paper
                 n = int(round(2 * self.cfg.ac_updates * t / self.total))
@@ -220,8 +223,14 @@ class Dyna:
         resets[1:] = d[:-1]                                          # after an imagined end the GRU starts fresh
         batch = {"obs": torch.stack(xs), "actions": torch.stack(acts), "logp": torch.stack(logps),
                  "advantages": adv, "returns": ret, "resets": resets, "h0": h0}
-        st = learner.update(batch, epochs=1, minibatches=1, update_norm=False)   # paper: 1 epoch, 1 minibatch (48 x 20);
-        # the dream's returns do not move the value normalisation (pilot: its scale jumped 0.62 -> 1.48 at warmup)
+        st = learner.update(batch, epochs=1, minibatches=1, update_norm=False, lr_scale=self.cfg.imag_lr_scale)
+        # paper: 1 epoch, 1 minibatch (48 x 20). The dream's returns do not move the value normalisation (pilot 1: its
+        # scale jumped 0.62 -> 1.48 at warmup); imagined advantages keep the real scale; reduced learning rate.
+        with torch.no_grad():                      # how far did that update move the policy on this batch?
+            net.train()
+            logits, _ = net.unroll(batch["obs"], batch["h0"], batch["resets"])
+            new_logp = F.log_softmax(logits.float(), -1).gather(-1, batch["actions"][..., None]).squeeze(-1)
+            ratio = torch.exp(new_logp - batch["logp"])
+            kl = float(((ratio - 1) - (new_logp - batch["logp"])).mean())
         self.imagined += H * self.n_env
-        return {"reward_per_step": float(r.mean()), "p_end": float(d.float().mean()), "kl": st["approx_kl"],
-                "entropy": st["entropy"]}
+        return {"reward_per_step": float(r.mean()), "p_end": float(d.float().mean()), "kl": kl, "entropy": st["entropy"]}

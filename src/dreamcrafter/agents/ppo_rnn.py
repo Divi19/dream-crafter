@@ -273,13 +273,15 @@ class PPOLearner:
         self.net, self.cfg, self.dev = net, cfg, device
         self.opt = torch.optim.Adam(net.parameters(), lr=cfg.lr, eps=1e-5)
         self.vnorm = ValueNorm(cfg.value_norm_alpha)
+        self.adv_std = 1.0                     # moving std of REAL advantages (scale for imagined batches)
 
     def set_lr(self, frac_done: float):
         if self.cfg.anneal_lr:
             for g in self.opt.param_groups:
                 g["lr"] = self.cfg.lr * max(0.0, 1.0 - frac_done)
 
-    def update(self, batch: dict, epochs: int | None = None, minibatches: int | None = None, update_norm: bool = True) -> dict:
+    def update(self, batch: dict, epochs: int | None = None, minibatches: int | None = None, update_norm: bool = True,
+               lr_scale: float = 1.0) -> dict:
         """update_norm=False: do not move the value-normalisation statistics (imagined batches: the dream's returns
         must not rescale the value targets of real data)."""
         cfg = self.cfg
@@ -290,7 +292,15 @@ class PPOLearner:
             self.vnorm.update(batch["returns"])
         ret_n = (batch["returns"] - self.vnorm.mean) / self.vnorm.std
         adv = batch["advantages"]
-        adv = (adv - adv.mean()) / (adv.std() + 1e-8)
+        if update_norm:                        # real data: standardise, and remember the real scale
+            self.adv_std = 0.95 * self.adv_std + 0.05 * float(adv.std())
+            adv = (adv - adv.mean()) / (adv.std() + 1e-8)
+        else:                                  # imagined data: real scale, so the dream's noise is not blown up to
+            adv = (adv - adv.mean()) / max(self.adv_std, 1e-3)   # full-size updates (pilots 1-2 collapsed)
+        if lr_scale != 1.0:
+            saved = [g["lr"] for g in self.opt.param_groups]
+            for g in self.opt.param_groups:
+                g["lr"] *= lr_scale
         per = max(1, B // minibatches)
         stats = []
         self.net.train()
@@ -317,6 +327,9 @@ class PPOLearner:
                     clipfrac = ((ratio - 1).abs() > cfg.clip).float().mean()
                 stats.append((pg.item(), vl.item(), ent.item(), float(gn), kl.item(), clipfrac.item(),
                               logits.float().std().item(), logits.float().abs().max().item()))
+        if lr_scale != 1.0:
+            for g, lr in zip(self.opt.param_groups, saved):
+                g["lr"] = lr
         s = np.mean(stats, 0)
         return {"pg": s[0], "vl": s[1], "entropy": s[2], "grad_norm": s[3], "approx_kl": s[4], "clipfrac": s[5],
                 "logit_std": s[6], "logit_absmax": s[7], "adv_std_raw": float(batch["advantages"].std()),
