@@ -1,4 +1,4 @@
-# ---- 24. STEP 7 GPU WORKER: keeps one runtime and runs queued job scripts one after another.
+# ---- 24. STEP 7 GPU WORKER (set JOBDIR below): keeps one runtime and runs queued job scripts one after another.
 #          GPUs were scarce on 2026-11-24/25, so instead of one cell per run, this cell holds the GPU and polls the
 #          branch step7/proof for job files jobs/step7/NN_name.py. Each new job runs in its own Python process (so RAM is
 #          freed between jobs), with its output streamed here; a job is "done" once jobs/step7/_done/<name> is on HF
@@ -8,6 +8,7 @@ import os, sys, subprocess, pathlib, time, threading
 from google.colab import userdata, runtime
 GITHUB_TOKEN = userdata.get("GITHUB_TOKEN"); HF = userdata.get("HF_WRITE_TOKEN")
 REPO, REF = "Divi19/dream-crafter", "step7/proof"
+JOBDIR = "step7"                     # a second worker in another notebook uses "step7b" (jobs/step7b/), so the two never share a job
 ROOT = pathlib.Path("/content/dream-crafter")
 auth = f"https://x-access-token:{GITHUB_TOKEN}@github.com/{REPO}.git"
 def git(*a):
@@ -41,7 +42,7 @@ ran, last_work = set(), time.time()
 try:
     while True:
         head = sync()
-        jobs = ROOT / "jobs" / "step7"
+        jobs = ROOT / "jobs" / JOBDIR
         if (jobs / "STOP").exists():
             print(time.strftime("%H:%M:%S"), "STOP file found", flush=True); break
         todo = [p for p in sorted(jobs.glob("[0-9]*.py")) if p.stem not in ran and not done_on_hub(p.stem)] if jobs.exists() else []
