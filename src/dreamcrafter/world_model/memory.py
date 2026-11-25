@@ -41,7 +41,9 @@ def view_origin(pos: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
 
 
 class MapMemory:
-    """One canvas per batch item. Frames are in the model's range [-1, 1], shape [B, 3, 63, 63]."""
+    """One canvas per batch item. Frames are in the model's range [-1, 1], shape [B, 3, 63, 63].
+    Reads and writes are batched gathers/scatters (no Python loop over the batch), so a dream of 256 players
+    costs about the same as one."""
 
     SIZE = (WORLD + 2 * PAD) * TILE
 
@@ -50,40 +52,46 @@ class MapMemory:
     def __init__(self, batch: int, device, dtype=torch.float32, mode: str = "newest"):
         assert mode in ("newest", "keep")
         self.mode = mode
-        self.canvas = torch.zeros(batch, 3, self.SIZE, self.SIZE, device=device, dtype=dtype)
-        self.seen = torch.zeros(batch, 1, self.SIZE, self.SIZE, device=device, dtype=dtype)
+        self.canvas = torch.zeros(batch, self.SIZE, self.SIZE, 3, device=device, dtype=dtype)   # channels last
+        self.seen = torch.zeros(batch, self.SIZE, self.SIZE, device=device, dtype=dtype)
         self.batch = batch
+        dev = self.canvas.device
+        self._ry = torch.arange(MAP_H, device=dev)
+        self._rx = torch.arange(MAP_W, device=dev)
+        n = self.NEAR
+        near = torch.zeros(MAP_H, MAP_W, dtype=torch.bool, device=dev)
+        near[(CENTER_ROW - n) * TILE:(CENTER_ROW + n + 1) * TILE, (CENTER_COL - n) * TILE:(CENTER_COL + n + 1) * TILE] = True
+        self._near = near
+
+    def _index(self, pos: torch.Tensor, rows: torch.Tensor):
+        y, x = view_origin(pos.to(self.canvas.device))
+        b = rows[:, None, None]
+        return b, (y[rows, None] + self._ry)[:, :, None], (x[rows, None] + self._rx)[:, None, :]
 
     @torch.no_grad()
     def write(self, frames: torch.Tensor, pos: torch.Tensor, valid: torch.Tensor | None = None):
         """Paste the map rows of frames [B, 3, 63, 63] at positions pos [B, 2]; skip items where valid is False."""
-        y, x = view_origin(pos)
-        for b in range(self.batch):
-            if valid is not None and not bool(valid[b]):
-                continue
-            yb, xb = int(y[b]), int(x[b])
-            new = frames[b, :, :MAP_H].to(self.canvas.dtype)
-            if self.mode == "keep":
-                seen = self.seen[b, :, yb:yb + MAP_H, xb:xb + MAP_W]
-                upd = seen < 0.5                                       # never seen: write
-                n = self.NEAR
-                r0, c0 = (CENTER_ROW - n) * TILE, (CENTER_COL - n) * TILE
-                upd = upd.clone()
-                upd[:, r0:r0 + (2 * n + 1) * TILE, c0:c0 + (2 * n + 1) * TILE] = True   # near the player: always
-                old = self.canvas[b, :, yb:yb + MAP_H, xb:xb + MAP_W]
-                new = torch.where(upd, new, old)
-            self.canvas[b, :, yb:yb + MAP_H, xb:xb + MAP_W] = new
-            self.seen[b, :, yb:yb + MAP_H, xb:xb + MAP_W] = 1.0
+        rows = torch.arange(self.batch, device=self.canvas.device)
+        if valid is not None:
+            rows = rows[torch.as_tensor(valid, device=self.canvas.device).bool()]
+            if len(rows) == 0:
+                return
+        b, yy, xx = self._index(pos, rows)
+        new = frames[rows.to(frames.device), :, :MAP_H].to(self.canvas.device, self.canvas.dtype).permute(0, 2, 3, 1)
+        if self.mode == "keep":
+            upd = (self.seen[b, yy, xx] < 0.5) | self._near
+            new = torch.where(upd[..., None], new, self.canvas[b, yy, xx])
+        self.canvas[b, yy, xx] = new
+        self.seen[b, yy, xx] = 1.0
 
     @torch.no_grad()
     def read(self, pos: torch.Tensor) -> torch.Tensor:
         """The remembered view at positions pos [B, 2]: [B, 4, 63, 63] (picture, seen mask; HUD rows zero)."""
-        y, x = view_origin(pos)
+        rows = torch.arange(self.batch, device=self.canvas.device)
+        b, yy, xx = self._index(pos, rows)
         out = torch.zeros(self.batch, CHANNELS, 63, 63, device=self.canvas.device, dtype=self.canvas.dtype)
-        for b in range(self.batch):
-            yb, xb = int(y[b]), int(x[b])
-            out[b, :3, :MAP_H] = self.canvas[b, :, yb:yb + MAP_H, xb:xb + MAP_W]
-            out[b, 3:, :MAP_H] = self.seen[b, :, yb:yb + MAP_H, xb:xb + MAP_W]
+        out[:, :3, :MAP_H] = self.canvas[b, yy, xx].permute(0, 3, 1, 2)
+        out[:, 3, :MAP_H] = self.seen[b, yy, xx]
         return out
 
 
