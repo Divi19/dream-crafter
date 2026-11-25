@@ -47,6 +47,8 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 
 | 2026-11-25 | Step 6 chain (cell 22) in the scratchpad: cache + ctx16_v1 10k steps + final evaluation; skipped nomem_v1 and mem_v2 (already done); released itself (Colab shows Reconnect) | T4 | ~5.5 h | ~6.3 | Cold out-and-back 0.699: 16 frames of context do not help; memory wins |
 
+| 2026-11-25 | Update the private Space to mem_v2 (ONNX export with parity check, replay recordings, upload); runtime deleted by hand | CPU | ~3 min | ~0 (0.08/h) | Space runs mem_v2 with the map memory |
+
 **Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1); 586.55 after dream_v3; 579.12 on 2026-11-24 after mem_v1 and the write-rule comparison; 562.46 on 2026-11-25 after nomem_v1, mem_v2 and ctx16_v1, 0 active sessions (Step 6 runs total: 24.1 units).
 
 **Total used:** ~48-57 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
