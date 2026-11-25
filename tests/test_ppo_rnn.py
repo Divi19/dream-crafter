@@ -40,3 +40,27 @@ def test_train_and_evaluate_tiny():
     assert calls == [8, 16] and len(out["history"]) >= 1
     r = evaluate_recurrent(out["net"], n_episodes=2, max_steps=5, device="cpu")
     assert r["episodes"] == 2 and "score" in r
+
+
+def test_dyna_end_to_end_tiny():
+    """Real PPO + online dream training + imagined PPO updates, on CPU with tiny settings."""
+    import os
+    import pathlib
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    os.environ.setdefault("DIAMOND_SRC", str(root / "third_party" / "diamond" / "src"))
+    if not (pathlib.Path(os.environ["DIAMOND_SRC"]) / "models" / "blocks.py").exists():
+        pytest.skip("DIAMOND checkout not found")
+    from dreamcrafter.agents.dyna import Dyna, DynaConfig
+    from dreamcrafter.agents.ppo_rnn import PPOConfig, train
+
+    cfg = PPOConfig(total_steps=64, n_env=2, t_env=8, minibatches=2, epochs=1, hidden=8, head=16, channels=(8, 8, 8))
+    dyna = Dyna(DynaConfig(capacity=200, warmup=32, horizon=2, ac_updates=1, wm_updates=1, wm_batch=2, wm_ar=1, wm_prefix=1,
+                           sampler_steps=1), n_env=2, total_steps=64, device="cpu")
+    logs = []
+    out = train(cfg, seed=0, device="cpu", log=logs.append, imagine=dyna, on_step=dyna.on_step)
+    assert dyna.replay.size() == 32 and dyna.wm_steps >= 3 and dyna.imagined > 0
+    b = dyna.replay.sample(3, 4)
+    assert b["frames"].shape == (3, 4, 63, 63, 3) and b["action"].shape == (3, 3)
+    # the stored HUD numbers belong to the stored frame: health is shown in the first HUD slot
+    assert (dyna.replay.state[:, :dyna.replay.size(), 0] > 0).all()

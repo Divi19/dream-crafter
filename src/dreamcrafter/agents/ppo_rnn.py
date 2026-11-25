@@ -160,21 +160,24 @@ def _game():
         _, s = env.reset(k_world, params)
         return s
 
+    def info(s):                                   # labels of the state whose frame is shown (HUD numbers, position)
+        lab = labels(s)
+        return {"inventory": lab["inventory"], "vitals": lab["vitals"], "position": lab["position"]}
+
     @jax.jit
     def reset_all(keys):
         s = jax.vmap(fresh)(keys)
-        return s, jax.vmap(render)(s)
+        return s, jax.vmap(render)(s), jax.vmap(info)(s)
 
     @jax.jit
     def step_all(states, actions, keys, reset_keys):
         def one(s, a, k, rk):
             _, ns, r, d, _ = env.step(k, s, a, params)
             ach = ns.achievements
-            lab = labels(ns)
             ns = jax.tree.map(lambda x, y: jnp.where(d, x, y), fresh(rk), ns)      # auto-reset on episode end
-            return ns, r, d, ach, lab["inventory"], lab["vitals"], lab["position"]
-        ns, r, d, ach, inv, vit, pos = jax.vmap(one)(states, actions, keys, reset_keys)
-        return ns, jax.vmap(render)(ns), r, d, ach, inv, vit, pos
+            return ns, r, d, ach
+        ns, r, d, ach = jax.vmap(one)(states, actions, keys, reset_keys)
+        return ns, jax.vmap(render)(ns), r, d, ach, jax.vmap(info)(ns)
 
     return reset_all, step_all
 
@@ -188,22 +191,23 @@ class CraftaxVec:
         self.key = jax.random.PRNGKey(seed)
         self.reset_all, self.step_all = _game()
         self.key, k = jax.random.split(self.key)
-        self.states, f = self.reset_all(jax.random.split(k, n))
-        self.frame = torch.as_tensor(np.asarray(f), device=device)
+        self.states, f, inf = self.reset_all(jax.random.split(k, n))
+        self.frame = torch.as_tensor(np.array(f), device=device)
+        self.info = {k: np.asarray(v) for k, v in inf.items()}     # labels of the current frame
         self.ep_return, self.ep_len = np.zeros(n), np.zeros(n, np.int64)
 
     def step(self, actions: torch.Tensor):
         self.key, k1, k2 = jax.random.split(self.key, 3)
         a = jnp.asarray(actions.cpu().numpy(), jnp.int32)
-        self.states, f, r, d, ach, inv, vit, pos = self.step_all(self.states, a, jax.random.split(k1, self.n), jax.random.split(k2, self.n))
+        self.states, f, r, d, ach, inf = self.step_all(self.states, a, jax.random.split(k1, self.n), jax.random.split(k2, self.n))
         r, d, ach = np.asarray(r), np.asarray(d), np.asarray(ach)
         self.ep_return += r; self.ep_len += 1
         finished = [{"return": float(self.ep_return[i]), "length": int(self.ep_len[i]), "achievements": ach[i].copy()}
                     for i in np.flatnonzero(d)]
         self.ep_return[d] = 0; self.ep_len[d] = 0
-        self.frame = torch.as_tensor(np.asarray(f), device=self.dev)
-        info = {"inventory": np.asarray(inv), "vitals": np.asarray(vit), "position": np.asarray(pos)}
-        return self.frame, torch.as_tensor(r, device=self.dev, dtype=torch.float32), torch.as_tensor(d, device=self.dev), finished, info
+        self.frame = torch.as_tensor(np.array(f), device=self.dev)
+        self.info = {k: np.asarray(v) for k, v in inf.items()}
+        return self.frame, torch.as_tensor(r, device=self.dev, dtype=torch.float32), torch.as_tensor(d, device=self.dev), finished, self.info
 
 
 def scores(episodes: list[dict]) -> dict:
@@ -317,9 +321,10 @@ def collect(env: CraftaxVec, net: ImpalaGRU, h: torch.Tensor, learner: PPOLearne
             a = torch.distributions.Categorical(logits=logits.float()).sample()
             logp = F.log_softmax(logits.float(), -1).gather(-1, a[:, None]).squeeze(-1)
         obs.append(env.frame); resets.append(reset)
-        frame, r, d, fin, info = env.step(a)
-        if on_step is not None:
-            on_step(obs[-1], a, r, d, info)
+        cur_info = env.info
+        frame, r, d, fin, _ = env.step(a)
+        if on_step is not None:                       # the frame, ITS labels, the action and what followed
+            on_step(obs[-1], cur_info, a, r, d)
         finished += fin
         acts.append(a); logps.append(logp); vals.append(learner.value_denorm(v.float())); rews.append(r); dones.append(d)
         h, reset = h_new, d
@@ -372,8 +377,9 @@ def evaluate_recurrent(net: ImpalaGRU, n_episodes: int = 256, seed: int = 0, max
 def train(cfg: PPOConfig, seed: int, device="cuda", log=print, imagine=None, on_step=None, checkpoint=None,
           resume: dict | None = None) -> dict:
     """Real-environment PPO with an optional Dyna hook: imagine(net, learner, t) runs PPO updates on imagined data
-    after each real update (it decides itself whether to act, e.g. only after a warmup). on_step(obs, a, r, d, info)
-    sees every real transition (to fill a world-model replay buffer). checkpoint(state_dict) is called every ~20 min."""
+    after each real update (it decides itself whether to act, e.g. only after a warmup). on_step(frame_u8,
+    labels_of_that_frame, action, reward, done) sees every real transition (to fill a replay buffer).
+    checkpoint(state_dict) is called every ~20 min."""
     torch.manual_seed(seed); np.random.seed(seed)
     net = ImpalaGRU(cfg).to(device)
     learner = PPOLearner(net, cfg, device)
