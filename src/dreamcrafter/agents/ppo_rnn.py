@@ -431,8 +431,10 @@ def train(cfg: PPOConfig, seed: int, device="cuda", log=print, imagine=None, on_
                 f"reward {row['recent_reward_pct'] or 0:.1f}% | entropy {st['entropy']:.2f} | kl {st['approx_kl']:.4f} "
                 f"clip {st['clipfrac']:.2f} | logit std {st['logit_std']:.1f} max {st['logit_absmax']:.0f} | "
                 f"adv std {st['adv_std_raw']:.3f} vnorm std {st['vnorm_std']:.3f}"
+                + (f" | dream steps {st['wm_steps']:,} loss {st.get('wm_loss_denoise', 0):.4f} sb {st.get('wm_loss_scoreboard', 0):.3f}"
+                   if 'wm_steps' in st else "")
                 + (f" | imagined {st.get('imagined_frames', 0):,}" if 'imagined_frames' in st else "")
-                + (f" (r/step {st['imag_reward_per_step']:.3f} p_end {st['imag_p_end']:.3f} updates {st.get('ac_updates_done')})"
+                + (f" (r/step {st['imag_reward_per_step']:.3f} p_end {st['imag_p_end']:.3f} kl {st.get('imag_kl', 0):.3f} updates {st.get('ac_updates_done')})"
                    if 'imag_reward_per_step' in st else ""))
         if checkpoint is not None and time.time() - last_ck > 20 * 60:
             checkpoint({"net": net.state_dict(), "opt": learner.opt.state_dict(), "vnorm": (learner.vnorm.mean, learner.vnorm.var),

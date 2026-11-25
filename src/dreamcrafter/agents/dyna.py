@@ -36,7 +36,9 @@ class DynaConfig:
     sampler_steps: int = 3           # denoising steps when imagining
     lr: float = 1e-4
     sb_lr: float = 3e-4
-    event_weight: float = 10.0       # scoreboard loss weight on achievement rewards and game-overs
+    event_weight: float = 1.0        # scoreboard loss weight on rewards / game-overs. 10 made it invent rewards 6x as
+                                     # often (job 15), and the first pilot's policy chased them and collapsed
+    target_kl: float = 0.03          # stop this iteration's imagined updates once one moves the policy further
     wm_seconds: float = 0.0          # if > 0: cap on dream-training time per iteration (stops early)
     imag_seconds: float = 0.0        # if > 0: cap on imagination time per iteration (stops early)
 
@@ -141,9 +143,12 @@ class Dyna:
                 st.append(self.imagine_update(net, learner))
                 if self.cfg.imag_seconds and time.time() - t1 > self.cfg.imag_seconds:
                     break
+                if st[-1]["kl"] > self.cfg.target_kl:      # KL early stop: the dream may not drag the policy far
+                    break
             out["ac_updates_done"] = len(st)
             out.update({"imagined_frames": self.imagined, "ac_updates": n, "imag_seconds": round(time.time() - t1, 1),
                         "imag_reward_per_step": float(np.mean([s["reward_per_step"] for s in st])),
+                        "imag_kl": float(np.mean([s["kl"] for s in st])),
                         "imag_p_end": float(np.mean([s["p_end"] for s in st]))})
         else:
             out["imagined_frames"] = 0
@@ -194,14 +199,20 @@ class Dyna:
             h0 = h.clone()
             xs, acts, logps, vals, rews, ends = [], [], [], [], [], []
             x = to01(env.frames[:, -1])
+            reset = torch.zeros(self.n_env, dtype=torch.bool, device=dev)
             for _ in range(H):
-                logits, v, h = net.step(x, h)
+                logits, v, h = net.step(x, h, reset)                 # memory restarts after an imagined game-over,
+                                                                     # exactly as in the update (resets below)
                 a = torch.distributions.Categorical(logits=logits.float()).sample()
                 xs.append(x); acts.append(a); vals.append(learner.value_denorm(v.float()))
                 logps.append(F.log_softmax(logits.float(), -1).gather(-1, a[:, None]).squeeze(-1))
                 _, r, p_end = env.step(a)
-                rews.append(r); ends.append(torch.bernoulli(p_end.clamp(0, 1)).bool())
-                x = to01(env.frames[:, -1])
+                # an achievement only when the scoreboard is confident; otherwise only the small health terms (+-0.1),
+                # so noise in the reward head cannot be farmed
+                r = torch.where(r >= 0.5, torch.ones_like(r), r.clamp(-0.1, 0.1))
+                end = torch.bernoulli(p_end.clamp(0, 1)).bool()
+                rews.append(r); ends.append(end)
+                x, reset = to01(env.frames[:, -1]), end
             _, v_last, _ = net.step(x, h)
         r, v, d = torch.stack(rews), torch.stack(vals), torch.stack(ends)
         adv, ret = gae(r, v, d, learner.value_denorm(v_last.float()), learner.cfg.gamma, learner.cfg.gae_lambda)
@@ -209,7 +220,8 @@ class Dyna:
         resets[1:] = d[:-1]                                          # after an imagined end the GRU starts fresh
         batch = {"obs": torch.stack(xs), "actions": torch.stack(acts), "logp": torch.stack(logps),
                  "advantages": adv, "returns": ret, "resets": resets, "h0": h0}
-        learner.update(batch, epochs=1, minibatches=1, update_norm=False)   # paper: 1 epoch, 1 minibatch (48 x 20);
+        st = learner.update(batch, epochs=1, minibatches=1, update_norm=False)   # paper: 1 epoch, 1 minibatch (48 x 20);
         # the dream's returns do not move the value normalisation (pilot: its scale jumped 0.62 -> 1.48 at warmup)
         self.imagined += H * self.n_env
-        return {"reward_per_step": float(r.mean()), "p_end": float(d.float().mean())}
+        return {"reward_per_step": float(r.mean()), "p_end": float(d.float().mean()), "kl": st["approx_kl"],
+                "entropy": st["entropy"]}

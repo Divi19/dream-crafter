@@ -1,4 +1,4 @@
-"""Step 7b job 30: Dyna pilot, 500k environment steps, seed 0. Recurrent PPO on real data + our dream (trained online
+"""Step 7b job 31 (second pilot: job 30 collapsed after warmup, see dyna.py): Dyna pilot, 500k environment steps, seed 0. Recurrent PPO on real data + our dream (trained online
 from this run's own data only) for imagined PPO updates after a 200k-step warmup. Compared with job 20 (model-free) at
 the same step count; this decides the full 1M runs. Denoising steps for imagination: the fewest whose 10-step terrain
 accuracy is within 0.02 of 3 steps (job 10). Time caps keep each iteration to ~2 min of dream work."""
@@ -8,8 +8,8 @@ from dreamcrafter.agents.dyna import Dyna, DynaConfig
 from dreamcrafter.agents.jobs import Log, chosen_sampler_steps, mark_done, upload_file, upload_json
 from dreamcrafter.agents.ppo_rnn import PPOConfig, evaluate_recurrent, scores, train
 
-RUN = "07b/dyna_pilot_s0"
-log = Log("30_dyna_pilot")
+RUN = "07b/dyna_pilot2_s0"
+log = Log("31_dyna_pilot")
 steps = chosen_sampler_steps(log)
 cfg = PPOConfig(total_steps=500_000)
 dyna = Dyna(DynaConfig(sampler_steps=steps, wm_updates=100, wm_seconds=60, ac_updates=30, imag_seconds=60),
@@ -25,4 +25,4 @@ upload_json({"run": RUN, "sampler_steps": steps, "history": out["history"], "min
              "train_last_200": scores(out["episodes"][-200:]), "held_out_128": ev,
              "imagined_frames": dyna.imagined, "wm_steps": dyna.wm_steps}, f"{RUN}/results.json")
 log.flush()
-mark_done("30_dyna_pilot")
+mark_done("31_dyna_pilot")
