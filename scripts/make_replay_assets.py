@@ -59,7 +59,8 @@ def main():
         frames = np.asarray(r["frame"]).astype(np.uint8)              # [T+1, 63, 63, 3]
         st = state_vector(np.asarray(r["vitals"][K - 1]).astype(int), np.asarray(r["inventory"][K - 1]).astype(int))
         out.append({"name": f"eval episode {int(i)} (expert)", "frames_png": png_strip(frames),
-                    "actions": acts.tolist(), "state": st.tolist()})
+                    "actions": acts.tolist(), "state": st.tolist(),
+                    "positions": np.asarray(r["position"][:K]).astype(int).tolist()})   # [K, 2], for the map memory
         print(f"episode {i}: {len(acts)} steps, return {float(ep['return_']):.1f}", flush=True)
     p = pathlib.Path(a.out)
     p.write_text(json.dumps({"note": "Real Craftax-Classic recordings (held-out eval worlds, expert player); frames are a "

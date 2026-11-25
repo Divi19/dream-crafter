@@ -4,7 +4,8 @@
 
 Writes web/play/assets/start.json: a few starting contexts, each the first 4 frames of a
 held-out evaluation world (reset, then 3 NOOPs), with the 3 actions and the 16 HUD numbers at the
-last frame; and the HUD atlas (hud.atlas()) so the page draws the HUD from the scoreboard numbers
+last frame, and the player's map position at each frame (Step 6 map memory); and the HUD atlas
+(hud.atlas()) so the page draws the HUD from the scoreboard numbers
 exactly as dreamcrafter.world_model.hud.compose_hud does. Frames are uint8 HWC, base64.
 """
 import argparse
@@ -46,7 +47,8 @@ def main():
         st = state_vector(np.asarray(r["vitals"][-1]).astype(int), np.asarray(r["inventory"][-1]).astype(int))
         assert np.array_equal(compose_hud(st), frames[-1, HUD_TOP:]), "HUD atlas does not match the real HUD"
         starts.append({"name": f"eval world {4096 - a.worlds + i}", "frames": b64(frames),
-                       "actions": [0] * (K - 1), "state": st.tolist()})
+                       "actions": [0] * (K - 1), "state": st.tolist(),
+                       "positions": np.asarray(r["position"]).astype(int).tolist()})   # [K, 2] map (row, col), for the map memory
     base, tiles, positions = atlas()
     out = {"note": "Real Craftax-Classic frames (held-out eval worlds), uint8 [K,63,63,3] base64; "
                    "HUD atlas from dreamcrafter.world_model.hud.atlas().",

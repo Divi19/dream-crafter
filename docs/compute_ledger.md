@@ -34,6 +34,21 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-23 | dream_v3 skill check + diagnosis rerun in a fresh kernel (setup + ~20 min); released itself, confirmed "No active sessions" | T4 | ~25 min | ~0.5 | Cold pass: table 50%, pickaxe 54%, chop 33%, night 63%, walk 13% (v2 within noise) |
 | 2026-11-24 | Step 5: build the private HF Space (ONNX export of dream_v3, 3 replay recordings, upload); runtime deleted by hand, Colab showed "Reconnect" | CPU | ~10 min | ~0 (CPU runtime) | Space `Divi19/dream-crafter` (private) plays at 8 frames/s on WebGPU |
 
-**Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1); 586.55 after dream_v3.
+| 2026-11-24 | Step 6 mem_v1, first try: cache with positions (~20 min) + ~5k steps; crashed at the step-5000 eval clip (context positions not passed); about 220 steps and the cache rebuild lost | T4 | ~2.7 h | ~3.1 (incl. ~0.6 lost) | Bug fixed, clip made non-fatal |
+| 2026-11-24 | Second notebook opened by mistake, asked for secret access; declined and its runtime deleted | T4 | ~2 min | ~0.04 | - |
+| 2026-11-24 | Step 6 mem_v1, resumed from checkpoint 4777: cache rebuild + steps 4777-10000 + final evaluation; released itself (Colab shows Reconnect) | T4 | ~3.4 h | ~3.9 | Cold out-and-back 0.700 -> 0.793 (all distances up); long dreams unchanged; warm out-and-back 0.785 -> 0.733 |
+
+| 2026-11-24 | Step 6 write-rule comparison on mem_v1 at 10k (newest vs keep, cold); released itself (Colab shows Reconnect) | T4 | ~22 min (incl. ~3 min allocating) | ~0.4 | keep 0.810 vs newest 0.797 out-and-back |
+
+| 2026-11-24 | ~5 h of retries: Colab had no T4 or L4 free ("No backend with GPU available", also on a second account) | - | - | 0 | Led to chaining queued runs in one cell (cell 22) |
+| 2026-11-24/25 | Step 6 mem_v2 in a second notebook (Untitled16) in parallel with the chain: cache + 5k-step "keep" fine-tune from mem_v1 + final evaluation; one failed start (secret request timed out, ~2 min); released itself (Colab shows Reconnect) | T4 | ~3.4 h | ~3.9 | Cold out-and-back 0.803 (mem_v1 0.793); 1000-step terrain 0.155 -> 0.201; made-up diamonds 11.6 -> 27 per 1k |
+
+| 2026-11-24/25 | Step 6 nomem_v1 (control, no memory) in the scratchpad: cache + 10k steps + final evaluation; the old single-run cell had been queued, so it released the GPU instead of continuing to ctx16_v1 | T4 | ~5.2 h | ~6.0 | Cold out-and-back 0.708 (dream_v3 0.700, mem_v1 0.793): the gain is the memory's |
+
+| 2026-11-25 | Step 6 chain (cell 22) in the scratchpad: cache + ctx16_v1 10k steps + final evaluation; skipped nomem_v1 and mem_v2 (already done); released itself (Colab shows Reconnect) | T4 | ~5.5 h | ~6.3 | Cold out-and-back 0.699: 16 frames of context do not help; memory wins |
+
+| 2026-11-25 | Update the private Space to mem_v2 (ONNX export with parity check, replay recordings, upload); runtime deleted by hand | CPU | ~3 min | ~0 (0.08/h) | Space runs mem_v2 with the map memory |
+
+**Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1); 586.55 after dream_v3; 579.12 on 2026-11-24 after mem_v1 and the write-rule comparison; 562.46 on 2026-11-25 after nomem_v1, mem_v2 and ctx16_v1, 0 active sessions (Step 6 runs total: 24.1 units).
 
 **Total used:** ~48-57 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)

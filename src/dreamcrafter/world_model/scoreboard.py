@@ -1,6 +1,9 @@
 """Scoreboard model: predicts the next HUD numbers (health, food, drink, energy, 12 inventory counts),
 the reward and whether the game ends, from the last K frames, the current numbers and the action.
 
+Step 6 adds a move head: how the player's position changes (none, row -1, row +1, col -1, col +1; see
+memory.py), trained on the true positions. Summed up it gives the dream a position for the map memory.
+
 The numbers are fed back as conditioning to the dream and used to draw the HUD (hud.py), so the
 inventory stays exact and crisp, which matters for crafting chains (plan section 3.3, option 1).
 """
@@ -31,6 +34,7 @@ class Scoreboard(nn.Module):
         self.delta_head = nn.Linear(hidden, N_SLOTS * N_VALUES)
         self.rew_head = nn.Linear(hidden, 1)
         self.end_head = nn.Linear(hidden, 1)
+        self.move_head = nn.Linear(hidden, 5)
         self.register_buffer("slot_offset", torch.arange(N_SLOTS) * N_VALUES, persistent=False)
 
     def forward(self, obs, act, state):
@@ -39,13 +43,17 @@ class Scoreboard(nn.Module):
         s = self.state_emb(state.clamp(0, N_VALUES - 1) + self.slot_offset).flatten(1)
         z = self.mlp(torch.cat([h, self.act_emb(act), s], -1))
         return {"next_state": self.delta_head(z).view(-1, N_SLOTS, N_VALUES),
-                "reward": self.rew_head(z).squeeze(-1), "end": self.end_head(z).squeeze(-1)}
+                "reward": self.rew_head(z).squeeze(-1), "end": self.end_head(z).squeeze(-1), "move": self.move_head(z)}
 
-    def loss(self, frames, actions, states, rewards, dones):
-        """Same clip layout as DreamDenoiser.loss; trained on real frames (teacher forcing)."""
+    def loss(self, frames, actions, states, rewards, dones, positions=None):
+        """Same clip layout as DreamDenoiser.loss; trained on real frames (teacher forcing). With positions
+        [B, L, 2], the move head is trained too."""
         K = self.context
         B, L = frames.shape[:2]
-        tot, acc = 0.0, []
+        tot, acc, macc = 0.0, [], []
+        if positions is not None:
+            from dreamcrafter.world_model.memory import move_class
+            moves = move_class(positions[:, :-1], positions[:, 1:])          # [B, L-1]
         for i in range(L - K):
             obs = frames[:, i:i + K].reshape(B, 3 * K, *frames.shape[-2:])
             o = self(obs, actions[:, i + K - 1], states[:, i + K - 1])
@@ -54,10 +62,30 @@ class Scoreboard(nn.Module):
                 + F.mse_loss(o["reward"], rewards[:, i + K - 1]) \
                 + F.binary_cross_entropy_with_logits(o["end"], dones[:, i + K - 1].float())
             acc.append((o["next_state"].argmax(-1) == tgt).all(-1).float().mean())
+            if positions is not None:
+                m = moves[:, i + K - 1]
+                tot = tot + F.cross_entropy(o["move"], m)
+                macc.append((o["move"].argmax(-1) == m).float().mean())
         n = L - K
-        return tot / n, {"loss_scoreboard": float(tot.detach() / n), "scoreboard_exact": float(torch.stack(acc).mean())}
+        logs = {"loss_scoreboard": float(tot.detach() / n), "scoreboard_exact": float(torch.stack(acc).mean())}
+        if macc:
+            logs["move_acc"] = float(torch.stack(macc).mean())
+        return tot / n, logs
 
     @torch.no_grad()
     def predict(self, obs, act, state):
         o = self(obs, act, state)
         return o["next_state"].argmax(-1), o["reward"], torch.sigmoid(o["end"])
+
+    @torch.no_grad()
+    def predict_move(self, obs, act, state):
+        """Movement class (index into memory.MOVES) from the last K frames, the action and the numbers."""
+        return self(obs, act, state)["move"].argmax(-1)
+
+
+def load_scoreboard(sb: Scoreboard, sd: dict, log=print):
+    """Load saved scoreboard weights; weights saved before Step 6 have no move head, which then starts fresh."""
+    missing, unexpected = sb.load_state_dict(sd, strict=False)
+    assert not unexpected and set(missing) <= {"move_head.weight", "move_head.bias"}, (missing, unexpected)
+    if missing:
+        log("load: scoreboard has no move head yet; it starts untrained")

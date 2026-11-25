@@ -80,7 +80,7 @@ def time_training(cache_dir, batch: int, compile_: bool, channels_last: bool, st
     """Clips/s of full training steps (denoiser + scoreboard, forward + backward + AdamW), bf16."""
     dcfg = dcfg or DreamConfig(residual=True, sigma_offset_noise=0.0)
     torch.manual_seed(0)
-    den, sb = DreamDenoiser(dcfg).to(device), Scoreboard(dcfg.context, dcfg.num_actions).to(device)
+    den, sb = DreamDenoiser(dcfg).to(device), Scoreboard(min(dcfg.context, 4), dcfg.num_actions).to(device)
     if channels_last:
         den, sb = den.to(memory_format=torch.channels_last), sb.to(memory_format=torch.channels_last)
     loss_fn, sb_loss_fn = den.loss, sb.loss

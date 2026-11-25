@@ -27,8 +27,34 @@ _Last updated: 2026-11-24_
 - Replay mode: 3 real expert recordings (held-out worlds) next to the dream with the same keypresses; first frame identical, drift within tens of steps.
 - Parked: making the Space public and the stranger test ("done when"), plus the Step 5 report. The user chose to focus on the model first.
 
+## Step 6 (memory: done, branch `step6/memory`, not merged)
+- **Map memory** (`world_model/memory.py`): a pixel map of the world, pasted at the player's position each frame and read back at the next position (picture + seen mask, 4 extra input channels). The scoreboard gained a move head that predicts the position change, so a dream tracks its own position.
+- **Results (cold start, final evaluation, 32 cases each):**
+
+| | dream_v3 | nomem_v1 (same training, no memory) | mem_v1 (memory) | mem_v2 (+5k steps, "keep" rule) | ctx16_v1 (16 frames) |
+|---|---|---|---|---|---|
+| out-and-back | 0.700 | 0.708 | 0.793 | **0.803** | 0.699 |
+| by distance 2 / 4 / 8 / 12 | .81 / .78 / .67 / .54 | .81 / .78 / .68 / .56 | .91 / .89 / .74 / .64 | .90 / .89 / .79 / .64 | .82 / .77 / .64 / .56 |
+| terrain after 1000 steps | 0.16 | 0.15 | 0.16 | **0.20** | 0.16 |
+| made-up diamonds per 1k | 16.7 | 21.2 | 11.6 | 27.0 | **10.5** |
+| warm out-and-back | **0.785** | **0.786** | 0.733 | 0.761 | **0.785** |
+
+- **The gain is the memory's:** the same extra training without it does nothing (0.700 -> 0.708), and a 16-frame context does nothing either (0.699). With memory every walk length improves.
+- **Weak spots:** warm-start out-and-back is lower with memory; made-up diamonds are noisy at 32 episodes.
+- **Browser:** the private Space `Divi19/dream-crafter` now runs **mem_v2** with the map memory in JavaScript (tests: ONNX parity with memory, JS memory = Python memory; a hand walk out and back in the Space brings the start layout back).
+- **Done:** mem_v2 is the Step 6 model; report `reports/06_memory.ipynb`. Branch not merged to main (waiting for the user).
+
+## Ideas for later (parked by the user on 2026-11-24: finish Step 6, then Step 7, then decide)
+Ranked by value for units; each starts with a cheap test.
+1. Bigger test sets (128 episodes, not 32): ~1-2 units per model. Made-up diamonds swung 8 -> 33 on the same model at 32.
+2. More denoising steps (5-10, not 3), no training: ~0.5 units.
+3. Longer self-practice with memory (16-32 dream steps per clip), fine-tuned from the memory model: ~6-10 units. If it fixes drift, a matching no-memory control (~6) shows whether memory was needed.
+4. Bigger model (~15-30M parameters): 2k-step test ~2 units, full run ~15-30; must still reach 8 frames/s in the browser.
+5. More walking practice (weight movement clips; feed the predicted move to the denoiser): ~5-7 units. Left/right response is ~31% correct.
+6. Step 7 with 5 seeds instead of 3: +30-50 units.
+
 ## Next
-- **Step 6 (memory)**, the fix for long-dream drift (branch `step6/memory`, from `step5/launch`). Before its long runs: GPU speed test (cell 7, ~0.8 units). On a T4, run evaluations in a fresh kernel.
+- Finish Step 6's comparison (above), then decide on browser support for the memory model.
 - Optional cheap check (~0.5 units, no training): more than 3 denoising steps, to see whether some drift comes from the sampler.
 
 ## Latest results (cold start, held-out worlds)

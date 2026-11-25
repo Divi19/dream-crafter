@@ -113,7 +113,7 @@ async function loadReplay(r) {
   await img.decode();
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
   const cx = c.getContext("2d"); cx.drawImage(img, 0, 0);
-  return { actions: r.actions, state: r.state, strip: cx.getImageData(0, 0, img.width, img.height) };
+  return { actions: r.actions, state: r.state, positions: r.positions, strip: cx.getImageData(0, 0, img.width, img.height) };
 }
 function replayStart() {   // the first K real frames as uint8 HWC
   const K = dream.K, rgba = replay.strip.data, u8 = new Uint8Array(K * 63 * 63 * 3);
@@ -200,7 +200,7 @@ async function main() {
     } else {
       replay = await loadReplay(replays[Number(which)]);
       replay.i = dream.K - 1;                                  // actions[0..K-2] lead to the K start frames
-      dream.resetFrom(replayStart(), replay.actions, replay.state);
+      dream.resetFrom(replayStart(), replay.actions, replay.state, replay.positions);
       drawReal(replay.i);
     }
     $("realfig").hidden = $("dreamcap").hidden = !replay;

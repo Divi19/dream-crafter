@@ -14,14 +14,18 @@ What goes in ONNX and what stays in JavaScript:
                    loops per frame, and keeping them in JS lets the page change steps/sigma live.
 
 Shapes are fixed at batch 1 (one player). All images are float32 in [-1, 1], channels first,
-63x63; obs is the 4 context frames stacked oldest first ([1, 12, 63, 63]).
+63x63; obs is the K context frames stacked oldest first ([1, 3K, 63, 63]). With the Step 6 map memory
+the denoiser's obs starts with 4 more channels, the remembered view at the next position (picture + seen
+mask, world_model/memory.py; the page keeps the memory in JavaScript), so it is [1, 4 + 3K, 63, 63]. The
+scoreboard always sees its own (last 4) frames without the memory.
 
-  denoiser.onnx   inputs  noisy_next f32 [1,3,63,63], sigma f32 [1], obs f32 [1,12,63,63],
+  denoiser.onnx   inputs  noisy_next f32 [1,3,63,63], sigma f32 [1], obs f32 [1,(4+)3K,63,63],
                           act i64 [1,4] (the last 4 actions, newest last), state i64 [1,16] (HUD
                           numbers at the last context frame), aug f32 [1] (context-noise level, 0)
                   output  denoised f32 [1,3,63,63]  (the predicted change in residual mode)
   scoreboard.onnx inputs  obs f32 [1,12,63,63], act i64 [1] (the newest action), state i64 [1,16]
-                  outputs next_state i64 [1,16], reward f32 [1], end f32 [1] (probability)
+                  outputs next_state i64 [1,16], reward f32 [1], end f32 [1] (probability),
+                          move i64 [1] (position change class, index into memory.MOVES)
 """
 
 from __future__ import annotations
@@ -35,7 +39,7 @@ from torch import nn
 
 from dreamcrafter.world_model.hud import N_SLOTS
 from dreamcrafter.world_model.model import DreamConfig, DreamDenoiser, build_sigmas
-from dreamcrafter.world_model.scoreboard import Scoreboard
+from dreamcrafter.world_model.scoreboard import Scoreboard, load_scoreboard
 
 H = W = 63
 OPSET = 17
@@ -59,15 +63,16 @@ class ScoreboardStep(nn.Module):
 
     def forward(self, obs, act, state):
         o = self.sb(obs, act, state)
-        return o["next_state"].argmax(-1), o["reward"], torch.sigmoid(o["end"])
+        return o["next_state"].argmax(-1), o["reward"], torch.sigmoid(o["end"]), o["move"].argmax(-1)
 
 
-def random_dream(seed: int = 0) -> tuple[DreamDenoiser, Scoreboard]:
+def random_dream(seed: int = 0, memory: bool = False) -> tuple[DreamDenoiser, Scoreboard]:
     """Randomly initialised residual dream, for wiring things up before real weights exist.
     DreamDenoiser zero-initialises its output conv (the network starts as "no change"); here it gets
-    small random weights instead, so the output depends on every input and parity checks mean something."""
+    small random weights instead, so the output depends on every input and parity checks mean something.
+    memory=True: the Step 6 map-memory denoiser (4 more input channels)."""
     torch.manual_seed(seed)
-    cfg = DreamConfig(residual=True, sigma_offset_noise=0.0)
+    cfg = DreamConfig(residual=True, sigma_offset_noise=0.0, memory=memory)
     den, sb = DreamDenoiser(cfg), Scoreboard(cfg.context, cfg.num_actions)
     nn.init.normal_(den.inner.conv_out.weight, std=0.05)
     return den.eval(), sb.eval()
@@ -77,18 +82,27 @@ def load_dream(weights: str | Path) -> tuple[DreamDenoiser, Scoreboard, dict]:
     """Load a training checkpoint (weights_<step>.pt from world_model/train.py)."""
     st = torch.load(weights, map_location="cpu", weights_only=False)
     cfg = DreamConfig(**st["config"]["dream"])
-    den, sb = DreamDenoiser(cfg), Scoreboard(cfg.context, cfg.num_actions)
+    den, sb = DreamDenoiser(cfg), Scoreboard(min(cfg.context, 4), cfg.num_actions)
     den.load_state_dict(st["den"])
-    sb.load_state_dict(st["sb"])
+    load_scoreboard(sb, st["sb"], log=lambda m: None)
     return den.eval(), sb.eval(), {"step": st.get("step"), "dream": st["config"]["dream"]}
 
 
-def example_inputs(cfg: DreamConfig, seed: int = 0) -> dict:
-    """Plausible inputs: frames on the 8-bit grid in [-1, 1], valid actions and HUD numbers."""
+def example_inputs(cfg: DreamConfig, seed: int = 0, sb_context: int = 4) -> dict:
+    """Plausible inputs: frames on the 8-bit grid in [-1, 1], valid actions and HUD numbers. "obs" is the
+    denoiser's input (memory channels first, if any: a picture in [-1, 1] and a 0/1 seen mask); "obs_sb" is
+    the scoreboard's (its last sb_context frames)."""
     g = torch.Generator().manual_seed(seed)
     K = cfg.context
+    frames = torch.randint(0, 256, (1, 3 * K, H, W), generator=g).float() / 127.5 - 1
+    obs = frames
+    if cfg.memory:
+        pic = torch.randint(0, 256, (1, 3, H, W), generator=g).float() / 127.5 - 1
+        seen = (torch.rand(1, 1, H, W, generator=g) > 0.5).float()
+        obs = torch.cat([pic * seen, seen, frames], 1)
     return {
-        "obs": torch.randint(0, 256, (1, 3 * K, H, W), generator=g).float() / 127.5 - 1,
+        "obs": obs,
+        "obs_sb": frames[:, -3 * sb_context:],
         "act": torch.randint(0, 17, (1, K), generator=g),
         "state": torch.randint(0, 10, (1, N_SLOTS), generator=g),
         "aug": torch.zeros(1),
@@ -139,18 +153,19 @@ def export(den: DreamDenoiser, sb: Scoreboard, out_dir: str | Path, meta: dict |
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     den, sb = den.eval().cpu(), sb.eval().cpu()
-    x = example_inputs(den.cfg)
+    x = example_inputs(den.cfg, sb_context=sb.context)
     noisy = torch.randn(1, 3, H, W)
     sigma = torch.tensor([1.0])
     with torch.no_grad():
         torch.onnx.export(DenoiseStep(den), (noisy, sigma, x["obs"], x["act"], x["state"], x["aug"]),
                           str(out / "denoiser.onnx"), input_names=DEN_INPUTS, output_names=["denoised"],
                           opset_version=OPSET, dynamo=False)
-        torch.onnx.export(ScoreboardStep(sb), (x["obs"], x["act"][:, -1], x["state"]), str(out / "scoreboard.onnx"),
-                          input_names=SB_INPUTS, output_names=["next_state", "reward", "end"],
+        torch.onnx.export(ScoreboardStep(sb), (x["obs_sb"], x["act"][:, -1], x["state"]), str(out / "scoreboard.onnx"),
+                          input_names=SB_INPUTS, output_names=["next_state", "reward", "end", "move"],
                           opset_version=OPSET, dynamo=False)
     padded = {f: pad_conv_channels(out / f) for f in ("denoiser.onnx", "scoreboard.onnx")}
-    info = {"context": den.cfg.context, "num_actions": den.cfg.num_actions, "residual": den.cfg.residual,
+    info = {"context": den.cfg.context, "sb_context": sb.context, "num_actions": den.cfg.num_actions,
+            "residual": den.cfg.residual, "memory": den.cfg.memory, "mem_mode": den.cfg.mem_mode,
             "sigma_data": den.cfg.sigma_data, "sigma_offset_noise": den.cfg.sigma_offset_noise,
             "steps": 3, "sigma_min": 2e-3, "sigma_max": 5.0, "rho": 7.0,
             "webgpu_conv_channel_padding": padded, **(meta or {})}
@@ -190,7 +205,7 @@ def parity(den: DreamDenoiser, sb: Scoreboard, out_dir: str | Path, seeds=(0, 1,
     s_sb = ort.InferenceSession(str(out / "scoreboard.onnx"), so, providers=["CPUExecutionProvider"])
     r = {"denoise": 0.0, "frame": 0.0, "frame_levels_off": 0, "sb_state_mismatch": 0, "sb_reward": 0.0, "sb_end": 0.0}
     for seed in seeds:
-        x = example_inputs(den.cfg, seed)
+        x = example_inputs(den.cfg, seed, sb_context=sb.context)
         npx = {k: v.numpy() for k, v in x.items()}
         g = torch.Generator().manual_seed(1000 + seed)
         noisy = torch.randn(1, 3, H, W, generator=g) * 2
@@ -210,9 +225,9 @@ def parity(den: DreamDenoiser, sb: Scoreboard, out_dir: str | Path, seeds=(0, 1,
         r["frame_levels_off"] += int((d > 1e-4).sum())
 
         with torch.no_grad():
-            ns, rew, end = ScoreboardStep(sb)(x["obs"], x["act"][:, -1], x["state"])
-        g_ns, g_rew, g_end = s_sb.run(None, {"obs": npx["obs"], "act": npx["act"][:, -1], "state": npx["state"]})
-        r["sb_state_mismatch"] += int((ns.numpy() != g_ns).sum())
+            ns, rew, end, mv = ScoreboardStep(sb)(x["obs_sb"], x["act"][:, -1], x["state"])
+        g_ns, g_rew, g_end, g_mv = s_sb.run(None, {"obs": npx["obs_sb"], "act": npx["act"][:, -1], "state": npx["state"]})
+        r["sb_state_mismatch"] += int((ns.numpy() != g_ns).sum()) + int((mv.numpy() != g_mv).sum())
         r["sb_reward"] = max(r["sb_reward"], float(np.abs(rew.numpy() - g_rew).max()))
         r["sb_end"] = max(r["sb_end"], float(np.abs(end.numpy() - g_end).max()))
     r["pixels_checked"] = len(seeds) * 3 * H * W

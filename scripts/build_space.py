@@ -30,15 +30,14 @@ custom_headers:
   cross-origin-resource-policy: cross-origin
 ---
 
-# Dream Crafter (v0)
+# Dream Crafter
 
 Every frame is drawn by a diffusion world model of Craftax-Classic running in your browser (ONNX Runtime Web,
 WebGPU with a WASM fallback). There is no game engine. The HUD is drawn from the model's predicted numbers.
 
-Model: {weights} (step {step}). Known limits: short dreams are good; long dreams drift (after 1,000 steps the
-terrain is no better than a frozen frame) because the model only sees its last 4 frames. Skills such as placing
-a table or making a pickaxe happen in the dream only part of the time. Replay mode shows a real recording next
-to the dream given the same keypresses.
+Model: {weights} (step {step}){memory_note}. Known limits: long dreams still drift (after 1,000 steps the terrain
+is below a frozen frame); skills such as placing a table or making a pickaxe happen in the dream only part of the
+time. Replay mode shows a real recording next to the dream given the same keypresses.
 """
 
 
@@ -54,7 +53,9 @@ def main():
         (out / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(PLAY / f, out / f)
     cfg = json.loads((PLAY / "model" / "model.json").read_text())
-    (out / "README.md").write_text(README.format(weights=cfg["weights"], step=cfg["step"]))
+    memory_note = (", with a map memory: the dream keeps a picture of the world it has seen, indexed by the player's "
+                   "position, so places you walk away from and come back to are remembered" if cfg.get("memory") else "")
+    (out / "README.md").write_text(README.format(weights=cfg["weights"], step=cfg["step"], memory_note=memory_note))
     total = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"wrote {out} ({total / 1e6:.1f} MB, {len(FILES) + 1} files)")
 
