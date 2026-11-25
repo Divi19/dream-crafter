@@ -61,3 +61,27 @@ def test_copier_trains_on_expert_steps(tmp_path):
     assert b["frames"].shape == (4, 2, 63, 63, 3) and b["action"].max() < 17
     pol, info = train_copier(tmp_path, policy, steps=3, batch=4, device="cpu", val_every=3, log=lambda m: None)
     assert len(info["history"]) == 1 and np.isfinite(info["history"][0]["val_loss"])
+
+
+def test_lambda_returns_simple():
+    from dreamcrafter.agents.practicer import lambda_returns
+
+    r = torch.tensor([[1.0], [0.0]]); c = torch.ones(2, 1); v = torch.tensor([[0.0], [0.0], [10.0]])
+    G = lambda_returns(r, c, v, gamma=0.5, lam=1.0)        # lam=1: plain discounted return bootstrapped from V(s_H)
+    assert torch.allclose(G[:, 0], torch.tensor([1 + 0.5 * 0.5 * 10, 0.5 * 10]))
+
+
+def test_practicer_update_runs(tmp_path):
+    from dreamcrafter.agents.dreamenv import DreamEnv, StartSampler
+    from dreamcrafter.agents.practicer import Practicer
+    from dreamcrafter.export.dream_onnx import random_dream
+
+    _fake_cache(tmp_path)
+    den, sb = random_dream(0, memory=True)
+    env = DreamEnv(den, sb, StartSampler(tmp_path, den.cfg.context), batch=3, device="cpu")
+    p = Practicer(env, horizon=3, device="cpu")
+    before = [q.detach().clone() for q in p.pol.parameters()]
+    out = p.step()
+    assert out["update"] == 1 and np.isfinite(out["loss_v"]) and sum(out["actions"]) == 9
+    assert any((q - b).abs().max() > 0 for q, b in zip(p.pol.parameters(), before))
+    p2 = Practicer(env, horizon=3, device="cpu"); p2.load_state_dict(p.state_dict()); assert p2.update == 1
