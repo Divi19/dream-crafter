@@ -1,0 +1,51 @@
+"""Step 7 dream environment: the GPU HUD equals compose_hud, and the batched dream runs (with the map memory) on a
+tiny fake frame cache. Needs DIAMOND's blocks (DIAMOND_SRC)."""
+import json
+import os
+import pathlib
+
+import numpy as np
+import pytest
+
+torch = pytest.importorskip("torch")
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+os.environ.setdefault("DIAMOND_SRC", str(ROOT / "third_party" / "diamond" / "src"))
+if not (pathlib.Path(os.environ["DIAMOND_SRC"]) / "models" / "blocks.py").exists():
+    pytest.skip("DIAMOND checkout not found (set DIAMOND_SRC)", allow_module_level=True)
+
+
+def test_gpu_hud_matches_compose_hud():
+    from dreamcrafter.agents.dreamenv import GpuHud
+    from dreamcrafter.world_model.hud import compose_hud
+
+    v = np.random.default_rng(0).integers(0, 10, (8, 16))
+    got = GpuHud("cpu")(torch.as_tensor(v))
+    ref = torch.as_tensor(compose_hud(v)).permute(0, 3, 1, 2).float() / 127.5 - 1
+    assert torch.allclose(got, ref)
+
+
+def _fake_cache(d: pathlib.Path, eps=3, L=20):
+    g = np.random.default_rng(0)
+    N = eps * (L + 1)
+    np.save(d / "frames.npy", g.integers(0, 256, (N, 63, 63, 3), dtype=np.uint8))
+    np.save(d / "state.npy", g.integers(0, 10, (N, 16)).astype(np.int8))
+    np.save(d / "action.npy", g.integers(0, 17, N).astype(np.int8))
+    np.save(d / "pos.npy", np.clip(32 + g.integers(-3, 4, (N, 2)), 0, 63).astype(np.int16))
+    (d / "meta.json").write_text(json.dumps({"n_frames": N, "starts": [i * (L + 1) for i in range(eps)],
+                                             "lengths": [L] * eps, "episode_index": list(range(eps))}))
+
+
+@pytest.mark.parametrize("memory", [False, True])
+def test_dream_env_steps(tmp_path, memory):
+    from dreamcrafter.agents.dreamenv import DreamEnv, StartSampler
+    from dreamcrafter.export.dream_onnx import random_dream
+
+    _fake_cache(tmp_path)
+    den, sb = random_dream(0, memory=memory)
+    env = DreamEnv(den, sb, StartSampler(tmp_path, den.cfg.context), batch=5, device="cpu")
+    obs = env.reset()
+    assert obs.shape == (5, 6, 63, 63)
+    for _ in range(3):
+        obs, r, p_end = env.step(torch.randint(0, 17, (5,)))
+    assert obs.shape == (5, 6, 63, 63) and r.shape == (5,) and ((p_end >= 0) & (p_end <= 1)).all()
+    assert obs.abs().max() <= 1
