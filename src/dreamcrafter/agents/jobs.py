@@ -1,0 +1,42 @@
+"""Helpers for Step 7 job scripts run by the Colab GPU worker (notebooks/colab/step7_worker.py).
+
+A job is a plain script jobs/step7/NN_name.py; the worker runs it in its own process with HF_WRITE_TOKEN set.
+At its end a job calls mark_done(name) so the worker (and later sessions) skip it."""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+from pathlib import Path
+
+HF_RUNS = "Divi19/dream-crafter-runs"
+AREA = "07_proof"
+
+
+def token() -> str:
+    return os.environ["HF_WRITE_TOKEN"]
+
+
+def upload_file(local: str | Path, remote: str, msg: str | None = None) -> None:
+    """Upload one file to the runs repo under 07_proof/."""
+    from huggingface_hub import HfApi
+    HfApi(token=token()).upload_file(path_or_fileobj=str(local), path_in_repo=f"{AREA}/{remote}", repo_id=HF_RUNS,
+                                     repo_type="dataset", commit_message=msg or f"{AREA}/{remote}")
+
+
+def upload_json(obj, remote: str) -> None:
+    from huggingface_hub import HfApi
+    data = io.BytesIO(json.dumps(obj, indent=1).encode())
+    HfApi(token=token()).upload_file(path_or_fileobj=data, path_in_repo=f"{AREA}/{remote}", repo_id=HF_RUNS,
+                                     repo_type="dataset", commit_message=f"{AREA}/{remote}")
+
+
+def mark_done(name: str) -> None:
+    upload_json({"done": True}, f"_done/{name}")
+
+
+def download(remote: str) -> str:
+    """A file from the runs repo (path relative to the repo root, e.g. '06_memory/mem_v2/weights_5000.pt')."""
+    from huggingface_hub import hf_hub_download
+    return hf_hub_download(HF_RUNS, remote, repo_type="dataset", token=token())
