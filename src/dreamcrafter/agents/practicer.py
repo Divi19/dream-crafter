@@ -107,6 +107,7 @@ def to_bytes(obj) -> bytes:
 
 def train_practicer(run: str, den, sb, cache_dir, updates: int, batch: int = 128, seed: int = 0, horizon: int = 15,
                     eval_every: int = 250, eval_episodes: int = 64, final_episodes: int = 256, ckpt_minutes: float = 20,
+                    eval_max_steps: int = 2000,
                     log=print, **kw) -> dict:
     """Train with periodic real-game checks; checkpoints to 07_proof/<run>/checkpoint.pt and resumes from it."""
     from dreamcrafter.agents.dreamenv import StartSampler
@@ -131,7 +132,8 @@ def train_practicer(run: str, den, sb, cache_dir, updates: int, batch: int = 128
         upload_file(f"/content/{run}_ck.pt", f"{run}/checkpoint.pt")
 
     def real_check(n, final=False):
-        res = evaluate_real(pr.pol, n_episodes=n, seed=seed + (100 if final else 0))
+        res = evaluate_real(pr.pol, n_episodes=n, seed=seed + (100 if final else 0),
+                            max_steps=10_000 if final else eval_max_steps)   # checks are capped to stay cheap
         res["update"] = pr.update
         evals.append(res)
         log(f"{run} update {pr.update}: REAL GAME score {res['score']:.2f} | return {res['return_mean']:.2f} | length "
