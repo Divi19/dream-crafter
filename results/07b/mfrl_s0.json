@@ -1,0 +1,10 @@
+{
+ "run": "07b/mfrl_s0c (job 20c)",
+ "what": "Recurrent PPO on Craftax-Classic pixels (63x63), 1M environment steps, seed 0; Dedieu et al. 2025's best model-free settings (48 envs x 96 steps, gamma 0.925, lambda 0.625, lr 4.5e-4 annealed, ImpalaCNN 64-64-128 + GRU 256, 2048-wide actor/critic heads), with two fixes: per-sample GroupNorm instead of BatchNorm and small actor-output init (both caused policy collapse). T4, 86.8 min training.",
+ "held_out_256_episodes": {"score": 15.68, "reward_pct": 50.18, "return_mean": 10.14, "length_mean": 203},
+ "last_200_training_episodes_at_1M": {"score": 15.50, "reward_pct": 49.2},
+ "all_5780_training_episodes": {"score": 10.62, "reward_pct": 33.46, "note": "averaged over the whole run (Crafter-paper style), includes the early random phase"},
+ "learning_curve_last_200_episodes": {"46k": [3.04, 14.8], "230k": [4.50, 22.6], "415k": [8.70, 31.9], "553k": [11.82, 37.6], "876k": [14.25, 46.6], "1.0M": [15.50, 49.2]},
+ "reference": {"Dedieu best MFRL (10 seeds)": [16.77, 55.49], "Moon et al. 2024": [15.60, 46.91], "DreamerV3": [14.5, 53.2], "Delta-IRIS": [9.30, 35.0], "IRIS": [6.66, 25.0]},
+ "source": "HF Divi19/dream-crafter-runs 07_proof/07b/mfrl_s0c/results.json"
+}
