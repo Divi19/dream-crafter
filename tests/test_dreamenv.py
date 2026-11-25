@@ -101,3 +101,23 @@ def test_copier_block_reads_match_single_reads(tmp_path):
     assert np.array_equal(b["frames"][:, 1], np.asarray(s.frames[s.idx[j]]))
     assert np.array_equal(b["frames"][:, 0], np.asarray(s.frames[s.prev[j]]))
     assert np.array_equal(b["action"], s.action[j])
+
+
+def test_auroc():
+    from dreamcrafter.agents.dream_checks import auroc
+
+    assert auroc(np.array([0, 0, 1, 1]), np.array([0.1, 0.2, 0.8, 0.9])) == 1.0
+    assert auroc(np.array([0, 1]), np.array([0.5, 0.5])) == 0.5
+
+
+def test_scoreboard_accuracy_runs(tmp_path):
+    from dreamcrafter.agents.dream_checks import scoreboard_accuracy
+    from dreamcrafter.world_model.scoreboard import Scoreboard
+
+    _fake_cache(tmp_path, eps=4)
+    np.save(tmp_path / "reward.npy", np.tile(np.array([0, 1, 0.1, 0], np.float16), 21))
+    done = np.zeros(84, bool); done[[19, 40]] = True
+    np.save(tmp_path / "done.npy", done)
+    out = scoreboard_accuracy(Scoreboard(4, 20), tmp_path, device="cpu", batch=16)
+    assert out["transitions"] == 4 * (20 - 3) and out["achievement_events"] > 0 and out["deaths"] == 2
+    assert 0 <= out["death_auroc"] <= 1
