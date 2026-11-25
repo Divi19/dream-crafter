@@ -1,86 +1,107 @@
 # How Dream Crafter compares to published work
 
-Collected 2026-11-25 from the papers listed at the bottom. Numbers are as the papers report them; where two papers
-disagree, both are noted. "Ours" rows come from `results/` (Steps 4-7). Read the "data used" column before comparing:
-the same score means more with less real gameplay.
+Collected 2026-11-25 from the papers listed at the bottom; numbers are as the papers report them. Rows marked † are
+from the original Crafter (Python); the others are Craftax-Classic (the same game and 22 achievements in JAX, which we
+use). Papers in this field put both in one table with that footnote (Dedieu et al. 2025, CrafterDojo 2025).
 
-## 1. Crafter / Craftax-Classic: agents that learn the game
+Metrics:
+- **Score %**: exp(mean over the 22 achievements of ln(1 + s_i)) - 1, with s_i the % of episodes that unlocked
+  achievement i. Rewards hard achievements. Human experts: 50.5.
+- **Reward %**: arithmetic mean of the s_i (episode reward as % of the maximum 22, ignoring the small health terms).
+- **Return**: reward per episode (absolute).
 
-Crafter (Hafner 2021) is the benchmark our game is built on; Craftax-Classic (Matthews et al. 2024) is the same game
-re-implemented in JAX (what we use). Main score: the **Crafter score**, 0-100, the geometric mean of the success rates
-of the 22 achievements (human experts ~50). Some papers report **return** (reward per episode) instead.
+Our final rows for tables C1-C3 come from the Step 7b runs (pending); current rows are Step 7 (offline dataset).
 
-| Agent | Type | Real gameplay used | Crafter score | Return | Source |
+## C1. Craftax-Classic, 1M real environment steps, pixel observations (63x63)
+
+Main table: Dedieu et al. 2025, Table 1 (mean +- standard error; their runs: 10 seeds).
+
+| Method | Params | Reward % | Score % | Wall-clock | Source |
 |---|---|---|---|---|---|
-| Human experts | human | - | 50.5 | - | Crafter paper |
-| Dedieu et al. 2025 (transformer world model) | world-model agent | 1M steps | reports "69.7% reward" (a different, health-free metric; human on that metric 65.0, DreamerV3 53.2) | - | ICML 2025 |
-| Delta-IRIS | world-model agent | 10M steps | 42.5 | 16.1 | Masked Latent Transformers paper |
-| DreamerV3 XL | world-model agent | 10M steps | 39.6 | 15.4 | same |
-| DreamerV3 M | world-model agent | 10M steps | 34.9 | 14.0 | same |
-| DreamerV3 + Curious Replay | world-model agent | 1M steps | 19.4 | - | Curious Replay paper |
-| DreamerV3 | world-model agent | 1M steps | 14.5 | 9.2 (XL) | DreamerV3 / Curious Replay / EDELINE papers |
-| EDELINE (diffusion + memory) | world-model agent | 1M steps | - | 11.5 | EDELINE paper |
-| DreamerV2 | world-model agent | 1M steps | 10.0 | - | Crafter paper |
-| Delta-IRIS | world-model agent | 1M steps | 9.3 | 7.7 | Delta-IRIS / EDELINE papers |
-| IRIS | world-model agent | 1M steps | 6.7 | 5.5 | Delta-IRIS / EDELINE papers |
-| PPO | model-free | 1M steps | 4.6 | - | Crafter paper |
-| Rainbow | model-free | 1M steps | 4.3 | - | Crafter paper |
-| **Ours: practicer** (actor-critic only inside our dream) | world-model agent | dream trained on 5M recorded steps (offline, expert-heavy) | **2.2** | **2.5** | `results/07_proof` |
-| Random | - | - | 1.6 (ours: 1.8) | (ours: 1.5) | Crafter paper / ours |
-| **Ours: copier** (imitates recorded expert games) | imitation, not RL | 5M recorded steps from a 1B-step expert | **43** | **13.3** | `results/07_proof` |
-| **Ours: expert** (PPO on symbolic observations) | model-free | 1B steps | 87.5 | 19.2 | `results/01_expert` |
+| Human expert † | - | 65.0 +- 10.5 | 50.5 +- 6.8 | - | Crafter paper |
+| Dedieu M5 (BTF, slow) | 58.5M | **69.66 +- 1.20** | **31.77 +- 1.43** | 2,749 min | Dedieu 2025 |
+| Dedieu M5 (BTF, fast) | 58.5M | 67.42 +- 0.55 | 27.91 +- 0.63 | 759 min | Dedieu 2025 |
+| Dedieu M4 (+ nearest-neighbour tokenizer) | 58.5M | 64.96 +- 1.13 | 25.55 +- 0.86 | 1,328 min | Dedieu 2025 |
+| Dedieu M3 (+ patches) | 56.6M | 58.92 +- 1.03 | 19.36 +- 1.42 | 746 min | Dedieu 2025 |
+| Dedieu best model-free (PPO + GRU) | 55.6M | 55.49 +- 1.33 | 16.77 +- 1.11 | 15 min | Dedieu 2025 |
+| DreamerV3 † | 201M | 53.2 +- 8.0 | 14.5 +- 1.6 | - | DreamerV3 / Dedieu 2025 |
+| Moon et al. 2024 (model-free) | 4.0M | 46.91 +- 2.41 | 15.60 +- 1.66 | - | Dedieu 2025 |
+| Dedieu M2 (+ Dyna) | 60.0M | 43.36 +- 1.84 | 8.85 +- 0.63 | 563 min | Dedieu 2025 |
+| Delta-IRIS † | 25M | 35.0 +- 3.2 | 9.30 | 833 min | Delta-IRIS / Dedieu 2025 |
+| Dedieu M1 (baseline world model) | 60.0M | 31.93 +- 2.22 | 4.98 +- 0.50 | 560 min | Dedieu 2025 |
+| IRIS † | 48M | 25.0 +- 3.2 | 6.66 | 8,330 min | IRIS / Dedieu 2025 |
+| Curious Replay † | - | - | 19.4 +- 1.6 | - | Curious Replay |
+| **Ours (Step 7b, online 1M)** | | pending | pending | | Step 7b |
 
-Where we stand: the agent trained in our dream (2.2) is below every published learning agent, including plain PPO
-(4.6). The copier (43) is in the range of the best 10M-step world-model agents, but it imitates a 1B-step expert, so it
-is not a like-for-like result. Not exactly comparable either way: our dream learned from a fixed 5M-step recording, the
-published agents collect their own 1M or 10M steps.
+## C2. Crafter, other published agents (original Crafter unless noted)
 
-## 2. Atari 100k: the standard benchmark for world-model agents
+| Method | Real steps | Score % | Return | Source |
+|---|---|---|---|---|
+| EDELINE (diffusion + state-space memory) | 1M | - | 11.5 +- 0.9 | EDELINE |
+| DreamerV3 XL | 1M | - | 9.2 +- 0.3 | EDELINE |
+| DreamerV2 | 1M | 10.0 +- 1.2 | - | Crafter paper |
+| PPO | 1M | 4.6 +- 0.3 | - | Crafter paper |
+| Rainbow | 1M | 4.3 +- 0.2 | - | Crafter paper |
+| Random | - | 1.6 | - | Crafter paper |
+| Delta-IRIS | 10M | 42.5 | 16.1 | Masked Latent Transformers |
+| DreamerV3 XL | 10M | 39.6 | 15.4 | Masked Latent Transformers |
 
-We did not run Atari. Listed because DIAMOND (our denoiser design) was published here; it shows what the same kind of
-diffusion world model reaches when it is the training ground for an agent. Score: human-normalized (1.0 = human).
+## C3. Efficiency (same runs as C1)
 
-| Agent | Mean human-normalized score | Source |
+Filled from C1: parameters, wall-clock and GPU type, score per million parameters, score per GPU-hour.
+
+## C4. Playable world models (a game drawn live by a model)
+
+| Model | Game | Params | Resolution | Speed (hardware) | Runs on the player's device | Memory of places | Source |
+|---|---|---|---|---|---|---|---|
+| Genie 3 | generated worlds | not published | 720p | 24 fps (datacenter) | no | minutes | secondary |
+| Matrix-Game 3.0 | various | 5B | 720p | up to 40 fps | no | "minute-long" | Matrix-Game 3.0 |
+| Matrix-Game 2.0 | GTA5 / Unreal | - | - | 25 fps | no | - | Matrix-Game 2.0 |
+| Oasis | Minecraft | ~500M (open) | 360p | 20 fps (H100); 2.58 fps per MineWorld's test | no | weak | MineWorld, secondary |
+| MineWorld | Minecraft | 300M / 1.2B | - | 5.91 / 3.01 fps | no | - | MineWorld |
+| GameNGen | Doom | - | - | 20 fps (TPU) | no | ~3 s of frames | secondary |
+| DIAMOND CS:GO | Counter-Strike | - | - | ~10 fps (RTX 3090) | local GPU | recent frames | DIAMOND project page (secondary) |
+| Neural Drive | SuperTuxKart | 130.8M (262 MB ONNX) | 384x192 | not stated ("sluggish") | yes, browser WebGPU | last 7 frames | model card, Korben.info |
+| **Ours (mem_v2)** | Craftax-Classic | **8.1M** | 63x63 | 8 fps (laptop browser, WebGPU); full device table pending | **yes, browser WebGPU / WASM** | **yes: map memory, measured** | Step 5/6 |
+
+## C5. Memory: round-trip consistency (walk out, come back)
+
+Protocol as in Long-Context State-Space Video World Models (2025) and Spatial Memory Intelligence (2026): compare the
+returning view with the real one (PSNR / SSIM / LPIPS), plus our referee's static-tile accuracy. Same environment,
+same cases, all variants trained with the same recipe.
+
+| Variant | Tiles right on return (2 / 4 / 8 / 12 steps out) | PSNR / SSIM / LPIPS |
 |---|---|---|
-| DIAMOND (diffusion world model) | 1.46 (IQM 0.64); beats humans on 11 of 26 games | DIAMOND paper |
-| STORM | 1.27 | STORM paper |
-| DreamerV3 | 1.12 | STORM paper |
-| IRIS | 1.05 (beats humans on 10 of 26) | IRIS / STORM papers |
-| TWM | 0.96 | STORM paper |
-| SimPLe | 0.33 | STORM paper |
+| Copy last frame | pending | pending |
+| No memory (DIAMOND-style, nomem_v1) | 0.81 / 0.78 / 0.68 / 0.56 | pending |
+| 16-frame context (ctx16_v1) | 0.82 / 0.77 / 0.64 / 0.56 | pending |
+| **Map memory (mem_v2)** | **0.90 / 0.89 / 0.79 / 0.64** | pending |
 
-## 3. Playable world models (a game drawn by a model, played live)
+## Not entered
 
-No shared score exists; papers report the game, speed, hardware and size. Numbers below come partly from project pages
-and secondary sources (marked).
-
-| Model | Game | Size | Speed (hardware) | Memory of places off screen | Runs in a browser | Source |
-|---|---|---|---|---|---|---|
-| Genie 3 (Google DeepMind) | any (generated worlds) | not published | 24 fps at 720p (datacenter) | some (minutes) | no (hosted) | secondary |
-| Oasis (Decart/Etched) | Minecraft | ~500M (open checkpoint) | 20 fps (H100) | weak | no (hosted) | secondary |
-| GameNGen (Google) | Doom | not found | 20 fps (TPU) | ~3 s of history | no | secondary |
-| DIAMOND CS:GO | Counter-Strike | not found | ~10 fps (RTX 3090) | ~recent frames | no (local GPU) | project page (secondary) |
-| EDELINE | Crafter, Atari | 11M | - | yes (state-space memory) | no | EDELINE paper |
-| **Ours (mem_v2)** | Craftax-Classic | **8M** (4.5M drawing + 3.6M scoreboard) | **8 fps in a laptop browser** (WebGPU) | **yes: map memory; walk-out-and-back 80% vs 70% without** | **yes** | `results/06_memory`, Step 5 |
-
-Where we stand: by far the smallest playable world model here and the only one running on the player's own device in
-a browser; its memory is measured and works. It is also far simpler than these (a 63x63 pixel-art game vs 3D games).
-
-## 4. Our own world-model quality numbers (no published equivalents for Crafter)
-
-The Crafter world-model papers report agent scores, not picture quality, so these have nothing to compare against:
-one-step error ~2/255 (copying the last frame: ~4); terrain right after 10 / 100 / 1000 dream steps: 81% / 31% / 20%
-(a frozen frame: 60% / 22% / 25%); dream skills: place table ~50%, wooden pickaxe ~54%, chop ~33%, night ~63%.
+| Table | Reason |
+|---|---|
+| Atari 100k (DIAMOND 1.46, STORM 1.27, DreamerV3 1.12, IRIS 1.05) | 26 games x seeds: hundreds of units |
+| TECO DMLab / Minecraft video prediction (TECO PSNR 21.9) | 3D first-person data; needs a different memory design |
+| CrafterDojo imitation (C-VPT 95.6-97.7 score from a 10B-step expert's 20k episodes) | Our expert (1B steps, 87.5) caps imitation |
+| Crafter / Craftax 10M steps | ~10x the 1M cost |
 
 ## Sources
 
-- Crafter: Hafner, "Benchmarking the Spectrum of Agent Capabilities" (2021), https://arxiv.org/abs/2109.06780
+- Crafter: Hafner (2021), https://arxiv.org/abs/2109.06780
 - Craftax: Matthews et al. (2024), https://arxiv.org/abs/2402.16801
-- Delta-IRIS: Micheli et al., "Efficient World Models with Context-Aware Tokenization" (2024), https://arxiv.org/abs/2406.19320
+- Dedieu et al., "Improving Transformer World Models for Data-Efficient RL" (ICML 2025), https://arxiv.org/abs/2502.01591
+- CrafterDojo (2025), https://arxiv.org/abs/2508.13530
+- Delta-IRIS (2024), https://arxiv.org/abs/2406.19320
 - EDELINE (ICML 2025), https://arxiv.org/abs/2502.00466
 - Masked Latent Transformers (2025), https://arxiv.org/abs/2507.04075
-- Dedieu et al., "Improving Transformer World Models for Data-Efficient RL" (ICML 2025), https://arxiv.org/abs/2502.01591
 - Curious Replay (ICML 2023), https://arxiv.org/abs/2306.15934
-- DIAMOND, "Diffusion for World Modeling: Visual Details Matter in Atari" (NeurIPS 2024), https://arxiv.org/abs/2405.12399
+- DIAMOND (NeurIPS 2024), https://arxiv.org/abs/2405.12399
 - STORM (2023), https://arxiv.org/abs/2310.09615
-- Playable world models overview: https://cloudzy.com/blog/games-without-a-game-engine/ and https://worldsimulator.ai/blog/articles/best-ai-world-models (secondary)
+- TECO (ICML 2023), https://arxiv.org/abs/2210.02396
+- Long-Context State-Space Video World Models (2025), https://arxiv.org/abs/2505.20171
+- Spatial Memory Intelligence (2026), https://arxiv.org/html/2610.02521v1
+- MineWorld (2025), https://arxiv.org/abs/2504.08388
+- Matrix-Game 2.0 (2025), https://arxiv.org/abs/2508.13009
+- Neural Drive model card, https://huggingface.co/codelion/neural-drive-model
+- Secondary (speed figures): https://cloudzy.com/blog/games-without-a-game-engine/ , https://korben.info/en/neural-drive-kart-game-no-engine-browser-webgpu.html
