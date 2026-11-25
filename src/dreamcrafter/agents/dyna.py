@@ -209,6 +209,7 @@ class Dyna:
         resets[1:] = d[:-1]                                          # after an imagined end the GRU starts fresh
         batch = {"obs": torch.stack(xs), "actions": torch.stack(acts), "logp": torch.stack(logps),
                  "advantages": adv, "returns": ret, "resets": resets, "h0": h0}
-        learner.update(batch, epochs=1, minibatches=1)               # paper: 1 epoch, 1 minibatch (48 x 20)
+        learner.update(batch, epochs=1, minibatches=1, update_norm=False)   # paper: 1 epoch, 1 minibatch (48 x 20);
+        # the dream's returns do not move the value normalisation (pilot: its scale jumped 0.62 -> 1.48 at warmup)
         self.imagined += H * self.n_env
         return {"reward_per_step": float(r.mean()), "p_end": float(d.float().mean())}

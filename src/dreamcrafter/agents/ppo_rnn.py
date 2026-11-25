@@ -279,12 +279,14 @@ class PPOLearner:
             for g in self.opt.param_groups:
                 g["lr"] = self.cfg.lr * max(0.0, 1.0 - frac_done)
 
-    def update(self, batch: dict, epochs: int | None = None, minibatches: int | None = None) -> dict:
+    def update(self, batch: dict, epochs: int | None = None, minibatches: int | None = None, update_norm: bool = True) -> dict:
+        """update_norm=False: do not move the value-normalisation statistics (imagined batches: the dream's returns
+        must not rescale the value targets of real data)."""
         cfg = self.cfg
         epochs = epochs or cfg.epochs
         minibatches = minibatches or cfg.minibatches
         T, B = batch["actions"].shape
-        if cfg.value_norm:
+        if cfg.value_norm and update_norm:
             self.vnorm.update(batch["returns"])
         ret_n = (batch["returns"] - self.vnorm.mean) / self.vnorm.std
         adv = batch["advantages"]
@@ -429,7 +431,9 @@ def train(cfg: PPOConfig, seed: int, device="cuda", log=print, imagine=None, on_
                 f"reward {row['recent_reward_pct'] or 0:.1f}% | entropy {st['entropy']:.2f} | kl {st['approx_kl']:.4f} "
                 f"clip {st['clipfrac']:.2f} | logit std {st['logit_std']:.1f} max {st['logit_absmax']:.0f} | "
                 f"adv std {st['adv_std_raw']:.3f} vnorm std {st['vnorm_std']:.3f}"
-                + (f" | imagined {st.get('imagined_frames', 0):,}" if 'imagined_frames' in st else ""))
+                + (f" | imagined {st.get('imagined_frames', 0):,}" if 'imagined_frames' in st else "")
+                + (f" (r/step {st['imag_reward_per_step']:.3f} p_end {st['imag_p_end']:.3f} updates {st.get('ac_updates_done')})"
+                   if 'imag_reward_per_step' in st else ""))
         if checkpoint is not None and time.time() - last_ck > 20 * 60:
             checkpoint({"net": net.state_dict(), "opt": learner.opt.state_dict(), "vnorm": (learner.vnorm.mean, learner.vnorm.var),
                         "t": t, "episodes": episodes, "history": history})
