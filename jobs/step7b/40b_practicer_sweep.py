@@ -9,7 +9,7 @@ from dreamcrafter.agents.practicer import train_practicer
 from dreamcrafter.export.dream_onnx import load_dream
 from dreamcrafter.world_model.step4 import prepare_cache
 
-log = Log("40_practicer_sweep")
+log = Log("40b_practicer_sweep")
 cache = prepare_cache(out=pathlib.Path("/content/cache/v0pos"))
 den, sb, _ = load_dream(download("06_memory/mem_v2/weights_5000.pt"))
 den, sb = den.cuda(), best_scoreboard(sb.cuda(), log)
@@ -25,4 +25,4 @@ best = max(out, key=lambda h: out[h]["score"])
 upload_json({"sampler_steps": steps, "by_horizon": out, "best_horizon": best}, "07b/practicer_sweep.json")
 log(f"best horizon {best}")
 log.flush()
-mark_done("40_practicer_sweep")
+mark_done("40b_practicer_sweep")

@@ -25,6 +25,12 @@ from dreamcrafter.agents.dreamenv import DreamEnv
 from dreamcrafter.agents.policy import Policy
 
 
+def local_path(run: str, suffix: str) -> str:
+    """Local file for a run named like an HF folder ("07b/sweep_h15" -> /content/07b_sweep_h15<suffix>); a slash
+    in the name made torch.save fail (job 40)."""
+    return f"/content/{run.replace('/', '_')}{suffix}"
+
+
 def lambda_returns(r, c, v, gamma: float, lam: float):
     """r, c [H, B]; v [H+1, B] -> G [H, B]."""
     H = r.shape[0]
@@ -146,8 +152,8 @@ def train_practicer(run: str, den, sb, cache_dir, updates: int, batch: int = 128
     t0 = last_ck = time.time()
 
     def checkpoint():
-        torch.save({"practicer": pr.state_dict(), "hist": hist, "evals": evals}, f"/content/{run}_ck.pt")
-        upload_file(f"/content/{run}_ck.pt", f"{run}/checkpoint.pt")
+        torch.save({"practicer": pr.state_dict(), "hist": hist, "evals": evals}, local_path(run, "_ck.pt"))
+        upload_file(local_path(run, "_ck.pt"), f"{run}/checkpoint.pt")
 
     def real_check(n, final=False):
         res = evaluate_real(pr.pol, n_episodes=n, seed=seed + (100 if final else 0),
@@ -174,8 +180,8 @@ def train_practicer(run: str, den, sb, cache_dir, updates: int, batch: int = 128
                 log.flush()
     final = real_check(final_episodes, final=True)
     checkpoint()
-    torch.save(pr.pol.state_dict(), f"/content/{run}.pt")
-    upload_file(f"/content/{run}.pt", f"{run}/policy.pt")
+    torch.save(pr.pol.state_dict(), local_path(run, ".pt"))
+    upload_file(local_path(run, ".pt"), f"{run}/policy.pt")
     summary = {"run": run, "updates": pr.update, "batch": batch, "horizon": horizon, "dream_frames": pr.update * batch * horizon,
                "minutes": round((time.time() - t0) / 60, 1), "real_game": final, "checks": evals,
                "train_tail": {k: float(np.mean([h[k] for h in hist[-50:]])) for k in ("dream_return", "p_end", "entropy")}}

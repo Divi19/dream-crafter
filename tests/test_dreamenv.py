@@ -153,3 +153,9 @@ def test_practicer_from_copier_with_kl(tmp_path):
     p = Practicer(env, horizon=2, device="cpu", init_policy=start, kl_coef=0.1)
     out = p.step()
     assert np.isfinite(out["kl_to_start"]) and out["kl_to_start"] >= 0
+
+
+def test_practicer_local_paths_have_no_subfolders():
+    from dreamcrafter.agents.practicer import local_path
+
+    assert local_path("07b/sweep_h15", "_ck.pt") == "/content/07b_sweep_h15_ck.pt"
