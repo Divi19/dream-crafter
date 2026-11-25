@@ -49,3 +49,15 @@ def test_dream_env_steps(tmp_path, memory):
         obs, r, p_end = env.step(torch.randint(0, 17, (5,)))
     assert obs.shape == (5, 6, 63, 63) and r.shape == (5,) and ((p_end >= 0) & (p_end <= 1)).all()
     assert obs.abs().max() <= 1
+
+
+def test_copier_trains_on_expert_steps(tmp_path):
+    from dreamcrafter.agents.copier import BCSampler, train_copier
+
+    _fake_cache(tmp_path, eps=6)
+    policy = np.array([0, 1, 0, 2, 0, 0])                 # episodes 0, 2, 4, 5 are expert
+    s = BCSampler(tmp_path, policy, batch=4)
+    b = s.next()
+    assert b["frames"].shape == (4, 2, 63, 63, 3) and b["action"].max() < 17
+    pol, info = train_copier(tmp_path, policy, steps=3, batch=4, device="cpu", val_every=3, log=lambda m: None)
+    assert len(info["history"]) == 1 and np.isfinite(info["history"][0]["val_loss"])

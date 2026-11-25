@@ -82,7 +82,7 @@ def train_copier(cache_dir, policy_of_episode, steps: int = 15_000, batch: int =
         scaler.unscale_(opt)
         torch.nn.utils.clip_grad_norm_(pol.parameters(), 1.0)
         scaler.step(opt); scaler.update(); sched.step()
-        run_loss += float(loss); run_acc += float((logits.argmax(-1) == act).float().mean())
+        run_loss += loss.item(); run_acc += (logits.argmax(-1) == act).float().mean().item()
         if step % val_every == 0 or step == steps:
             pol.eval()
             with torch.no_grad(), torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
