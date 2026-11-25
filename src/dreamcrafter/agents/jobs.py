@@ -67,3 +67,17 @@ class Log:
         except Exception as e:                      # a failed upload never stops a run
             print(f"log upload failed: {e}", flush=True)
         self.last = time.time()
+
+
+def chosen_sampler_steps(log=print, tolerance: float = 0.02) -> int:
+    """Denoising steps for imagination: the fewest whose 10-step terrain accuracy is within `tolerance` of 3 steps,
+    from job 10's 07_proof/07b/dream_checks.json; 3 if that file is missing."""
+    try:
+        chk = json.load(open(download(f"{AREA}/07b/dream_checks.json")))["sampler_steps"]
+        ref = chk["3"]["h10_tiles"]
+        steps = min(int(s) for s, v in chk.items() if v["h10_tiles"] >= ref - tolerance)
+    except Exception as e:
+        log(f"no dream_checks.json ({e}); using 3 denoising steps")
+        steps = 3
+    log(f"imagination uses {steps} denoising step(s)")
+    return steps

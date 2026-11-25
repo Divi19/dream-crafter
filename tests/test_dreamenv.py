@@ -121,3 +121,35 @@ def test_scoreboard_accuracy_runs(tmp_path):
     out = scoreboard_accuracy(Scoreboard(4, 20), tmp_path, device="cpu", batch=16)
     assert out["transitions"] == 4 * (20 - 3) and out["achievement_events"] > 0 and out["deaths"] == 2
     assert 0 <= out["death_auroc"] <= 1
+
+
+def test_start_window_starts_at_episode_beginnings(tmp_path):
+    from dreamcrafter.agents.dreamenv import StartSampler
+
+    _fake_cache(tmp_path, eps=3, L=20)
+    s = StartSampler(tmp_path, 4, start_window=1)
+    frames = np.load(tmp_path / "frames.npy")
+    starts = {0, 21, 42}
+    for _ in range(5):
+        b = s.next(6)
+        for f in b["frames"][:, 0]:
+            hit = [i for i in starts if np.array_equal(frames[i], f)]
+            assert hit, "context does not start at an episode's first frame"
+
+
+def test_practicer_from_copier_with_kl(tmp_path):
+    from dreamcrafter.agents.dreamenv import DreamEnv, StartSampler
+    from dreamcrafter.agents.policy import Policy
+    from dreamcrafter.agents.practicer import Practicer
+    from dreamcrafter.export.dream_onnx import random_dream
+
+    _fake_cache(tmp_path)
+    den, sb = random_dream(0, memory=True)
+    env = DreamEnv(den, sb, StartSampler(tmp_path, den.cfg.context), batch=3, device="cpu", steps=1)
+    start = Policy().state_dict()
+    for k in start:                                     # a non-uniform starting policy
+        if k.endswith("pi.bias"):
+            start[k] = torch.linspace(-1, 1, 17)
+    p = Practicer(env, horizon=2, device="cpu", init_policy=start, kl_coef=0.1)
+    out = p.step()
+    assert np.isfinite(out["kl_to_start"]) and out["kl_to_start"] >= 0

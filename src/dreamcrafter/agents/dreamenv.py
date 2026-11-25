@@ -39,7 +39,9 @@ class GpuHud:
 class StartSampler:
     """Random start contexts (K real frames, HUD numbers at the last one, K-1 actions, K positions) from a frame cache."""
 
-    def __init__(self, cache_dir: str | Path, K: int, seed: int = 0):
+    def __init__(self, cache_dir: str | Path, K: int, seed: int = 0, start_window: int | None = None):
+        """start_window: only start in the first `start_window` steps of each episode (1 = at the very start, where
+        every achievement is still to be earned); None = anywhere in the episode."""
         d = Path(cache_dir)
         meta = json.loads((d / "meta.json").read_text())
         self.frames = np.load(d / "frames.npy", mmap_mode="r")
@@ -49,6 +51,8 @@ class StartSampler:
         starts, frames_per_ep = np.array(meta["starts"]), np.array(meta["lengths"]) + 1
         ok = frames_per_ep >= K + 1                     # leave at least one real step after the context
         self.starts, self.n = starts[ok], frames_per_ep[ok] - K
+        if start_window is not None:
+            self.n = np.minimum(self.n, start_window)
         self.p = self.n / self.n.sum()
         self.K, self.rng = K, np.random.default_rng(seed)
 
