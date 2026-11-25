@@ -19,7 +19,7 @@ steps = chosen_sampler_steps(log)
 try:
     H = int(json.load(open(download("07_proof/07b/practicer_sweep.json")))["best_horizon"])
 except Exception:
-    H = 15
+    H = 30            # job 40b measured H=15 -> 2.35, H=30 -> 3.58 (H=50 ran out of memory before its summary)
 log(f"horizon {H}")
 copier = torch.load(download("07_proof/copier_s0/policy.pt"), map_location="cuda")
 r = train_practicer("07b/refined_copier_s0", den, sb, cache, updates=600, batch=64, seed=0, horizon=H, eval_every=200,

@@ -87,8 +87,12 @@ class Practicer:
         obs = torch.stack(obs)                                   # [H+1, B, 6, 63, 63]
         a, r, c = torch.stack(acts), torch.stack(rews), torch.stack(conts)
         self.pol.train()
-        with torch.autocast(**auto):
-            logits, v = self.pol(obs.reshape((H + 1) * B, 6, 63, 63))
+        flat = obs.reshape((H + 1) * B, 6, 63, 63)
+        outs = []
+        for i in range(0, len(flat), 1024):                     # chunks: 51 x 64 frames at once ran out of memory (job 40b, H=50)
+            with torch.autocast(**auto):
+                outs.append(self.pol(flat[i:i + 1024]))
+        logits = torch.cat([o[0] for o in outs]); v = torch.cat([o[1] for o in outs])
         logits, v = logits.float().view(H + 1, B, -1)[:H], v.float().view(H + 1, B)
         with torch.no_grad():
             G = lambda_returns(r, c, v.detach(), self.gamma, self.lam)
@@ -105,7 +109,8 @@ class Practicer:
         kl = torch.zeros(())
         if self.ref is not None:
             with torch.no_grad(), torch.autocast(**auto):
-                ref_logits, _ = self.ref(obs[:H].reshape(H * B, 6, 63, 63))
+                flat_ref = obs[:H].reshape(H * B, 6, 63, 63)
+                ref_logits = torch.cat([self.ref(flat_ref[i:i + 1024])[0] for i in range(0, len(flat_ref), 1024)])
             ref_logp = F.log_softmax(ref_logits.float().view(H, B, -1), -1)
             kl = (ref_logp.exp() * (ref_logp - logp)).sum(-1)
             loss = loss + self.kl_coef * (kl * w).mean()
