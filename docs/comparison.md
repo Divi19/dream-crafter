@@ -62,7 +62,7 @@ Filled from C1: parameters, wall-clock and GPU type, score per million parameter
 | GameNGen | Doom | - | - | 20 fps (TPU) | no | ~3 s of frames | secondary |
 | DIAMOND CS:GO | Counter-Strike | - | - | ~10 fps (RTX 3090) | local GPU | recent frames | DIAMOND project page (secondary) |
 | Neural Drive | SuperTuxKart | 130.8M (262 MB ONNX) | 384x192 | not stated ("sluggish") | yes, browser WebGPU | last 7 frames | model card, Korben.info |
-| **Ours (mem_v2)** | Craftax-Classic | **8.1M** | 63x63 | 8 fps (laptop browser, WebGPU); full device table pending | **yes, browser WebGPU / WASM** | **yes: map memory, measured** | Step 5/6 |
+| **Ours (mem_v2)** | Craftax-Classic | **8.1M** | 63x63 | **54 ms/frame = up to 18.5 fps** in a laptop browser (WebGPU, 3 denoising steps, memory on; loads in 4.6 s); plays at its 8 Hz game tick | **yes, browser WebGPU / WASM** | **yes: map memory, measured** | measured 2026-11-25, private Space |
 
 ## C5. Memory: round-trip consistency (walk out, come back)
 
