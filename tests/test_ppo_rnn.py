@@ -81,3 +81,15 @@ def test_ppo_ratio_is_one_before_the_update():
         logits, _ = net.unroll(batch["obs"], batch["h0"], batch["resets"])
     logp = torch.log_softmax(logits.float(), -1).gather(-1, batch["actions"][..., None]).squeeze(-1)
     assert torch.allclose(logp, batch["logp"], atol=1e-5)
+
+
+def test_policy_starts_near_uniform():
+    """Default config: the policy's first output is close to uniform (small actor init), so the first PPO update
+    cannot make it deterministic (default init gave KL ~15 on the first update and collapsed the policy)."""
+    from dreamcrafter.agents.ppo_rnn import ImpalaGRU, PPOConfig
+
+    cfg = PPOConfig(hidden=32, head=256, channels=(16, 16, 32))
+    net = ImpalaGRU(cfg)
+    logits, _, _ = net.step(torch.rand(4, 3, 63, 63), net.initial(4, "cpu"))
+    ent = -(torch.softmax(logits, -1) * torch.log_softmax(logits, -1)).sum(-1)
+    assert float(ent.min()) > 0.99 * float(np.log(17))

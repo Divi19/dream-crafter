@@ -56,6 +56,10 @@ class PPOConfig:
     hidden: int = 256
     head: int = 2048
     channels: tuple = (64, 64, 128)
+    actor_init_std: float = 0.01     # orthogonal init of the policy's output layer with this gain (as CleanRL). With
+                                     # PyTorch's default init the 2048-wide head starts so confident that the first PPO
+                                     # update has KL ~15 and the policy goes deterministic (job 20b; reproduced on CPU)
+    value_norm: bool = True          # standardise value targets with a moving average (paper); False = raw returns
 
 
 # ------------------------------------------------------------------------------------------------ network
@@ -115,6 +119,9 @@ class ImpalaGRU(nn.Module):
         self.actor = Head(zdim + cfg.hidden, cfg.head, N_ACTIONS)
         self.critic = Head(zdim + cfg.hidden, cfg.head, 1)
         self.hidden = cfg.hidden
+        if cfg.actor_init_std > 0:
+            nn.init.orthogonal_(self.actor.out.weight, gain=cfg.actor_init_std); nn.init.zeros_(self.actor.out.bias)
+            nn.init.orthogonal_(self.critic.out.weight, gain=1.0); nn.init.zeros_(self.critic.out.bias)
 
     def initial(self, B, device):
         return torch.zeros(B, self.hidden, device=device)
@@ -277,7 +284,8 @@ class PPOLearner:
         epochs = epochs or cfg.epochs
         minibatches = minibatches or cfg.minibatches
         T, B = batch["actions"].shape
-        self.vnorm.update(batch["returns"])
+        if cfg.value_norm:
+            self.vnorm.update(batch["returns"])
         ret_n = (batch["returns"] - self.vnorm.mean) / self.vnorm.std
         adv = batch["advantages"]
         adv = (adv - adv.mean()) / (adv.std() + 1e-8)
@@ -301,9 +309,16 @@ class PPOLearner:
                 loss.backward()
                 gn = nn.utils.clip_grad_norm_(self.net.parameters(), cfg.max_grad_norm)
                 self.opt.step()
-                stats.append((pg.item(), vl.item(), ent.item(), float(gn)))
+                with torch.no_grad():
+                    lr_ = logp - batch["logp"][:, idx]
+                    kl = ((ratio - 1) - lr_).mean()                    # approx KL (Schulman's k3 estimator)
+                    clipfrac = ((ratio - 1).abs() > cfg.clip).float().mean()
+                stats.append((pg.item(), vl.item(), ent.item(), float(gn), kl.item(), clipfrac.item(),
+                              logits.float().std().item(), logits.float().abs().max().item()))
         s = np.mean(stats, 0)
-        return {"pg": s[0], "vl": s[1], "entropy": s[2], "grad_norm": s[3]}
+        return {"pg": s[0], "vl": s[1], "entropy": s[2], "grad_norm": s[3], "approx_kl": s[4], "clipfrac": s[5],
+                "logit_std": s[6], "logit_absmax": s[7], "adv_std_raw": float(batch["advantages"].std()),
+                "ret_mean": float(batch["returns"].mean()), "vnorm_std": self.vnorm.std}
 
     def value_denorm(self, v: torch.Tensor) -> torch.Tensor:
         return v * self.vnorm.std + self.vnorm.mean
@@ -379,7 +394,7 @@ def evaluate_recurrent(net: ImpalaGRU, n_episodes: int = 256, seed: int = 0, max
 
 
 def train(cfg: PPOConfig, seed: int, device="cuda", log=print, imagine=None, on_step=None, checkpoint=None,
-          resume: dict | None = None) -> dict:
+          resume: dict | None = None, log_every: int = 10) -> dict:
     """Real-environment PPO with an optional Dyna hook: imagine(net, learner, t) runs PPO updates on imagined data
     after each real update (it decides itself whether to act, e.g. only after a warmup). on_step(frame_u8,
     labels_of_that_frame, action, reward, done) sees every real transition (to fill a replay buffer).
@@ -405,13 +420,15 @@ def train(cfg: PPOConfig, seed: int, device="cuda", log=print, imagine=None, on_
         st = learner.update(batch)
         if imagine is not None:
             st.update(imagine(net, learner, t) or {})
-        if (t // per_iter) % 10 == 0 or t >= cfg.total_steps:
+        if (t // per_iter) % log_every == 0 or t >= cfg.total_steps:
             recent = scores(episodes[-200:])
             row = {"t": t, "minutes": round((time.time() - t0) / 60, 1), **{k: v for k, v in st.items() if not isinstance(v, (list, dict))},
                    "recent_score": recent.get("score"), "recent_reward_pct": recent.get("reward_pct"), "episodes": len(episodes)}
             history.append(row)
             log(f"t {t:,} | {row['minutes']} min | recent 200 episodes: score {row['recent_score'] or 0:.2f} "
-                f"reward {row['recent_reward_pct'] or 0:.1f}% | entropy {st['entropy']:.2f}"
+                f"reward {row['recent_reward_pct'] or 0:.1f}% | entropy {st['entropy']:.2f} | kl {st['approx_kl']:.4f} "
+                f"clip {st['clipfrac']:.2f} | logit std {st['logit_std']:.1f} max {st['logit_absmax']:.0f} | "
+                f"adv std {st['adv_std_raw']:.3f} vnorm std {st['vnorm_std']:.3f}"
                 + (f" | imagined {st.get('imagined_frames', 0):,}" if 'imagined_frames' in st else ""))
         if checkpoint is not None and time.time() - last_ck > 20 * 60:
             checkpoint({"net": net.state_dict(), "opt": learner.opt.state_dict(), "vnorm": (learner.vnorm.mean, learner.vnorm.var),
