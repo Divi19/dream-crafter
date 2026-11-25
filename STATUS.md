@@ -21,13 +21,13 @@ _Last updated: 2026-11-24_
 - What works: short dreams (10-step terrain 0.76 vs 0.60 frozen) and the scoreboard (wood right after a chop 100%, pickaxe 98%, one step from real frames).
 - Decision: chosen over dream_v2 for half the made-up diamonds and better short dreams; v4 not tried, since more autoregressive steps did not move drift.
 
-## Step 5 (built; public launch parked by the user on 2026-11-24; branch `step5/launch`, not merged)
+## Step 5 (built; public launch parked by the user on 2026-11-24; merged to main)
 - Private Space **`Divi19/dream-crafter`** (static, built by `scripts/build_space.py`, notebook cell 16): dream_v3 in ONNX Runtime Web, WebGPU ~51 ms per frame (8 frames/s at an 8 Hz tick), WASM fallback; export matches PyTorch (4 of 35,721 values off by one 8-bit level).
 - Dream-control buttons: drop diamond works; make night darkens only slightly; spawn zombie does nothing visible (model limit, written in the README).
 - Replay mode: 3 real expert recordings (held-out worlds) next to the dream with the same keypresses; first frame identical, drift within tens of steps.
 - Parked: making the Space public and the stranger test ("done when"), plus the Step 5 report. The user chose to focus on the model first.
 
-## Step 6 (memory: done, branch `step6/memory`, not merged)
+## Step 6 (memory: done, merged to main)
 - **Map memory** (`world_model/memory.py`): a pixel map of the world, pasted at the player's position each frame and read back at the next position (picture + seen mask, 4 extra input channels). The scoreboard gained a move head that predicts the position change, so a dream tracks its own position.
 - **Results (cold start, final evaluation, 32 cases each):**
 
@@ -42,7 +42,21 @@ _Last updated: 2026-11-24_
 - **The gain is the memory's:** the same extra training without it does nothing (0.700 -> 0.708), and a 16-frame context does nothing either (0.699). With memory every walk length improves.
 - **Weak spots:** warm-start out-and-back is lower with memory; made-up diamonds are noisy at 32 episodes.
 - **Browser:** the private Space `Divi19/dream-crafter` now runs **mem_v2** with the map memory in JavaScript (tests: ONNX parity with memory, JS memory = Python memory; a hand walk out and back in the Space brings the start layout back).
-- **Done:** mem_v2 is the Step 6 model; report `reports/06_memory.ipynb`. Branch not merged to main (waiting for the user).
+- **Done:** mem_v2 is the Step 6 model; report `reports/06_memory.ipynb`.
+
+## Step 7 (the proof: done, branch `step7/proof`, not merged)
+- **Copier** (behaviour cloning on the expert episodes of dataset v0, from pixels) vs **practicer** (actor-critic trained only inside the mem_v2 dream, 1.44M dream frames per seed). Same network: last 2 frames -> 17 game actions. Real game: 256 episodes on held-out worlds per run.
+
+| | random | copier (3 seeds) | practicer (2 seeds) | expert (reference, symbolic) |
+|---|---|---|---|---|
+| Crafter score | 1.8 | 44.7 / 42.2 / 43.0 | 2.1 / 2.3 | 87.5 |
+| wood / table / wood pickaxe % | 47 / 10 / 0 | 100 / 97-99 / 95-97 | 40-51 / 4-6 / 1 | 100 / 100 / 100 |
+| stone / stone pickaxe / iron % | 0 / 0 / 0 | 87-92 / 65-69 / 37-39 | 0 / 0 / 0 | 100 / 99 / 97 |
+| reward per 15 dream steps | 0.14 | 0.27-0.29 | 0.20-0.24 | |
+
+- **The copier wins by far.** The practicer learned the sapling/plant loop (95-100%) and little else; it is worse than random at wood and table.
+- **Not a dream exploit:** inside the dream the copier also earns more reward than the practicer, so the dream does reward better play; the practicer's training did not find it (15-step imagined rollouts from random mid-episode starts, 1.44M dream frames; the dream shows chopping only ~1/3 of the time).
+- Report: `reports/07_proof.ipynb`. Results: `results/07_proof/step7_summary.json`. Compute: 11.3 units.
 
 ## Ideas for later (parked by the user on 2026-11-24: finish Step 6, then Step 7, then decide)
 Ranked by value for units; each starts with a cheap test.
@@ -54,8 +68,7 @@ Ranked by value for units; each starts with a cheap test.
 6. Step 7 with 5 seeds instead of 3: +30-50 units.
 
 ## Next
-- Finish Step 6's comparison (above), then decide on browser support for the memory model.
-- Optional cheap check (~0.5 units, no training): more than 3 denoising steps, to see whether some drift comes from the sampler.
+- Step 8 (full launch) needs the user: making things public. Before it, the parked ideas above (bigger test sets, more sampler steps, longer self-practice with memory, a bigger model, more walking practice) are the candidates for a better dream, and a stronger practicer (longer imagined rollouts, starting from real episode starts, more dream frames) for a fairer Step 7.
 
 ## Latest results (cold start, held-out worlds)
 | | dream_v1 @ 29,356 | dream_v2 | dream_v3 | frozen frame |
