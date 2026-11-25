@@ -4,8 +4,22 @@
     {
       "name": "web-bench",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["web/bench/serve.py", "8765", "web/bench"],
+      "runtimeArgs": [
+        "web/bench/serve.py",
+        "8765",
+        "web/bench"
+      ],
       "port": 8765
+    },
+    {
+      "name": "play",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "web/bench/serve.py",
+        "8766",
+        "web/play"
+      ],
+      "port": 8766
     }
   ]
 }

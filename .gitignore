@@ -38,3 +38,12 @@ secrets/
 .DS_Store
 .vscode/
 .idea/
+
+# Pinned third-party checkouts (cloned at setup, not vendored)
+third_party/*/
+
+# Play page model files (built by scripts/export_dream_onnx.py)
+web/play/model/
+# rendered from the dataset; rebuilt by scripts/make_replay_assets.py, shipped with the Space
+web/play/assets/replays.json
+build/

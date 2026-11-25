@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream Crafter</title>
+<style>
+  :root { --bg: #fafafa; --fg: #1a1a1a; --muted: #666; --line: #ddd; --accent: #2a6; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161616; --fg: #eee; --muted: #999; --line: #333; } }
+  :root[data-theme="dark"] { --bg: #161616; --fg: #eee; --muted: #999; --line: #333; }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 980px; padding: 24px 16px; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  .muted { color: var(--muted); }
+  .wrap { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; }
+  canvas { width: min(504px, 100%); aspect-ratio: 1; image-rendering: pixelated; border: 1px solid var(--line); background: #000; outline: none; }
+  canvas:focus { border-color: var(--accent); }
+  .side { flex: 1; min-width: 260px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: left; font-variant-numeric: tabular-nums; }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 13px; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  button, select { font: inherit; padding: 4px 10px; }
+  .screens { display: flex; gap: 12px; flex-wrap: wrap; }
+  .screens figure { margin: 0; flex: 0 1 504px; }
+  .screens canvas { width: 100%; }
+  .screens figcaption { color: #999; font-size: 13px; }
+  .screens.two figure { flex: 1 1 240px; max-width: 400px; }
+  .screens.two canvas { width: 100%; }
+  .big { font-size: 28px; font-variant-numeric: tabular-nums; }
+  #status { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Dream Crafter</h1>
+<p class="muted">Every frame below is drawn by a diffusion world model running on this device; there is no game engine.
+The HUD is drawn from the dream's predicted numbers. <span id="weights"></span></p>
+
+<div class="wrap">
+  <div>
+    <div class="screens">
+      <figure><canvas id="screen" width="63" height="63" tabindex="0"></canvas><figcaption id="dreamcap" hidden>dream</figcaption></figure>
+      <figure id="realfig" hidden><canvas id="real" width="63" height="63"></canvas><figcaption>real game (recording)</figcaption></figure>
+    </div>
+    <div class="controls">
+      <button id="play" disabled>Play</button>
+      <button id="reset" disabled>Restart</button>
+      <label>World <select id="world"></select></label>
+      <label>Replay <select id="replay"><option value="">off (play yourself)</option></select></label>
+      <label>Tick <select id="hz"><option>5</option><option selected>8</option><option>10</option></select> Hz</label>
+      <label>Steps <select id="steps"><option>1</option><option>2</option><option selected>3</option></select></label>
+      <label>σ<sub>max</sub> <select id="sigmax"><option>1</option><option>2</option><option selected>5</option></select></label>
+    </div>
+    <div class="controls" id="dreamctl"><span class="muted">Dream controls:</span></div>
+    <div class="muted">Click the picture, then play with the keys. Garbage frames mean the weights are random.</div>
+  </div>
+  <div class="side">
+    <div><span class="big" id="fps">–</span> <span class="muted">dream frames / s</span></div>
+    <table>
+      <tr><td>Backend</td><td id="ep">loading…</td></tr>
+      <tr><td>ms / frame (denoiser · scoreboard)</td><td id="ms">–</td></tr>
+      <tr><td>Frame</td><td id="t">0</td></tr>
+      <tr><td>Last action</td><td id="act">–</td></tr>
+      <tr><td>Health · food · drink · energy</td><td id="vitals">–</td></tr>
+      <tr><td>Reward · P(game over)</td><td id="rew">–</td></tr>
+    </table>
+    <h3>Keys <span class="muted">(Craftax-Classic)</span></h3>
+    <table id="keys"></table>
+    <pre id="status" class="muted"></pre>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.webgpu.min.js"></script>
+<script src="dream.js"></script>
+<script>
+"use strict";
+ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/";
+ort.env.wasm.numThreads = crossOriginIsolated ? Math.min(8, navigator.hardwareConcurrency || 4) : 1;
+const { Dream, KEYS, CONTROLS, ACTION_NAMES } = window.DreamCrafter;
+const $ = (id) => document.getElementById(id);
+const status = (m) => { $("status").textContent += m + "\n"; };
+const ctx = $("screen").getContext("2d");
+
+for (const [, [a, key, name]] of Object.entries(KEYS))
+  $("keys").insertAdjacentHTML("beforeend", `<tr><td><kbd>${key}</kbd></td><td>${name}</td></tr>`);
+
+for (const [a, name] of CONTROLS) {
+  const b = document.createElement("button");
+  b.textContent = name; b.dataset.action = a;
+  b.onclick = () => { pressed = a; $("screen").focus(); };   // applied on the next tick, like a key
+  $("dreamctl").appendChild(b);
+}
+
+// input: the last key pressed since the previous tick wins; a held key repeats; otherwise noop
+let pressed = null;
+const held = new Set();
+window.addEventListener("keydown", (e) => {
+  if (!(e.code in KEYS)) return;
+  e.preventDefault();
+  held.add(e.code);
+  if (!e.repeat) pressed = KEYS[e.code][0];
+});
+window.addEventListener("keyup", (e) => held.delete(e.code));
+window.addEventListener("blur", () => held.clear());
+// replay mode: the dream receives the recording's keypresses, and the real frames are shown beside it
+let replay = null;   // {actions, strip: ImageData of the PNG strip, i: index of the next action}
+const realCtx = $("real").getContext("2d");
+function drawReal(t) {   // frame t of the recording = the state after actions[:t]
+  realCtx.putImageData(new ImageData(replay.strip.data.slice(t * 63 * 63 * 4, (t + 1) * 63 * 63 * 4), 63, 63), 0, 0);
+}
+async function loadReplay(r) {
+  const img = new Image();
+  img.src = "data:image/png;base64," + r.frames_png;
+  await img.decode();
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const cx = c.getContext("2d"); cx.drawImage(img, 0, 0);
+  return { actions: r.actions, state: r.state, strip: cx.getImageData(0, 0, img.width, img.height) };
+}
+function replayStart() {   // the first K real frames as uint8 HWC
+  const K = dream.K, rgba = replay.strip.data, u8 = new Uint8Array(K * 63 * 63 * 3);
+  for (let p = 0, q = 0; q < u8.length; p += 4) { u8[q++] = rgba[p]; u8[q++] = rgba[p + 1]; u8[q++] = rgba[p + 2]; }
+  return u8;
+}
+
+function nextAction() {
+  if (replay) return replay.actions[replay.i];
+  if (pressed !== null) { const a = pressed; pressed = null; return a; }
+  const last = [...held].pop();
+  return last ? KEYS[last][0] : 0;
+}
+
+let dream = null, running = false, timer = null, busy = false, skipped = 0;
+const times = [];   // completion times of recent frames, for frames / s
+const stats = { frames: 0, skippedTicks: 0, den: [], sb: [], actions: [] };
+window.dreamStats = stats;
+
+async function tick() {
+  if (busy) { skipped++; stats.skippedTicks = skipped; return; }   // never queue up work: drop the tick
+  busy = true;
+  try {
+    const a = nextAction();
+    if (replay && replay.i >= replay.actions.length) { setRunning(false); status("replay finished"); return; }
+    const ms = await dream.step(a);
+    dream.draw(ctx);
+    if (replay) { replay.i++; drawReal(replay.i); }
+    const now = performance.now();
+    times.push(now);
+    while (times.length && now - times[0] > 3000) times.shift();
+    stats.frames++;
+    stats.actions.push(a);
+    if (stats.actions.length > 200) stats.actions.shift();
+    stats.den.push(ms.den); stats.sb.push(ms.sb);
+    if (stats.den.length > 50) { stats.den.shift(); stats.sb.shift(); }
+    const avg = (v) => v.reduce((s, x) => s + x, 0) / v.length;
+    stats.fps = times.length > 1 ? (times.length - 1) / ((times.at(-1) - times[0]) / 1000) : 0;
+    stats.msDen = avg(stats.den); stats.msSb = avg(stats.sb);
+    $("fps").textContent = stats.fps.toFixed(1);
+    stats.maxFps = 1000 / (stats.msDen + stats.msSb);
+    $("ms").textContent = `${(stats.msDen + stats.msSb).toFixed(0)} (${stats.msDen.toFixed(0)} · ${stats.msSb.toFixed(0)}), up to ${stats.maxFps.toFixed(1)} frames/s`;
+    $("t").textContent = dream.t + (skipped ? `  (${skipped} ticks dropped: model slower than tick)` : "");
+    $("act").textContent = ACTION_NAMES[a];
+    $("vitals").textContent = Array.from(dream.state.slice(0, 4)).join(" · ");
+    $("rew").textContent = `${dream.reward.toFixed(2)} · ${dream.pEnd.toFixed(2)}`;
+  } catch (e) {
+    status("step failed: " + e);
+    setRunning(false);
+  } finally { busy = false; }
+}
+
+function setRunning(on) {
+  running = on;
+  clearInterval(timer);
+  if (on) { times.length = 0; timer = setInterval(tick, 1000 / Number($("hz").value)); $("screen").focus(); }
+  $("play").textContent = on ? "Pause" : "Play";
+}
+
+async function main() {
+  const [cfg, assets] = await Promise.all([fetch("model/model.json").then((r) => r.json()),
+                                           fetch("assets/start.json").then((r) => r.json())]);
+  $("weights").textContent = `Weights: ${cfg.weights}.`;
+  assets.starts.forEach((s, i) => $("world").insertAdjacentHTML("beforeend", `<option value="${i}">${s.name}</option>`));
+  const want = new URLSearchParams(location.search).get("ep");
+  const eps = want ? [want] : (navigator.gpu ? ["webgpu", "wasm"] : ["wasm"]);
+  for (const ep of eps) {
+    try { dream = await Dream.create(ep, cfg, assets); break; }
+    catch (e) { status(`${ep} failed, falling back: ${e}`); }
+  }
+  if (!dream) { $("ep").textContent = "no backend worked"; return; }
+  $("ep").textContent = `${dream.ep}${dream.ep === "wasm" ? ` (${ort.env.wasm.numThreads} threads)` : ""}, loaded in ${dream.loadSeconds.toFixed(1)} s, warm-up ${dream.warmupSeconds.toFixed(1)} s`;
+  stats.ep = dream.ep;
+  dream.draw(ctx);
+  $("play").disabled = $("reset").disabled = false;
+  $("play").onclick = () => setRunning(!running);
+  let replays = null;
+  $("reset").onclick = async () => {
+    while (busy) await new Promise((r) => setTimeout(r, 5));   // let an in-flight frame finish first
+    const which = $("replay").value;
+    if (which === "") {
+      replay = null;
+      dream.reset(Number($("world").value));
+    } else {
+      replay = await loadReplay(replays[Number(which)]);
+      replay.i = dream.K - 1;                                  // actions[0..K-2] lead to the K start frames
+      dream.resetFrom(replayStart(), replay.actions, replay.state);
+      drawReal(replay.i);
+    }
+    $("realfig").hidden = $("dreamcap").hidden = !replay;
+    document.querySelector(".screens").classList.toggle("two", !!replay);
+    $("world").disabled = !!replay;
+    dream.draw(ctx); skipped = 0; $("screen").focus();
+  };
+  fetch("assets/replays.json").then((r) => r.json()).then((j) => {
+    replays = j.replays;
+    replays.forEach((r, i) => $("replay").insertAdjacentHTML("beforeend", `<option value="${i}">${r.name}, ${r.actions.length} steps</option>`));
+  }).catch((e) => status("no replays: " + e));
+  $("replay").onchange = $("reset").onclick;
+  $("world").onchange = $("reset").onclick;
+  $("hz").onchange = () => running && setRunning(true);
+  $("steps").onchange = () => { dream.steps = Number($("steps").value); };
+  $("sigmax").onchange = () => { dream.sigmaMax = Number($("sigmax").value); };
+  window.dreamReady = true;
+}
+main().catch((e) => status("load failed: " + e));
+</script>
+</body>
+</html>
