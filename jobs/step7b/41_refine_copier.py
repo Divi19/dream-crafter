@@ -6,7 +6,7 @@ import pathlib
 
 import torch
 
-from dreamcrafter.agents.jobs import Log, chosen_sampler_steps, download, mark_done
+from dreamcrafter.agents.jobs import Log, best_scoreboard, chosen_sampler_steps, download, mark_done
 from dreamcrafter.agents.practicer import train_practicer
 from dreamcrafter.export.dream_onnx import load_dream
 from dreamcrafter.world_model.step4 import prepare_cache
@@ -14,7 +14,7 @@ from dreamcrafter.world_model.step4 import prepare_cache
 log = Log("41_refine_copier")
 cache = prepare_cache(out=pathlib.Path("/content/cache/v0pos"))
 den, sb, _ = load_dream(download("06_memory/mem_v2/weights_5000.pt"))
-den, sb = den.cuda(), sb.cuda()
+den, sb = den.cuda(), best_scoreboard(sb.cuda(), log)
 steps = chosen_sampler_steps(log)
 try:
     H = int(json.load(open(download("07_proof/07b/practicer_sweep.json")))["best_horizon"])

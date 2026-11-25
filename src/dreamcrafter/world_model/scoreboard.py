@@ -58,9 +58,12 @@ class Scoreboard(nn.Module):
             obs = frames[:, i:i + K].reshape(B, 3 * K, *frames.shape[-2:])
             o = self(obs, actions[:, i + K - 1], states[:, i + K - 1])
             tgt = states[:, i + K]
+            r, d = rewards[:, i + K - 1], dones[:, i + K - 1].float()
+            ew = getattr(self, "event_weight", 1.0)           # > 1: achievement rewards and game-overs count more (rare)
+            w = 1.0 + (ew - 1.0) * (r >= 0.5).float()
             tot = tot + F.cross_entropy(o["next_state"].reshape(-1, N_VALUES), tgt.reshape(-1).clamp(0, N_VALUES - 1)) \
-                + F.mse_loss(o["reward"], rewards[:, i + K - 1]) \
-                + F.binary_cross_entropy_with_logits(o["end"], dones[:, i + K - 1].float())
+                + (w * (o["reward"] - r) ** 2).mean() \
+                + F.binary_cross_entropy_with_logits(o["end"], d, pos_weight=torch.as_tensor(float(ew), device=d.device))
             acc.append((o["next_state"].argmax(-1) == tgt).all(-1).float().mean())
             if positions is not None:
                 m = moves[:, i + K - 1]

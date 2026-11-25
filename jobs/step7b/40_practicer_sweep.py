@@ -4,7 +4,7 @@ Step 7 (mid-episode starts, 15 steps) scored 1.26 / 2.54 at update 300. Writes 0
 import json
 import pathlib
 
-from dreamcrafter.agents.jobs import Log, chosen_sampler_steps, download, mark_done, upload_json
+from dreamcrafter.agents.jobs import Log, best_scoreboard, chosen_sampler_steps, download, mark_done, upload_json
 from dreamcrafter.agents.practicer import train_practicer
 from dreamcrafter.export.dream_onnx import load_dream
 from dreamcrafter.world_model.step4 import prepare_cache
@@ -12,7 +12,7 @@ from dreamcrafter.world_model.step4 import prepare_cache
 log = Log("40_practicer_sweep")
 cache = prepare_cache(out=pathlib.Path("/content/cache/v0pos"))
 den, sb, _ = load_dream(download("06_memory/mem_v2/weights_5000.pt"))
-den, sb = den.cuda(), sb.cuda()
+den, sb = den.cuda(), best_scoreboard(sb.cuda(), log)
 steps = chosen_sampler_steps(log)
 out = {}
 for H in (15, 30, 50):

@@ -36,6 +36,7 @@ class DynaConfig:
     sampler_steps: int = 3           # denoising steps when imagining
     lr: float = 1e-4
     sb_lr: float = 3e-4
+    event_weight: float = 10.0       # scoreboard loss weight on achievement rewards and game-overs
     wm_seconds: float = 0.0          # if > 0: cap on dream-training time per iteration (stops early)
     imag_seconds: float = 0.0        # if > 0: cap on imagination time per iteration (stops early)
 
@@ -111,6 +112,7 @@ class Dyna:
         dcfg = dcfg or DreamConfig(residual=True, sigma_offset_noise=0.0, memory=True, mem_mode="keep")
         self.den = DreamDenoiser(dcfg).to(device)
         self.sb = Scoreboard(min(dcfg.context, 4), dcfg.num_actions).to(device)
+        self.sb.event_weight = cfg.event_weight         # rewards and game-overs are rare: weight them up (job 10)
         self.opt = torch.optim.AdamW(self.den.parameters(), lr=cfg.lr, weight_decay=1e-2)
         self.opt_sb = torch.optim.AdamW(self.sb.parameters(), lr=cfg.sb_lr, weight_decay=1e-4)
         self.amp = torch.float16 if str(device).startswith("cuda") else None
