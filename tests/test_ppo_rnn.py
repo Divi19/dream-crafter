@@ -64,3 +64,20 @@ def test_dyna_end_to_end_tiny():
     assert b["frames"].shape == (3, 4, 63, 63, 3) and b["action"].shape == (3, 3)
     # the stored HUD numbers belong to the stored frame: health is shown in the first HUD slot
     assert (dyna.replay.state[:, :dyna.replay.size(), 0] > 0).all()
+
+
+def test_ppo_ratio_is_one_before_the_update():
+    """The log-probabilities stored while acting must equal the ones the update recomputes (ratio 1 on the first
+    minibatch). BatchNorm broke this (eval vs train mode) and collapsed the policy in the first real run."""
+    from dreamcrafter.agents.ppo_rnn import CraftaxVec, ImpalaGRU, PPOConfig, PPOLearner, collect
+
+    cfg = PPOConfig(n_env=2, t_env=5, hidden=8, head=16, channels=(8, 8, 8))
+    net = ImpalaGRU(cfg)
+    learner = PPOLearner(net, cfg, "cpu")
+    env = CraftaxVec(2, seed=0, device="cpu")
+    batch, *_ = collect(env, net, net.initial(2, "cpu"), learner, 5, torch.ones(2, dtype=torch.bool))
+    net.train()
+    with torch.no_grad():
+        logits, _ = net.unroll(batch["obs"], batch["h0"], batch["resets"])
+    logp = torch.log_softmax(logits.float(), -1).gather(-1, batch["actions"][..., None]).squeeze(-1)
+    assert torch.allclose(logp, batch["logp"], atol=1e-5)

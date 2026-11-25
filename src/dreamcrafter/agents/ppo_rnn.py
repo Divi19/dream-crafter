@@ -4,7 +4,8 @@ Sec. 4, Table 3), which reaches reward 55.49% / score 16.77% after 1M environmen
 Their settings (paper): N_env = 48 parallel games, T_env = 96 steps per rollout, PPO 4 epochs x 8 minibatches (6 envs x
 96 steps each), Adam lr 4.5e-4 with linear annealing, gamma 0.925, GAE lambda 0.625, clip 0.2, value coef 1.0, entropy
 coef 0.01, max grad norm 0.5, advantages standardised per batch, value targets standardised with a moving average
-(alpha 0.95). Network: ImpalaCNN (64, 64, 128) on the 63x63x3 image -> z (8 x 8 x 128 = 8192); LayerNorm, Linear 256,
+(alpha 0.95). Network: ImpalaCNN (64, 64, 128) on the 63x63x3 image -> z (8 x 8 x 128 = 8192; per-sample GroupNorm instead of the paper's
+BatchNorm, see ImpalaStack); LayerNorm, Linear 256,
 ReLU, GRU 256 -> y, ReLU; actor and critic each on [y, z]: LayerNorm, Linear 2048 + ReLU, two residual dense blocks,
 LayerNorm, output.
 
@@ -71,7 +72,10 @@ class ResBlock(nn.Module):
 class ImpalaStack(nn.Module):
     def __init__(self, cin, c):
         super().__init__()
-        self.bn, self.conv = nn.BatchNorm2d(cin), nn.Conv2d(cin, c, 3, padding=1)
+        # Per-sample normalisation (GroupNorm with one group), not BatchNorm: BatchNorm behaves differently in eval
+        # mode (acting) and train mode (updating), so PPO's old and new log-probabilities disagreed and the policy
+        # collapsed to one action within 50k steps (job 20, first try).
+        self.bn, self.conv = nn.GroupNorm(1, cin), nn.Conv2d(cin, c, 3, padding=1)
         self.r1, self.r2 = ResBlock(c), ResBlock(c)
 
     def forward(self, x):
