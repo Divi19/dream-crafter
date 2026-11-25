@@ -31,7 +31,8 @@ Main table: Dedieu et al. 2025, Table 1 (mean +- standard error; their runs: 10 
 | Dedieu M1 (baseline world model) | 60.0M | 31.93 +- 2.22 | 4.98 +- 0.50 | 560 min | Dedieu 2025 |
 | IRIS † | 48M | 25.0 +- 3.2 | 6.66 | 8,330 min | IRIS / Dedieu 2025 |
 | Curious Replay † | - | - | 19.4 +- 1.6 | - | Curious Replay |
-| **Ours (Step 7b, online 1M)** | | pending | pending | | Step 7b |
+| **Ours: model-free core (recurrent PPO, seed 0)** | ~55M | **50.18** | **15.68** | 87 min (1x T4) | Step 7b, held-out 256 episodes |
+| **Ours: Dyna with our dream (online 1M)** | | pending | pending | | Step 7b |
 
 ## C2. Crafter, other published agents (original Crafter unless noted)
 
