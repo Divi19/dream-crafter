@@ -9,7 +9,7 @@ from dreamcrafter.agents.jobs import AREA, HF_RUNS, Log, mark_done, token, uploa
 from dreamcrafter.agents.ppo_rnn import PPOConfig, evaluate_recurrent, train
 
 RUN, SEED = "07b/mfrl_s4", 4
-log = Log("62_mfrl_s4")
+log = Log("64_mfrl_s4")
 resume = None
 try:
     from huggingface_hub import hf_hub_download
@@ -33,4 +33,4 @@ upload_json({"run": RUN, "seed": SEED, "config": out["config"], "minutes": out["
              "train_protocol_last_200": __import__("dreamcrafter.agents.ppo_rnn", fromlist=["scores"]).scores(out["episodes"][-200:]),
              "held_out": ev, "history": out["history"]}, f"{RUN}/results.json")
 log.flush()
-mark_done("62_mfrl_s4")
+mark_done("64_mfrl_s4")
