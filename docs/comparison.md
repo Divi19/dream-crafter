@@ -33,6 +33,8 @@ Main table: Dedieu et al. 2025, Table 1 (mean +- standard error; their runs: 10 
 | Curious Replay † | - | - | 19.4 +- 1.6 | - | Curious Replay |
 | **Ours: model-free core (recurrent PPO, seed 0)** | ~55M | **50.18** | **15.68** | 87 min (1x T4) | Step 7b, held-out 256 episodes |
 | **Ours: Dyna with our dream (pilot, 400k steps, seed 0)** | ~63M | 32.32 | 8.35 | 201 min (1x T4) | Step 7b, held-out 128 episodes; model-free core at 415k: 31.9 / 8.70 |
+| Ours: Dyna pilot 4 (full-strength dream practice) | ~63M | stopped at 276k | 4.25 (training) | | Step 7b: entropy 1.67 -> 0.77 |
+| Ours: Dyna pilot 5 (half-strength, 400k steps, seed 0) | ~63M | 29.05 | 7.06 | 235 min (1x T4) | Step 7b, held-out 128 |
 | **Ours: Dyna with our dream (online 1M)** | | pending | pending | | Step 7b |
 
 ## C2. Crafter, other published agents (original Crafter unless noted)
