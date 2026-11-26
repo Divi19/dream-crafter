@@ -32,6 +32,7 @@ Main table: Dedieu et al. 2025, Table 1 (mean +- standard error; their runs: 10 
 | IRIS † | 48M | 25.0 +- 3.2 | 6.66 | 8,330 min | IRIS / Dedieu 2025 |
 | Curious Replay † | - | - | 19.4 +- 1.6 | - | Curious Replay |
 | **Ours: model-free core (recurrent PPO, seed 0)** | ~55M | **50.18** | **15.68** | 87 min (1x T4) | Step 7b, held-out 256 episodes |
+| **Ours: Dyna with our dream (pilot, 400k steps, seed 0)** | ~63M | 32.32 | 8.35 | 201 min (1x T4) | Step 7b, held-out 128 episodes; model-free core at 415k: 31.9 / 8.70 |
 | **Ours: Dyna with our dream (online 1M)** | | pending | pending | | Step 7b |
 
 ## C2. Crafter, other published agents (original Crafter unless noted)
@@ -73,10 +74,10 @@ same cases, all variants trained with the same recipe.
 
 | Variant | Tiles right on return (2 / 4 / 8 / 12 steps out) | PSNR / SSIM / LPIPS |
 |---|---|---|
-| Copy last frame | pending | pending |
 | No memory (DIAMOND-style, nomem_v1) | 0.81 / 0.78 / 0.68 / 0.56 | pending |
-| 16-frame context (ctx16_v1) | 0.82 / 0.77 / 0.64 / 0.56 | pending |
-| **Map memory (mem_v2)** | **0.90 / 0.89 / 0.79 / 0.64** | pending |
+| 16-frame context (ctx16_v1) | 0.82 / 0.77 / 0.64 / 0.56 | 16.49 / 0.615 / 0.153 (tiles 0.712) |
+| Map memory, newest-wins (mem_v1) | - | **20.12 / 0.743 / 0.096** (tiles 0.791) |
+| **Map memory (mem_v2)** | **0.90 / 0.89 / 0.79 / 0.64** | 19.43 / 0.708 / 0.109 (tiles **0.807**) |
 
 ## Not entered
 
