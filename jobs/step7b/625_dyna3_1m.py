@@ -10,7 +10,7 @@ from dreamcrafter.agents.jobs import Log, chosen_sampler_steps, mark_done, uploa
 from dreamcrafter.agents.ppo_rnn import PPOConfig, evaluate_recurrent, scores, train
 
 RUN = "07b/dyna3_1m_s0"
-log = Log("70_dyna3_1m")
+log = Log("625_dyna3_1m")
 steps = chosen_sampler_steps(log)
 cfg = PPOConfig(total_steps=1_000_000)
 dyna = Dyna(DynaConfig(sampler_steps=steps, wm_updates=1000, wm_seconds=90, ac_updates=30, imag_seconds=45),
@@ -26,4 +26,4 @@ upload_json({"run": RUN, "sampler_steps": steps, "history": out["history"], "min
              "train_last_200": scores(out["episodes"][-200:]), "held_out_128": ev,
              "imagined_frames": dyna.imagined, "wm_steps": dyna.wm_steps}, f"{RUN}/results.json")
 log.flush()
-mark_done("70_dyna3_1m")
+mark_done("625_dyna3_1m")
