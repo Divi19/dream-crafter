@@ -74,12 +74,19 @@ Protocol as in Long-Context State-Space Video World Models (2025) and Spatial Me
 returning view with the real one (PSNR / SSIM / LPIPS), plus our referee's static-tile accuracy. Same environment,
 same cases, all variants trained with the same recipe.
 
-| Variant | Tiles right on return (2 / 4 / 8 / 12 steps out) | PSNR / SSIM / LPIPS |
-|---|---|---|
-| No memory (DIAMOND-style, nomem_v1) | 0.81 / 0.78 / 0.68 / 0.56 | pending |
-| 16-frame context (ctx16_v1) | 0.82 / 0.77 / 0.64 / 0.56 | 16.49 / 0.615 / 0.153 (tiles 0.712) |
-| Map memory, newest-wins (mem_v1) | - | **20.12 / 0.743 / 0.096** (tiles 0.791) |
-| **Map memory (mem_v2)** | **0.90 / 0.89 / 0.79 / 0.64** | 19.43 / 0.708 / 0.109 (tiles **0.807**) |
+Job 50 (same cases for every row). The first column is the earlier Step 6 out-and-back test.
+
+| Variant | Tiles right on return (2 / 4 / 8 / 12 steps out) | PSNR | SSIM | LPIPS (lower better) | Tile accuracy |
+|---|---|---|---|---|---|
+| Copy last frame (no model) | - | **22.73** | 0.719 | 0.107 | 0.789 |
+| dream_v3 (no memory, before Step 6) | - | 16.77 | 0.652 | 0.149 | 0.708 |
+| No memory (DIAMOND-style, nomem_v1) | 0.81 / 0.78 / 0.68 / 0.56 | 16.74 | 0.667 | 0.145 | 0.711 |
+| 16-frame context (ctx16_v1) | 0.82 / 0.77 / 0.64 / 0.56 | 16.49 | 0.615 | 0.153 | 0.712 |
+| Map memory, newest-wins (mem_v1) | - | 20.12 | **0.743** | **0.096** | 0.791 |
+| **Map memory (mem_v2)** | **0.90 / 0.89 / 0.79 / 0.64** | 19.43 | 0.708 | 0.109 | **0.807** |
+
+Map memory beats every learned baseline on all four metrics (PSNR +2.7-3.6 dB). Copying the last frame wins on PSNR
+because the returning view overlaps the last one; map memory wins on SSIM/LPIPS (mem_v1) and tile accuracy (mem_v2).
 
 ## Not entered
 
