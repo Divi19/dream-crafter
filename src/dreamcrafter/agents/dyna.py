@@ -35,6 +35,7 @@ class DynaConfig:
     wm_prefix: int = 4               # frames before the context that only feed the map memory
     min_wm_steps: int = 10_000       # imagine only once the dream has had this many training steps
     imag_lr_scale: float = 0.3       # imagined PPO updates use this fraction of the learning rate
+    imag_ent_coef: float | None = None  # entropy bonus on imagined updates (Dedieu et al.: 0.05); None = PPO's
     sampler_steps: int = 3           # denoising steps when imagining
     lr: float = 1e-4
     sb_lr: float = 3e-4
@@ -223,7 +224,8 @@ class Dyna:
         resets[1:] = d[:-1]                                          # after an imagined end the GRU starts fresh
         batch = {"obs": torch.stack(xs), "actions": torch.stack(acts), "logp": torch.stack(logps),
                  "advantages": adv, "returns": ret, "resets": resets, "h0": h0}
-        st = learner.update(batch, epochs=1, minibatches=1, update_norm=False, lr_scale=self.cfg.imag_lr_scale)
+        st = learner.update(batch, epochs=1, minibatches=1, update_norm=False, lr_scale=self.cfg.imag_lr_scale,
+                            ent_coef=self.cfg.imag_ent_coef)
         # paper: 1 epoch, 1 minibatch (48 x 20). The dream's returns do not move the value normalisation (pilot 1: its
         # scale jumped 0.62 -> 1.48 at warmup); imagined advantages keep the real scale; reduced learning rate.
         with torch.no_grad():                      # how far did that update move the policy on this batch?

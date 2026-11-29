@@ -281,10 +281,12 @@ class PPOLearner:
                 g["lr"] = self.cfg.lr * max(0.0, 1.0 - frac_done)
 
     def update(self, batch: dict, epochs: int | None = None, minibatches: int | None = None, update_norm: bool = True,
-               lr_scale: float = 1.0) -> dict:
-        """update_norm=False: do not move the value-normalisation statistics (imagined batches: the dream's returns
+               lr_scale: float = 1.0, ent_coef: float | None = None) -> dict:
+        """ent_coef: overrides cfg.ent_coef for this update (Dedieu et al. use 0.05 for imagined data against action
+        collapse). update_norm=False: do not move the value-normalisation statistics (imagined batches: the dream's returns
         must not rescale the value targets of real data)."""
         cfg = self.cfg
+        ent_c = cfg.ent_coef if ent_coef is None else ent_coef
         epochs = epochs or cfg.epochs
         minibatches = minibatches or cfg.minibatches
         T, B = batch["actions"].shape
@@ -316,7 +318,7 @@ class PPOLearner:
                 pg = -torch.min(ratio * a, ratio.clamp(1 - cfg.clip, 1 + cfg.clip) * a).mean()
                 vl = 0.5 * ((v.float() - ret_n[:, idx]) ** 2).mean()
                 ent = -(logp_all.exp() * logp_all).sum(-1).mean()
-                loss = pg + cfg.vf_coef * vl - cfg.ent_coef * ent
+                loss = pg + cfg.vf_coef * vl - ent_c * ent
                 self.opt.zero_grad(set_to_none=True)
                 loss.backward()
                 gn = nn.utils.clip_grad_norm_(self.net.parameters(), cfg.max_grad_norm)
