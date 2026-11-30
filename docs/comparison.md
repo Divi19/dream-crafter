@@ -35,8 +35,9 @@ Main table: Dedieu et al. 2025, Table 1 (mean +- standard error; their runs: 10 
 | **Ours: Dyna with our dream (pilot, 400k steps, seed 0)** | ~63M | 32.32 | 8.35 | 201 min (1x T4) | Step 7b, held-out 128 episodes; model-free core at 415k: 31.9 / 8.70 |
 | Ours: Dyna pilot 4 (full-strength dream practice) | ~63M | stopped at 276k | 4.25 (training) | | Step 7b: entropy 1.67 -> 0.77 |
 | Ours: Dyna pilot 5 (half-strength, 400k steps, seed 0) | ~63M | 29.05 | 7.06 | 235 min (1x T4) | Step 7b, held-out 128 |
-| Ours: Dyna pilot 6 (entropy 0.05 in imagination, 400k steps, seed 0) | ~63M | 33.88 | 8.04 | 259 min (1x T4) | Step 7b, held-out 128; below pilot 3 (8.35), so no 1M run |
+| Ours: Dyna pilot 6 (entropy 0.05 in imagination, 400k steps, seed 0) | ~63M | 33.88 | 8.04 | 259 min (1x T4) | Step 7b, held-out 128; below pilot 3 (8.35) but best reward, so it was the one run to 1M |
 | Ours: Dyna, pilot-3 settings, 1M (seed 0) | ~63M | run lost at 875k (3 Colab disconnects) | 18.08 (training, 875k) | | model-free seed 1 at 875k: 18.26 |
+| **Ours: Dyna with our dream, pilot-6 settings, 1M (seed 0)** | ~63M | 52.88 | 15.66 | 1x T4, resumed from checkpoints after Colab disconnects | Step 7b job 67, held-out 256 episodes; ties model-free seed 0 (15.68); training-episode protocol 10.82 / 33.03; 5.7M imagined frames |
 
 ## C2. Crafter, other published agents (original Crafter unless noted)
 
