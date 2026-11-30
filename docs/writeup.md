@@ -1,6 +1,6 @@
 # Dream Crafter: a world model of Craftax-Classic you can play in your browser
 
-_Draft, 2026-11-30. One number is pending: the 1M-step Dyna run (marked **[PENDING]**)._
+_Draft, 2026-12-01._
 
 ## In one paragraph
 
@@ -80,7 +80,7 @@ the practicer find it.
 | Dedieu et al. 2025, best model-free | 55.6M | 55.49 +- 1.33 | 16.77 +- 1.11 |
 | DreamerV3 † | 201M | 53.2 +- 8.0 | 14.5 +- 1.6 |
 | Dedieu et al. 2025, M2 (+ Dyna) | 60.0M | 43.36 +- 1.84 | 8.85 +- 0.63 |
-| **Ours, Dyna with our dream (1M, seed 0)** | ~63M | **[PENDING]** | **[PENDING]** |
+| Ours, Dyna with our dream (1M, seed 0) | ~63M | 52.88 | 15.66 |
 
 † original Crafter. Our numbers come from held-out evaluation episodes (256 per seed); scored on training episodes
 the same agents score lower (11.9-16.7). Dedieu et al. do not say which protocol Table 1 uses, so the score comparison
@@ -95,17 +95,20 @@ carries that caveat. Reward % is level with theirs either way.
 | 5 | half strength | 7.06 | 29.05 | worse |
 | 6 | full strength + entropy 0.05 in imagination (Dedieu's fix) | 8.04 | 33.88 | best reward, score just below |
 
-[PENDING: the 1M run uses pilot 6's settings. Add the result and one sentence on whether dream practice helps at 1M.]
+**Dyna at 1M (pilot 6 settings, seed 0):** 15.66 score / 52.88% reward on 256 held-out episodes, after 5.7M imagined
+frames. Model-free seed 0 scores 15.68, so dream practice neither helps nor hurts at 1M. Both sit below the 5-seed
+model-free mean (21.31) because seed 0 is our weakest seed, and both beat Dedieu's Dyna agent (M2, 8.85).
 
 ## 5. What failed, plainly
 
 - **Practising only in the dream** gave a score of ~2, against 43 for copying the expert.
 - **Dyna has not beaten model-free.** Gentle dream practice ties it; strong practice collapses the policy unless entropy
-  is raised, and even then it trails slightly at 400k.
+  is raised, and even then it trails slightly at 400k and ties at 1M (15.66 vs 15.68, seed 0).
 - **Long dreams drift** without memory, and memory slows it but does not stop it (terrain right after 1,000 steps: 0.20,
   frozen frame 0.25).
 - **Made-up items** (diamonds) appear 10-27 times per 1,000 dreamed frames.
-- **Infrastructure:** three 1M Dyna runs were lost to Colab disconnects before runs were made resumable.
+- **Infrastructure:** three 1M Dyna runs were lost to Colab disconnects before runs were made resumable; the fourth
+  survived two more disconnects by resuming from checkpoints.
 
 ## 6. Reproducing it
 
