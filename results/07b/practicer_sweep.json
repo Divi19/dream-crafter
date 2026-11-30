@@ -1,0 +1,8 @@
+{
+ "what": "Job 40b (2026-11-25): dream-only practicer (Step 7 setup) with practice starting at the BEGINNING of real games, 300 updates x 64 dreams, mem_v2 dream at 1 denoising step, original scoreboard; then 64 real games (capped at 10,000 steps).",
+ "by_horizon": {"15": {"score": 2.35, "collect_wood": 62, "place_table": 31, "dream_frames": 288000, "minutes": 14.1},
+                "30": {"score": 3.58, "collect_wood": 66, "place_table": 22, "dream_frames": 576000, "minutes": 23.5},
+                "50": "ran out of GPU memory (forward pass now chunked; job 42 reruns it)"},
+ "step7_reference": {"mid_episode_starts_h15_update300": {"score": 1.26, "collect_wood": 34, "place_table": 0}},
+ "reading": "Starting at episode beginnings and longer imagined runs both help the dream-only agent (1.26 -> 2.35 -> 3.58 at 300 updates)."
+}

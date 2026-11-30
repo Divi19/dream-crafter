@@ -101,3 +101,61 @@ def test_copier_block_reads_match_single_reads(tmp_path):
     assert np.array_equal(b["frames"][:, 1], np.asarray(s.frames[s.idx[j]]))
     assert np.array_equal(b["frames"][:, 0], np.asarray(s.frames[s.prev[j]]))
     assert np.array_equal(b["action"], s.action[j])
+
+
+def test_auroc():
+    from dreamcrafter.agents.dream_checks import auroc
+
+    assert auroc(np.array([0, 0, 1, 1]), np.array([0.1, 0.2, 0.8, 0.9])) == 1.0
+    assert auroc(np.array([0, 1]), np.array([0.5, 0.5])) == 0.5
+
+
+def test_scoreboard_accuracy_runs(tmp_path):
+    from dreamcrafter.agents.dream_checks import scoreboard_accuracy
+    from dreamcrafter.world_model.scoreboard import Scoreboard
+
+    _fake_cache(tmp_path, eps=4)
+    np.save(tmp_path / "reward.npy", np.tile(np.array([0, 1, 0.1, 0], np.float16), 21))
+    done = np.zeros(84, bool); done[[19, 40]] = True
+    np.save(tmp_path / "done.npy", done)
+    out = scoreboard_accuracy(Scoreboard(4, 20), tmp_path, device="cpu", batch=16)
+    assert out["transitions"] == 4 * (20 - 3) and out["achievement_events"] > 0 and out["deaths"] == 2
+    assert 0 <= out["death_auroc"] <= 1
+
+
+def test_start_window_starts_at_episode_beginnings(tmp_path):
+    from dreamcrafter.agents.dreamenv import StartSampler
+
+    _fake_cache(tmp_path, eps=3, L=20)
+    s = StartSampler(tmp_path, 4, start_window=1)
+    frames = np.load(tmp_path / "frames.npy")
+    starts = {0, 21, 42}
+    for _ in range(5):
+        b = s.next(6)
+        for f in b["frames"][:, 0]:
+            hit = [i for i in starts if np.array_equal(frames[i], f)]
+            assert hit, "context does not start at an episode's first frame"
+
+
+def test_practicer_from_copier_with_kl(tmp_path):
+    from dreamcrafter.agents.dreamenv import DreamEnv, StartSampler
+    from dreamcrafter.agents.policy import Policy
+    from dreamcrafter.agents.practicer import Practicer
+    from dreamcrafter.export.dream_onnx import random_dream
+
+    _fake_cache(tmp_path)
+    den, sb = random_dream(0, memory=True)
+    env = DreamEnv(den, sb, StartSampler(tmp_path, den.cfg.context), batch=3, device="cpu", steps=1)
+    start = Policy().state_dict()
+    for k in start:                                     # a non-uniform starting policy
+        if k.endswith("pi.bias"):
+            start[k] = torch.linspace(-1, 1, 17)
+    p = Practicer(env, horizon=2, device="cpu", init_policy=start, kl_coef=0.1)
+    out = p.step()
+    assert np.isfinite(out["kl_to_start"]) and out["kl_to_start"] >= 0
+
+
+def test_practicer_local_paths_have_no_subfolders():
+    from dreamcrafter.agents.practicer import local_path
+
+    assert local_path("07b/sweep_h15", "_ck.pt") == "/content/07b_sweep_h15_ck.pt"
