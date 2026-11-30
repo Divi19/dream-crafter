@@ -11,6 +11,7 @@ The dream starts from nothing (no expert data, no pretrained weights): the same 
 
 from __future__ import annotations
 
+import io
 import time
 from dataclasses import dataclass
 
@@ -77,6 +78,23 @@ class Replay:
     def size(self):
         return min(self.t, self.cap)
 
+    KEYS = ("frames", "state", "pos", "action", "reward", "done", "episode")
+
+    def snapshot(self, keep: int = 16_000) -> dict:
+        """The newest `keep` frames (all envs), oldest first, compressed; for resuming after a lost runtime."""
+        k = min(self.size(), max(keep // self.n, 1))
+        idx = (self.t - k + np.arange(k)) % self.cap
+        buf = io.BytesIO()
+        np.savez_compressed(buf, **{key: getattr(self, key)[:, idx] for key in self.KEYS})
+        return {"npz": buf.getvalue(), "ep": self.ep.copy(), "next_ep": self.next_ep}
+
+    def restore(self, snap: dict):
+        z = np.load(io.BytesIO(snap["npz"]))
+        k = z["frames"].shape[1]
+        for key in self.KEYS:
+            getattr(self, key)[:, :k] = z[key]
+        self.t, self.ep, self.next_ep = k, snap["ep"].copy(), snap["next_ep"]
+
     def sample(self, B: int, L: int) -> dict:
         """B clips of L consecutive frames from one episode each (frame j's action leads to frame j+1)."""
         filled = self.size()
@@ -128,6 +146,19 @@ class Dyna:
         self.n_env = n_env
         self.env = DreamEnv(self.den, self.sb, self.replay, n_env, device=device, steps=cfg.sampler_steps)
         self.wm_steps, self.imagined = 0, 0
+
+    def state_dict(self) -> dict:
+        return {"den": self.den.state_dict(), "sb": self.sb.state_dict(), "opt": self.opt.state_dict(),
+                "opt_sb": self.opt_sb.state_dict(), "scaler": self.scaler.state_dict(), "wm_steps": self.wm_steps,
+                "imagined": self.imagined, "replay": self.replay.snapshot()}
+
+    def load_state_dict(self, sd: dict):
+        self.den.load_state_dict(sd["den"]); self.sb.load_state_dict(sd["sb"])
+        self.opt.load_state_dict(sd["opt"]); self.opt_sb.load_state_dict(sd["opt_sb"]); self.scaler.load_state_dict(sd["scaler"])
+        self.wm_steps, self.imagined = sd["wm_steps"], sd["imagined"]
+        self.replay.restore(sd["replay"])
+        self.log(f"dream resumed: {self.wm_steps:,} dream steps, {self.imagined:,} imagined frames, "
+                 f"{self.replay.size() * self.n_env:,} replay frames")
 
     # -- hooks for ppo_rnn.train
     def on_step(self, frame_u8, info, a, r, d):
