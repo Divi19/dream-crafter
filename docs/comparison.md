@@ -66,7 +66,7 @@ Filled from C1: parameters, wall-clock and GPU type, score per million parameter
 | MineWorld | Minecraft | 300M / 1.2B | - | 5.91 / 3.01 fps | no | - | MineWorld |
 | GameNGen | Doom | - | - | 20 fps (TPU) | no | ~3 s of frames | secondary |
 | DIAMOND CS:GO | Counter-Strike | - | - | ~10 fps (RTX 3090) | local GPU | recent frames | DIAMOND project page (secondary) |
-| Neural Drive | SuperTuxKart | 130.8M (262 MB ONNX) | 384x192 | not stated ("sluggish") | yes, browser WebGPU | last 7 frames | model card, Korben.info |
+| Neural Drive | SuperTuxKart | 130.8M (262 MB ONNX) | 384x192 | **measured: 723-767 ms/frame = 1.3-1.4 fps** on the same laptop browser as ours (WebGPU, official demo, k=2) | yes, browser WebGPU | last 7 frames | model card, Korben.info; measured 2026-11-30 |
 | **Ours (mem_v2)** | Craftax-Classic | **8.1M** | 63x63 | **54 ms/frame = up to 18.5 fps** in a laptop browser (WebGPU, 3 denoising steps, memory on; loads in 4.6 s); plays at its 8 Hz game tick | **yes, browser WebGPU / WASM** | **yes: map memory, measured** | measured 2026-11-25, private Space |
 
 ## C5. Memory: round-trip consistency (walk out, come back)
