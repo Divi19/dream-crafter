@@ -10,7 +10,7 @@ Metrics:
 - **Reward %**: arithmetic mean of the s_i (episode reward as % of the maximum 22, ignoring the small health terms).
 - **Return**: reward per episode (absolute).
 
-Our final rows for tables C1-C3 come from the Step 7b runs (pending); current rows are Step 7 (offline dataset).
+Our rows in tables C1 and C3 come from the Step 7b runs (online, 1M real steps, held-out evaluation).
 
 ## C1. Craftax-Classic, 1M real environment steps, pixel observations (63x63)
 
@@ -54,7 +54,27 @@ Main table: Dedieu et al. 2025, Table 1 (mean +- standard error; their runs: 10 
 
 ## C3. Efficiency (same runs as C1)
 
-Filled from C1: parameters, wall-clock and GPU type, score per million parameters, score per GPU-hour.
+From C1. Score per GPU-hour = score / (wall-clock in hours) on each paper's own GPU, so it is a rough guide across
+hardware; ours is on one T4, a slow GPU. Rows without a published wall-clock are left out.
+
+| Method | Params | Score % | Wall-clock | GPU | Score per M params | Score per GPU-hour |
+|---|---|---|---|---|---|---|
+| Dedieu M5 (BTF, slow) | 58.5M | 31.77 | 2,749 min | as in paper | 0.54 | 0.69 |
+| Dedieu M5 (BTF, fast) | 58.5M | 27.91 | 759 min | as in paper | 0.48 | 2.21 |
+| Dedieu M4 | 58.5M | 25.55 | 1,328 min | as in paper | 0.44 | 1.15 |
+| Dedieu M3 | 56.6M | 19.36 | 746 min | as in paper | 0.34 | 1.56 |
+| Dedieu best model-free | 55.6M | 16.77 | 15 min | as in paper | 0.30 | **67.1** |
+| Dedieu M2 (+ Dyna) | 60.0M | 8.85 | 563 min | as in paper | 0.15 | 0.94 |
+| Dedieu M1 | 60.0M | 4.98 | 560 min | as in paper | 0.08 | 0.53 |
+| Delta-IRIS † | 25M | 9.30 | 833 min | as in paper | 0.37 | 0.67 |
+| IRIS † | 48M | 6.66 | 8,330 min | as in paper | 0.14 | 0.05 |
+| **Ours: model-free core (5 seeds)** | ~55M | 21.31 | ~90 min | 1x T4 | **0.39** | 14.2 |
+| Ours: Dyna with our dream, 1M (seed 0) | ~63M | 15.66 | ~650 min (pilot-6 pace) | 1x T4 | 0.25 | 1.45 |
+
+Our model-free core has the best score per parameter. Dedieu's model-free agent is the fastest per GPU-hour (15 min
+on their GPU against ~90 min on a T4). Our Dyna agent costs ~7x the GPU time of model-free for the same score, so the
+dream adds cost without adding score at 1M. The Dyna wall-clock scales pilot 6 (259 min for 400k) to 1M, because the
+1M run was split across Colab sessions and resumed.
 
 ## C4. Playable world models (a game drawn live by a model)
 
