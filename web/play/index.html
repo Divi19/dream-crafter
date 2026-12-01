@@ -7,9 +7,10 @@
 <meta name="description" content="A neural network that learned to imitate the game Craftax, drawing every frame live in your browser.">
 <style>
   :root {
-    --bg: #0d1117; --bg2: #131a24; --panel: #161f2b; --line: #263244; --fg: #e8edf4; --muted: #8b98ab;
-    --grass: #4cc46b; --grass-hi: #63d97f; --grass-lo: #2f9a4e; --sky: #6aa8ff; --gold: #f2c04d; --red: #ef6461;
-    --radius: 14px;
+    --bg: #0b0f15; --bg2: #121923; --panel: #151d29; --panel2: #192331; --line: #243042; --line2: #2f3d52;
+    --fg: #e9eef5; --soft: #c3cdda; --muted: #8796ab;
+    --grass: #4cc46b; --grass-hi: #6ee08a; --grass-lo: #2f9a4e; --sky: #6aa8ff; --gold: #f2c04d; --red: #ff6b6b;
+    --radius: 16px; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -17,79 +18,122 @@
   body {
     margin: 0; color: var(--fg); font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background:
-      radial-gradient(1200px 500px at 50% -200px, rgba(76, 196, 107, .16), transparent 70%),
-      radial-gradient(900px 400px at 100% 0, rgba(106, 168, 255, .10), transparent 70%), var(--bg);
-    min-height: 100vh;
+      radial-gradient(1100px 520px at 50% -240px, rgba(76, 196, 107, .17), transparent 70%),
+      radial-gradient(800px 420px at 100% 0, rgba(106, 168, 255, .10), transparent 70%),
+      radial-gradient(700px 400px at 0 30%, rgba(76, 196, 107, .05), transparent 70%), var(--bg);
+    min-height: 100vh; -webkit-font-smoothing: antialiased;
   }
   a { color: var(--sky); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .page { max-width: 1120px; margin: 0 auto; padding: 24px 16px 56px; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 26px 16px 56px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   /* header */
-  header { text-align: center; margin-bottom: 4px; }
-  .logo { display: inline-flex; align-items: center; gap: 12px; }
-  .logo-mark { width: 40px; height: 40px; image-rendering: pixelated; border-radius: 8px; box-shadow: 0 0 24px rgba(76, 196, 107, .35); }
-  h1 { margin: 0; font-size: clamp(30px, 5vw, 46px); letter-spacing: -.02em; font-weight: 800; }
-  h1 span { background: linear-gradient(90deg, var(--grass-hi), var(--sky)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .tagline { max-width: 680px; margin: 8px auto 0; color: #c3cdda; font-size: clamp(15px, 2vw, 18px); }
+  header { text-align: center; }
+  .title { display: inline-flex; align-items: center; gap: 14px; }
+  .logo-mark { width: 38px; height: 38px; image-rendering: pixelated; border-radius: 8px; box-shadow: 0 0 22px rgba(76, 196, 107, .35); }
+  #title-art { height: clamp(26px, 4.6vw, 40px); width: auto; display: block; filter: drop-shadow(0 4px 18px rgba(76, 196, 107, .25)); }
+  .tagline { max-width: 660px; margin: 10px auto 0; color: var(--soft); font-size: clamp(15px, 2vw, 17px); }
 
-  /* mode switch */
+  /* toolbar */
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 18px; }
   .modes { display: inline-flex; gap: 4px; padding: 4px; background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; }
-  .modes button { border: 0; background: transparent; color: var(--muted); font: 600 14px/1 inherit; padding: 10px 18px; border-radius: 999px; cursor: pointer; }
-  .modes button[aria-pressed="true"] { background: var(--panel); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
-
-  /* stage */
-  .stage { --s: clamp(260px, calc(100vh - 400px), 500px); display: grid; grid-template-columns: repeat(2, minmax(0, calc(var(--s) + 30px))); justify-content: center; gap: 18px; margin-top: 20px; }
-  .stage.solo { --s: clamp(280px, calc(100vh - 380px), 560px); grid-template-columns: minmax(0, calc(var(--s) + 30px)); }
-  .screen { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .screen.dream { border-color: rgba(76, 196, 107, .45); box-shadow: 0 0 0 1px rgba(76, 196, 107, .12), 0 12px 40px rgba(0, 0, 0, .35); }
-  .screen-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .screen-title h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
-  .screen.dream h2 { color: var(--grass-hi); }
-  .screen.real h2 { color: var(--sky); }
-  .live { font: 700 11px/1 inherit; letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px; border-radius: 6px; }
-  .live.on { color: #0d1117; background: var(--grass); }
-  .live.rec { color: #0d1117; background: var(--sky); }
-  .roles { display: flex; gap: 8px; flex-wrap: wrap; }
-  .role { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--line); color: #c3cdda; }
-  .role b { color: var(--fg); font-weight: 600; }
-  .role i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-  .canvas-wrap { position: relative; border-radius: 10px; overflow: hidden; background: #000; aspect-ratio: 1; width: 100%; max-width: var(--s); margin: 0 auto; }
-  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; outline: none; }
-  .screen.dream:focus-within { border-color: var(--grass); }
-  .note { margin: 0; font-size: 13px; color: var(--muted); }
-
-  /* "press a key" prompt over the stage */
-  .prompt { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; margin: 16px auto 0; padding: 6px;
-    border-radius: 999px; background: rgba(76, 196, 107, .10); border: 1px solid rgba(76, 196, 107, .45); flex-wrap: wrap; justify-content: center;
-    animation: glow 2.4s ease-in-out infinite; }
-  .prompt[hidden] { display: none; }
-  .prompt kbd { font-size: 12px; }
-  @keyframes glow { 50% { box-shadow: 0 0 26px rgba(76, 196, 107, .35); } }
-
-  /* buttons */
-  .btn { font: 700 16px/1 inherit; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg);
-    padding: 13px 18px; cursor: pointer; transition: transform .08s, background .15s, box-shadow .15s; }
-  .btn:hover:not(:disabled) { background: #1d2939; }
+  .modes button { border: 0; background: transparent; color: var(--muted); font: 600 14px/1 inherit; padding: 11px 16px; border-radius: 999px; cursor: pointer; transition: color .15s, background .15s; }
+  .modes button:hover { color: var(--fg); }
+  .modes button[aria-pressed="true"] { background: var(--panel2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line2); }
+  .btn { font: 700 15px/1 inherit; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg);
+    padding: 12px 16px; cursor: pointer; transition: transform .08s, background .15s, box-shadow .15s, opacity .15s; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--panel2); }
   .btn:active:not(:disabled) { transform: translateY(1px); }
-  .btn:disabled { opacity: .5; cursor: default; }
-  .btn.primary { background: linear-gradient(180deg, var(--grass-hi), var(--grass-lo)); border-color: transparent; color: #08210f;
-    font-size: 18px; padding: 15px 28px; min-width: 170px; box-shadow: 0 6px 24px rgba(76, 196, 107, .35), inset 0 -3px 0 rgba(0, 0, 0, .18); }
-  .btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #7be594, var(--grass)); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { background: linear-gradient(180deg, var(--grass-hi), var(--grass-lo)); border-color: transparent; color: #07200e;
+    font-size: 17px; padding: 14px 26px; min-width: 150px; box-shadow: 0 6px 24px rgba(76, 196, 107, .32), inset 0 -3px 0 rgba(0, 0, 0, .18); }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #84eb9d, var(--grass)); }
   .btn.small { font-size: 14px; padding: 9px 14px; border-radius: 10px; }
-  .prompt .btn.small { padding: 8px 14px; }
-
-  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 16px; }
   .field { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
   select { font: 600 14px/1 inherit; color: var(--fg); background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 
-  .controls-card { max-width: 760px; margin: 18px auto 0; padding: 14px 16px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);
-    display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  /* stage */
+  .stage { --s: clamp(260px, calc(100vh - 410px), 500px); display: grid; grid-template-columns: repeat(2, minmax(0, calc(var(--s) + 30px)));
+    justify-content: center; gap: 18px; margin-top: 20px; }
+  .stage.solo { --s: clamp(280px, calc(100vh - 380px), 560px); grid-template-columns: minmax(0, calc(var(--s) + 30px)); }
+  .screen { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .screen.dream { border-color: rgba(76, 196, 107, .5); box-shadow: 0 0 0 1px rgba(76, 196, 107, .10), 0 0 46px rgba(76, 196, 107, .12), 0 14px 40px rgba(0, 0, 0, .4); }
+  .screen.real { border-color: rgba(106, 168, 255, .35); box-shadow: 0 14px 40px rgba(0, 0, 0, .35); }
+  .screen-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .screen-title h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+  .screen.dream h2 { color: var(--grass-hi); }
+  .screen.real h2 { color: var(--sky); }
+  .badge { font: 700 11px/1 inherit; letter-spacing: .08em; text-transform: uppercase; padding: 6px 9px; border-radius: 6px; color: #07140b; display: inline-flex; align-items: center; gap: 6px; }
+  .badge.on { background: var(--grass); }
+  .badge.on::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #07140b; animation: pulse 1.6s ease-in-out infinite; }
+  .badge.rec { background: var(--sky); }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .roles { display: flex; gap: 8px; flex-wrap: wrap; }
+  .role { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--line); color: var(--soft); }
+  .role b { color: var(--fg); font-weight: 600; }
+  .role i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .canvas-wrap { position: relative; border-radius: 10px; overflow: hidden; background: #000; aspect-ratio: 1; width: 100%; max-width: var(--s); margin: 0 auto; }
+  canvas { display: block; image-rendering: pixelated; outline: none; }
+  .canvas-wrap > canvas { width: 100%; height: 100%; }
+  /* subtle CRT: scanlines + vignette over the two main screens */
+  body.crt .canvas-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .16) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .04); }
+  .note { margin: 0; font-size: 13px; color: var(--muted); }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; background: rgba(0, 0, 0, .6); z-index: 1; }
+
+  .takeover { display: flex; justify-content: center; margin-top: 16px; }
+  .takeover .btn { animation: glow 2.6s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 6px 34px rgba(76, 196, 107, .55), inset 0 -3px 0 rgba(0, 0, 0, .18); } }
+
+  .controls-card { max-width: 760px; margin: 16px auto 0; padding: 12px 16px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);
+    display: flex; gap: 10px 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
   .controls-card p { margin: 0; color: var(--muted); font-size: 14px; flex-basis: 100%; text-align: center; }
-  .controls-card[hidden] { display: none; }
+
+  /* look inside */
+  .section-title { text-align: center; margin: 40px 0 6px; font-size: 22px; letter-spacing: -.01em; }
+  .section-sub { text-align: center; color: var(--muted); margin: 0 auto 16px; max-width: 620px; font-size: 14px; }
+  .inside { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .tabs { display: flex; gap: 2px; padding: 6px; border-bottom: 1px solid var(--line); background: var(--bg2); overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: 1 0 auto; border: 0; background: transparent; color: var(--muted); font: 600 14px/1.2 inherit; padding: 11px 14px; border-radius: 10px; cursor: pointer; display: flex; gap: 8px; align-items: center; justify-content: center; }
+  .tabs button:hover { color: var(--fg); }
+  .tabs button[aria-selected="true"] { background: var(--panel2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line2); }
+  .tabs .dot { width: 8px; height: 8px; border-radius: 2px; }
+  .tabpanel { padding: 22px; min-height: 300px; }
+  .tab-head { display: flex; gap: 18px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px; }
+  .tab-head p { margin: 0; color: var(--soft); max-width: 640px; font-size: 14px; }
+  .kpi { text-align: right; min-width: 150px; }
+  .kpi .v { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .kpi .k { font-size: 12px; color: var(--muted); }
+
+  .passes { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .pass { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .pass canvas { width: clamp(92px, 14vw, 150px); height: auto; aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--line); background: #000; }
+  .pass.final canvas { border-color: var(--grass); box-shadow: 0 0 22px rgba(76, 196, 107, .3); }
+  .pass .lbl { font-weight: 700; font-size: 13px; }
+  .pass .meter { width: 100%; height: 5px; border-radius: 3px; background: var(--bg2); overflow: hidden; }
+  .pass .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--red)); border-radius: 3px; }
+  .pass .sig { font: 12px/1 var(--mono); color: var(--muted); }
+  .arrow { color: var(--line2); font-size: 22px; margin-bottom: 40px; }
+
+  .memgrid { display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 24px; align-items: center; }
+  .memwrap { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #070a0f; }
+  .memwrap canvas { width: 100%; height: 100%; }
+  .legend { display: grid; gap: 10px; font-size: 14px; color: var(--soft); }
+  .legend div { display: flex; gap: 10px; align-items: center; }
+  .sw { width: 18px; height: 18px; border-radius: 4px; flex: none; }
+  .bigstat { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .diffgrid { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 24px; align-items: center; }
+  .diffwrap { position: relative; aspect-ratio: 63 / 49; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+  .diffwrap canvas { width: 100%; height: 100%; }
+  .spark { width: 100%; height: auto; aspect-ratio: 600 / 240; }
+  .empty { display: grid; place-items: center; text-align: center; gap: 12px; color: var(--muted); min-height: 220px; }
 
   /* info grid */
-  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-top: 28px; }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-top: 18px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
   .card h3 { margin: 0 0 12px; font-size: 16px; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
@@ -98,49 +142,75 @@
   .stat .k { font-size: 12px; color: var(--muted); }
   table { border-collapse: collapse; width: 100%; font-size: 14px; }
   td { padding: 6px 4px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; vertical-align: top; }
-  td:first-child { color: var(--muted); width: 44%; }
+  td:first-child { color: var(--muted); width: 46%; }
   tr:last-child td { border-bottom: 0; }
   .keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; font-size: 14px; }
   .keys h4 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .keys h4:first-child { margin-top: 0; }
   .keys div { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  kbd { display: inline-block; min-width: 28px; text-align: center; font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  kbd { display: inline-block; min-width: 28px; text-align: center; font: 700 12px/1 var(--mono);
     padding: 6px 7px; border-radius: 6px; background: var(--bg2); border: 1px solid var(--line); border-bottom-width: 3px; color: var(--fg); }
   details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
   summary { cursor: pointer; color: var(--muted); font-weight: 600; }
   .adv { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
   .adv .hint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+  .check { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; }
 
   /* how it works */
-  .how { margin-top: 36px; }
-  .how h2 { text-align: center; font-size: 22px; margin: 0 0 16px; }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .steps .card p { margin: 0; color: #c3cdda; font-size: 14px; }
+  .steps .card p { margin: 0; color: var(--soft); font-size: 14px; }
   .steps .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: rgba(76, 196, 107, .15); color: var(--grass-hi); font-weight: 800; margin-bottom: 8px; }
   .limits { margin-top: 16px; font-size: 14px; color: var(--muted); }
   .limits ul { margin: 6px 0 0; padding-left: 20px; }
   footer { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: 14px; color: var(--muted); }
   #status { white-space: pre-wrap; color: var(--red); font-size: 13px; margin: 8px 0 0; }
   #status:empty { display: none; }
-  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; background: rgba(0, 0, 0, .55); }
-  .loading[hidden] { display: none; }
 
+  /* achievement toasts */
+  .toasts { position: fixed; top: 16px; right: 16px; z-index: 50; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+  .toast { display: flex; gap: 12px; align-items: center; min-width: 250px; max-width: 320px; padding: 12px 14px; border-radius: 12px;
+    background: rgba(21, 29, 41, .96); border: 1px solid rgba(242, 192, 77, .55); box-shadow: 0 12px 30px rgba(0, 0, 0, .5), 0 0 24px rgba(242, 192, 77, .18);
+    animation: tin .35s cubic-bezier(.2, .9, .3, 1.2) both; }
+  .toast.out { animation: tout .4s ease-in both; }
+  .toast .ico { width: 34px; height: 34px; flex: none; image-rendering: pixelated; }
+  .toast .t1 { font: 700 11px/1 inherit; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+  .toast .t2 { font-weight: 800; font-size: 16px; margin-top: 3px; }
+  .toast .t3 { font-size: 12px; color: var(--muted); }
+  @keyframes tin { from { opacity: 0; transform: translateX(30px) scale(.96); } }
+  @keyframes tout { to { opacity: 0; transform: translateX(30px); } }
+
+  @media (max-width: 820px) {
+    .stage, .stage.solo { grid-template-columns: minmax(0, 520px); --s: 100%; }
+    .grid, .steps, .memgrid, .diffgrid { grid-template-columns: 1fr; }
+    .memwrap { max-width: 340px; width: 100%; margin: 0 auto; }
+    .diffwrap { max-width: 340px; width: 100%; margin: 0 auto; }
+    .tab-head { flex-direction: column; }
+    .kpi { text-align: left; }
+    .arrow { display: none; }
+    .tabpanel { padding: 16px; }
+    .tabs button { flex: 1 1 0; font-size: 13px; padding: 10px 6px; white-space: normal; text-align: center; flex-direction: column; gap: 5px; }
+    .passes { flex-wrap: nowrap; gap: 6px; }
+    .pass { flex: 1 1 0; width: 0; min-width: 0; gap: 6px; justify-content: flex-start; }
+    .pass canvas { width: 100%; }
+    .pass .lbl { font-size: 11px; text-align: center; }
+    .pass .sig { font-size: 10px; }
+    .toasts { left: 16px; right: 16px; align-items: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
   .pad { display: grid; grid-template: ". u . x" 48px "l d r x" 48px / 56px 56px 56px 1fr; gap: 6px; justify-content: center; user-select: none; -webkit-user-select: none; }
   .pad button { font: 700 18px/1 inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); color: var(--fg); touch-action: none; }
   .pad button:active { background: #1d2939; }
   .pad .do { margin-left: 12px; max-width: 110px; background: linear-gradient(180deg, var(--grass-hi), var(--grass-lo)); color: #08210f; border: 0; }
-  @media (max-width: 820px) {
-    .stage, .stage.solo { grid-template-columns: minmax(0, 520px); --s: 100%; }
-    .grid, .steps { grid-template-columns: 1fr; }
-  }
 </style>
 </head>
-<body>
+<body class="crt">
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="page">
   <header>
-    <div class="logo">
+    <div class="title">
       <canvas class="logo-mark" id="logo" width="8" height="8" aria-hidden="true"></canvas>
-      <h1>Dream <span>Crafter</span></h1>
+      <h1 class="sr">Dream Crafter</h1>
+      <svg id="title-art" aria-hidden="true"></svg>
     </div>
     <p class="tagline">Dream Crafter is a neural network that has learned to imitate the game Craftax. Press a key and it
       draws what it thinks happens next: the world, the player and the health bars.</p>
@@ -155,12 +225,12 @@
     <button class="btn" id="reset" disabled>↺ Restart</button>
     <label class="field" id="replay-field">Recording <select id="replay"></select></label>
     <label class="field" id="world-field" hidden>Start in <select id="world"></select></label>
+    <button class="btn" id="gif" disabled title="Save the last 30 seconds as an animated GIF">⤓ Save GIF</button>
   </div>
-
 
   <section class="stage" id="stage">
     <div class="screen dream">
-      <div class="screen-title"><h2>Dream</h2><span class="live on">Live on your device</span></div>
+      <div class="screen-title"><h2>Dream</h2><span class="badge on">Live on your device</span></div>
       <div class="roles">
         <span class="role"><i style="background:var(--grass)"></i>World: <b>drawn by the network</b></span>
         <span class="role"><i style="background:var(--gold)"></i>Player: <b id="dream-player">our AI</b></span>
@@ -170,14 +240,14 @@
         <div class="loading" id="loading">Loading the network…</div>
       </div>
       <div class="pad" id="pad" hidden>
-        <button data-a="3" style="grid-area:u">▲</button><button data-a="1" style="grid-area:l">◀</button>
-        <button data-a="4" style="grid-area:d">▼</button><button data-a="2" style="grid-area:r">▶</button>
+        <button data-a="3" style="grid-area:u" aria-label="up">▲</button><button data-a="1" style="grid-area:l" aria-label="left">◀</button>
+        <button data-a="4" style="grid-area:d" aria-label="down">▼</button><button data-a="2" style="grid-area:r" aria-label="right">▶</button>
         <button data-a="5" class="do" style="grid-area:x">Do</button>
       </div>
-      <p class="note" id="dream-note">The network gets the same keypresses as the recording on the right and draws its own version of what happens.</p>
+      <p class="note" id="dream-note"></p>
     </div>
     <div class="screen real" id="realfig">
-      <div class="screen-title"><h2>Real game</h2><span class="live rec">Recording</span></div>
+      <div class="screen-title"><h2>Real game</h2><span class="badge rec">Recording</span></div>
       <div class="roles">
         <span class="role"><i style="background:var(--sky)"></i>World: <b>the real Craftax game</b></span>
         <span class="role"><i style="background:var(--gold)"></i>Player: <b>our AI</b></span>
@@ -187,14 +257,66 @@
     </div>
   </section>
 
-  <div class="prompt" id="prompt">
-    <button class="btn primary small" id="takeover" disabled>▶ Take over from the AI and play</button>
-  </div>
-
+  <div class="takeover" id="prompt"><button class="btn primary" id="takeover" disabled>▶ Take over from the AI and play</button></div>
 
   <div class="controls-card" id="dreamctl" hidden>
     <p>Dream buttons: extra actions the network learned. They change the dream, not a real game.</p>
   </div>
+
+  <h2 class="section-title">Look inside the dream</h2>
+  <p class="section-sub">Live views of what the network is doing while you watch or play.</p>
+  <section class="inside">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-passes" aria-selected="true"><span class="dot" style="background:var(--gold)"></span>How a frame is drawn</button>
+      <button role="tab" id="tab-memory" aria-selected="false"><span class="dot" style="background:var(--grass)"></span>What it remembers</button>
+      <button role="tab" id="tab-diff" aria-selected="false"><span class="dot" style="background:var(--red)"></span>Where it's wrong</button>
+    </div>
+
+    <div class="tabpanel" id="panel-passes" role="tabpanel">
+      <div class="tab-head">
+        <p>Every frame starts as random noise. The network removes the noise in a few passes, guided by the last 4 frames,
+          the key that was pressed and its memory of the map. This strip is the frame you just saw, pass by pass.</p>
+        <div class="kpi"><div class="v" id="ms-pass">–</div><div class="k">ms per frame, all passes</div></div>
+      </div>
+      <div class="passes" id="passes"></div>
+    </div>
+
+    <div class="tabpanel" id="panel-memory" role="tabpanel" hidden>
+      <div class="memgrid">
+        <div class="memwrap"><canvas id="memory" width="300" height="300" aria-label="The dream's map memory"></canvas></div>
+        <div>
+          <div class="tab-head" style="margin-bottom:14px"><p>Everything the dream draws is pasted into a map of the world. When the player
+            walks back to a place, the network reads it from this map, which is why the world doesn't melt away. Blurry or
+            wrong patches here are where blocks can change when you return.</p></div>
+          <div class="legend">
+            <div><span class="sw" style="background:linear-gradient(135deg,#3fae5c,#7b5a3a)"></span>Remembered: places the dream has drawn</div>
+            <div><span class="sw" style="background:#0d131c;border:1px solid var(--line2)"></span>Never seen yet</div>
+            <div><span class="sw" style="border:2px solid #fff"></span>What's on screen now</div>
+          </div>
+          <div style="margin-top:18px"><span class="bigstat" id="mem-pct">0</span> <span class="note" style="display:inline">tiles of the 64 × 64 world remembered</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabpanel" id="panel-diff" role="tabpanel" hidden>
+      <div id="diff-live">
+        <div class="tab-head">
+          <p>The real game with the dream's mistakes marked in red: each 7 × 7 pixel tile where the dream's picture differs
+            from the real one. The chart shows how the match changes over the recording. Sudden drops usually mean the real
+            game went dark (night or sleeping), which the dream draws poorly.</p>
+          <div class="kpi"><div class="v" id="diff-pct">–</div><div class="k">of tiles match the real game</div></div>
+        </div>
+        <div class="diffgrid">
+          <div class="diffwrap"><canvas id="diff" width="63" height="49" aria-label="Tiles where the dream differs from the real game"></canvas></div>
+          <canvas class="spark" id="spark" width="600" height="240" aria-label="Match over time"></canvas>
+        </div>
+      </div>
+      <div class="empty" id="diff-empty" hidden>
+        <div>There's no real game to compare against while you play.</div>
+        <button class="btn small" id="diff-watch">Watch the AI play to compare</button>
+      </div>
+    </div>
+  </section>
 
   <div class="grid">
     <div class="card">
@@ -221,7 +343,8 @@
           <label class="field">Frames / s <select id="hz"><option>5</option><option selected>8</option><option>10</option></select></label>
           <label class="field">Passes per frame <select id="steps"><option>1</option><option>2</option><option selected>3</option></select></label>
           <label class="field">Starting noise σ<sub>max</sub> <select id="sigmax"><option>1</option><option>2</option><option selected>5</option></select></label>
-          <p class="hint">Each frame is cleaned up from noise in a few passes of the network. Fewer passes or frames use less GPU; fewer passes look slightly blurrier. The game itself ticks at 8 frames a second.</p>
+          <label class="check"><input type="checkbox" id="crt" checked> Screen effect</label>
+          <p class="hint">Fewer passes or frames use less GPU; fewer passes look slightly blurrier. The game itself ticks at 8 frames a second.</p>
         </div>
       </details>
       <p id="status"></p>
@@ -229,29 +352,27 @@
     <div class="card">
       <h3>Keys</h3>
       <div class="keys" id="keys"></div>
-      <p class="note" style="margin-top:12px">Arrow keys also move. Click the dream first if keys don't respond.</p>
+      <p class="note" style="margin-top:12px">In "Play it yourself", arrow keys also move. Click the dream first if keys don't respond.</p>
     </div>
   </div>
 
-  <section class="how">
-    <h2>How it works</h2>
-    <div class="steps">
-      <div class="card"><div class="num">1</div><h3>It watched the game</h3>
-        <p>The network studied 5 million steps of Craftax play, mostly by an expert AI, learning how the world reacts to every key.</p></div>
-      <div class="card"><div class="num">2</div><h3>It draws each frame</h3>
-        <p>From the last 4 frames, your key and a memory map of places it has seen, it draws the next frame, starting from noise and cleaning it up.</p></div>
-      <div class="card"><div class="num">3</div><h3>On your device</h3>
-        <p>8 million parameters, small enough to run in your browser with WebGPU: about 54 ms a frame on a laptop. Nothing is sent to a server.</p></div>
-    </div>
-    <div class="limits">
-      <b>It isn't perfect.</b>
-      <ul>
-        <li>Blocks can change when you walk away and come back: the network's memory of the map is imperfect.</li>
-        <li>Over a long game, the world slowly drifts from what the real game would do.</li>
-        <li>It sometimes invents items, such as a diamond that wasn't there.</li>
-      </ul>
-    </div>
-  </section>
+  <h2 class="section-title">How it works</h2>
+  <div class="steps">
+    <div class="card"><div class="num">1</div><h3>It watched the game</h3>
+      <p>The network studied 5 million steps of Craftax play, mostly by an expert AI, learning how the world reacts to every key.</p></div>
+    <div class="card"><div class="num">2</div><h3>It draws each frame</h3>
+      <p>From the last 4 frames, the key and a memory map of places it has seen, it draws the next frame, starting from noise and cleaning it up.</p></div>
+    <div class="card"><div class="num">3</div><h3>On your device</h3>
+      <p>8 million parameters, small enough to run in your browser with WebGPU: about 54 ms a frame on a laptop. Nothing is sent to a server.</p></div>
+  </div>
+  <div class="limits">
+    <b>It isn't perfect.</b>
+    <ul>
+      <li>Blocks can change when you walk away and come back: the network's memory of the map is imperfect.</li>
+      <li>Over a long game, the world slowly drifts from what the real game would do.</li>
+      <li>It sometimes invents items, such as a diamond that wasn't there.</li>
+    </ul>
+  </div>
 
   <footer>
     <a href="https://huggingface.co/Divi19/dream-crafter">Model</a>
@@ -261,16 +382,44 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.webgpu.min.js"></script>
-<script src="dream.js"></script>
+<script src="dream.js?v=2"></script>
 <script>
 "use strict";
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/";
 ort.env.wasm.numThreads = crossOriginIsolated ? Math.min(8, navigator.hardwareConcurrency || 4) : 1;
-const { Dream, KEYS, CONTROLS, ACTION_NAMES } = window.DreamCrafter;
+const DC = window.DreamCrafter;
+const { Dream, KEYS, CONTROLS, ACTION_NAMES } = DC;
 const $ = (id) => document.getElementById(id);
 const status = (m) => { $("status").textContent += m + "\n"; };
 const ctx = $("screen").getContext("2d");
+const N = 63;
 
+// ---------- pixel title, drawn from a tiny 5 x 7 bitmap font (no font files)
+const FONT = {
+  D: "11110 10001 10001 10001 10001 10001 11110", R: "11110 10001 10001 11110 10100 10010 10001",
+  E: "11111 10000 10000 11110 10000 10000 11111", A: "01110 10001 10001 11111 10001 10001 10001",
+  M: "10001 11011 10101 10101 10001 10001 10001", C: "01111 10000 10000 10000 10000 10000 01111",
+  F: "11111 10000 10000 11110 10000 10000 10000", T: "11111 00100 00100 00100 00100 00100 00100",
+};
+(() => {
+  const words = [["DREAM", "#eef3f8"], ["CRAFTER", "url(#tg)"]];
+  let x = 0, rects = "", shadow = "";
+  for (const [w, fill] of words) {
+    for (const ch of w) {
+      FONT[ch].split(" ").forEach((row, y) => [...row].forEach((b, i) => {
+        if (b !== "1") return;
+        rects += `<rect x="${x + i}" y="${y}" width="1.02" height="1.02" fill="${fill}"/>`;
+        shadow += `<rect x="${x + i + .35}" y="${y + .35}" width="1" height="1"/>`;
+      }));
+      x += 6;
+    }
+    x += 3;
+  }
+  const svg = $("title-art"), w = x - 4;
+  svg.setAttribute("viewBox", `0 0 ${w + .5} 7.5`);
+  svg.innerHTML = `<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#6ee08a"/><stop offset="1" stop-color="#6aa8ff"/></linearGradient></defs>
+    <g fill="rgba(0,0,0,.55)">${shadow}</g>${rects}`;
+})();
 // a tiny grass-and-diamond logo
 (() => {
   const c = $("logo").getContext("2d"), g = ["#3fae5c", "#4cc46b", "#5bd17a"];
@@ -279,7 +428,7 @@ const ctx = $("screen").getContext("2d");
   c.fillStyle = "#e8ffff"; c.fillRect(3, 3, 1, 1);
 })();
 
-// keys: Craftax-Classic's own mapping, plus arrow keys for moving
+// ---------- keys: Craftax-Classic's own mapping, plus arrow keys for moving
 const ALIASES = { ArrowLeft: "KeyA", ArrowRight: "KeyD", ArrowUp: "KeyW", ArrowDown: "KeyS" };
 const keyOf = (code) => KEYS[code] || KEYS[ALIASES[code]];
 const KEY_GROUPS = [["Move", ["KeyW", "KeyA", "KeyS", "KeyD"]], ["Act", ["Space", "Tab", "KeyQ"]],
@@ -304,9 +453,9 @@ let pressed = null;
 const held = new Set();
 window.addEventListener("keydown", (e) => {
   const k = keyOf(e.code);
-  if (!k || e.target.tagName === "SELECT") return;
+  if (!k || e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  if (!dream || replay) return;                     // while watching, keys do nothing (and scroll/tab as usual): use the button to take over
   e.preventDefault();
-  if (!dream || replay) return;                     // while watching, keys do nothing: use the button to take over
   held.add(e.code);
   if (!e.repeat) pressed = k[0];
   if (!running) setRunning(true);
@@ -314,13 +463,12 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => held.delete(e.code));
 window.addEventListener("blur", () => held.clear());
 
-// replay mode: the dream receives the recording's keypresses, and the real frames are shown beside it
+// ---------- replay mode: the dream receives the recording's keypresses, and the real frames are shown beside it
 let replay = null;   // {actions, strip: ImageData of the PNG strip, i: index of the next action}
 let replays = null, replayIndex = 0;
 const realCtx = $("real").getContext("2d");
-function drawReal(t) {   // frame t of the recording = the state after actions[:t]
-  realCtx.putImageData(new ImageData(replay.strip.data.slice(t * 63 * 63 * 4, (t + 1) * 63 * 63 * 4), 63, 63), 0, 0);
-}
+const realFrame = (t) => replay.strip.data.subarray(t * N * N * 4, (t + 1) * N * N * 4);
+function drawReal(t) { realCtx.putImageData(new ImageData(new Uint8ClampedArray(realFrame(t)), N, N), 0, 0); }
 async function loadReplay(r) {
   const img = new Image();
   img.src = "data:image/png;base64," + r.frames_png;
@@ -330,7 +478,7 @@ async function loadReplay(r) {
   return { actions: r.actions, state: r.state, positions: r.positions, strip: cx.getImageData(0, 0, img.width, img.height) };
 }
 function replayStart() {   // the first K real frames as uint8 HWC
-  const K = dream.K, rgba = replay.strip.data, u8 = new Uint8Array(K * 63 * 63 * 3);
+  const K = dream.K, rgba = replay.strip.data, u8 = new Uint8Array(K * N * N * 3);
   for (let p = 0, q = 0; q < u8.length; p += 4) { u8[q++] = rgba[p]; u8[q++] = rgba[p + 1]; u8[q++] = rgba[p + 2]; }
   return u8;
 }
@@ -342,7 +490,243 @@ function nextAction() {
   return last ? keyOf(last)[0] : 0;
 }
 
-let dream = null, running = false, timer = null, busy = false, skipped = 0;
+// ---------- "How a frame is drawn": one small canvas per pass
+let passTiles = [];
+function buildPasses(n) {
+  const box = $("passes"); box.innerHTML = ""; passTiles = [];
+  for (let i = 0; i <= n; i++) {
+    if (i) box.insertAdjacentHTML("beforeend", `<div class="arrow">→</div>`);
+    const final = i === n;
+    const el = document.createElement("div"); el.className = "pass" + (final ? " final" : "");
+    el.innerHTML = `<canvas width="63" height="63"></canvas><div class="lbl">${i === 0 ? "Random noise" : final ? "Finished frame" : "Pass " + i}</div>
+      <div class="meter" title="how much noise is left"><i></i></div><div class="sig"></div>`;
+    box.appendChild(el);
+    passTiles.push({ ctx: el.querySelector("canvas").getContext("2d"), bar: el.querySelector("i"), sig: el.querySelector(".sig") });
+  }
+}
+function drawPasses() {
+  const p = dream.passes;
+  if (!p) return;
+  if (passTiles.length !== p.length) buildPasses(p.length - 1);
+  const s0 = Math.log(p[0].sigma / 0.002);
+  p.forEach((q, i) => {
+    passTiles[i].ctx.putImageData(new ImageData(q.frame, N, N), 0, 0);
+    const left = q.sigma > 0 ? Math.max(0, Math.log(q.sigma / 0.002) / s0) : 0;
+    passTiles[i].bar.style.width = (100 * left).toFixed(0) + "%";
+    passTiles[i].sig.textContent = q.sigma > 0 ? `noise ${q.sigma < 0.1 ? q.sigma.toFixed(3) : q.sigma.toFixed(2)}` : "noise 0";
+  });
+}
+
+// ---------- "What it remembers": the map memory, cropped to the explored area
+const memCtx = $("memory").getContext("2d");
+const memOff = document.createElement("canvas");
+function drawMemory() {
+  const m = dream.mem;
+  if (!m) return;
+  const S = m.size, plane = S * S;
+  if (memOff.width !== S) { memOff.width = memOff.height = S; }
+  const oc = memOff.getContext("2d"), img = oc.createImageData(S, S), d = img.data;
+  let minY = S, minX = S, maxY = 0, maxX = 0, seenTiles = 0;
+  const lo = DC.PAD * DC.TILE, hi = (DC.PAD + DC.WORLD) * DC.TILE;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const i = y * S + x, p = i * 4;
+    if (m.seen[i] >= 0.5) {
+      for (let c = 0; c < 3; c++) d[p + c] = (m.canvas[c * plane + i] + 1) * 127.5;
+      if (y < minY) minY = y; if (y > maxY) maxY = y; if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y % DC.TILE === 3 && x % DC.TILE === 3 && y >= lo && y < hi && x >= lo && x < hi) seenTiles++;
+    } else {
+      const grid = (x % DC.TILE === 0 || y % DC.TILE === 0) ? 22 : 13;
+      d[p] = grid - 2; d[p + 1] = grid + 3; d[p + 2] = grid + 11;
+    }
+    d[p + 3] = 255;
+  }
+  oc.putImageData(img, 0, 0);
+  // crop: the explored area plus a margin, at least 25 tiles wide, square
+  const [vy, vx] = m.origin(dream.pos);
+  minY = Math.min(minY, vy); minX = Math.min(minX, vx); maxY = Math.max(maxY, vy + DC.MAP_H); maxX = Math.max(maxX, vx + DC.MAP_W);
+  const margin = 3 * DC.TILE, minSide = 25 * DC.TILE;
+  let side = Math.max(maxY - minY, maxX - minX) + 2 * margin;
+  side = Math.min(S, Math.max(side, minSide));
+  let cy = Math.round((minY + maxY) / 2 - side / 2), cx = Math.round((minX + maxX) / 2 - side / 2);
+  cy = Math.max(0, Math.min(S - side, cy)); cx = Math.max(0, Math.min(S - side, cx));
+  const W2 = memCtx.canvas.width, k = W2 / side;
+  memCtx.imageSmoothingEnabled = false;
+  memCtx.clearRect(0, 0, W2, W2);
+  memCtx.drawImage(memOff, cx, cy, side, side, 0, 0, W2, W2);
+  memCtx.strokeStyle = "#fff"; memCtx.lineWidth = 2;
+  memCtx.shadowColor = "rgba(0,0,0,.8)"; memCtx.shadowBlur = 6;
+  memCtx.strokeRect((vx - cx) * k + 1, (vy - cy) * k + 1, DC.MAP_W * k - 2, DC.MAP_H * k - 2);
+  memCtx.shadowBlur = 0;
+  $("mem-pct").textContent = seenTiles.toLocaleString();
+}
+
+// ---------- "Where it's wrong": per-tile comparison with the real frame
+const diffCtx = $("diff").getContext("2d"), sparkCtx = $("spark").getContext("2d");
+let matchHistory = [];
+function compareFrames() {
+  if (!replay) return null;
+  const a = dream.rgba(), b = realFrame(replay.i);
+  const out = diffCtx.createImageData(N, 49), o = out.data;
+  let good = 0, total = 0;
+  const bad = [];
+  for (let ty = 0; ty < 7; ty++) for (let tx = 0; tx < 9; tx++) {
+    let e = 0;
+    for (let y = ty * 7; y < ty * 7 + 7; y++) for (let x = tx * 7; x < tx * 7 + 7; x++) {
+      const p = (y * N + x) * 4;
+      e += Math.abs(a[p] - b[p]) + Math.abs(a[p + 1] - b[p + 1]) + Math.abs(a[p + 2] - b[p + 2]);
+    }
+    const ok = e / (49 * 3) < 28;
+    total++; if (ok) good++; else bad.push([ty, tx]);
+  }
+  for (let y = 0; y < 49; y++) for (let x = 0; x < N; x++) {      // the real frame, dimmed
+    const p = (y * N + x) * 4;
+    o[p] = b[p] * .55; o[p + 1] = b[p + 1] * .55; o[p + 2] = b[p + 2] * .55; o[p + 3] = 255;
+  }
+  for (const [ty, tx] of bad) for (let y = ty * 7; y < ty * 7 + 7; y++) for (let x = tx * 7; x < tx * 7 + 7; x++) {
+    const p = (y * N + x) * 4, edge = y === ty * 7 || x === tx * 7 || y === ty * 7 + 6 || x === tx * 7 + 6;
+    o[p] = edge ? 255 : Math.min(255, o[p] * .7 + 95); o[p + 1] = edge ? 95 : o[p + 1] * .55; o[p + 2] = edge ? 95 : o[p + 2] * .55;
+  }
+  return { img: out, pct: good / total };
+}
+function drawDiff(res) {
+  diffCtx.putImageData(res.img, 0, 0);
+  $("diff-pct").textContent = Math.round(100 * res.pct) + "%";
+  const c = sparkCtx, W2 = c.canvas.width, H2 = c.canvas.height, n = replay.actions.length - (dream.K - 1);
+  c.clearRect(0, 0, W2, H2);
+  c.strokeStyle = "rgba(135,150,171,.18)"; c.lineWidth = 1; c.font = "20px system-ui"; c.fillStyle = "rgba(135,150,171,.8)";
+  for (const v of [0, .5, 1]) { const y = 14 + (1 - v) * (H2 - 40); c.beginPath(); c.moveTo(56, y); c.lineTo(W2, y); c.stroke(); c.fillText(`${v * 100}%`, 0, y + 7); }
+  c.fillText("start of recording", 56, H2 - 2); const endTxt = "end"; c.fillText(endTxt, W2 - c.measureText(endTxt).width, H2 - 2);
+  if (matchHistory.length < 2) return;
+  const X = (i) => 56 + (i / Math.max(1, n - 1)) * (W2 - 60), Y = (v) => 14 + (1 - v) * (H2 - 40);
+  const grad = c.createLinearGradient(0, 0, 0, H2); grad.addColorStop(0, "rgba(76,196,107,.35)"); grad.addColorStop(1, "rgba(76,196,107,0)");
+  c.beginPath(); c.moveTo(X(0), Y(0));
+  matchHistory.forEach((v, i) => c.lineTo(X(i), Y(v)));
+  c.lineTo(X(matchHistory.length - 1), Y(0)); c.closePath(); c.fillStyle = grad; c.fill();
+  c.beginPath(); matchHistory.forEach((v, i) => (i ? c.lineTo(X(i), Y(v)) : c.moveTo(X(i), Y(v))));
+  c.strokeStyle = "#6ee08a"; c.lineWidth = 3; c.lineJoin = "round"; c.stroke();
+  const li = matchHistory.length - 1; c.fillStyle = "#e9eef5"; c.beginPath(); c.arc(X(li), Y(matchHistory[li]), 5, 0, 7); c.fill();
+}
+
+// ---------- achievement pop-ups, from the scoreboard's predicted reward
+const ACTION_ACH = { 6: "Wake Up", 7: "Place Stone", 8: "Place Table", 9: "Place Furnace", 10: "Place Plant",
+  11: "Make Wood Pickaxe", 12: "Make Stone Pickaxe", 13: "Make Iron Pickaxe", 14: "Make Wood Sword", 15: "Make Stone Sword", 16: "Make Iron Sword" };
+const COLLECT = [[4, "Collect Wood"], [5, "Collect Stone"], [6, "Collect Coal"], [7, "Collect Iron"], [8, "Collect Diamond"], [9, "Collect Sapling"], [1, "Eat Cow"], [2, "Collect Drink"]];
+let unlocked = new Set(), lastToast = 0;
+function achievementName(a, before, after) {
+  if (ACTION_ACH[a]) return ACTION_ACH[a];
+  if (a === 5) for (const [i, name] of COLLECT) if (Number(after[i]) > Number(before[i])) return name;
+  return null;
+}
+function toastIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 9; c.className = "ico";
+  const x = c.getContext("2d"), rows = ["000010000", "000111000", "111111111", "011111110", "001111100", "011101110", "110000011"];
+  rows.forEach((r, y) => [...r].forEach((b, i) => { if (b === "1") { x.fillStyle = y < 2 ? "#ffe08a" : "#f2c04d"; x.fillRect(i, y + 1, 1, 1); } }));
+  return c;
+}
+function toast(name) {
+  const now = performance.now();
+  if (unlocked.has(name) || now - lastToast < 1500) return;
+  unlocked.add(name); lastToast = now;
+  const el = document.createElement("div"); el.className = "toast";
+  el.appendChild(toastIcon());
+  el.insertAdjacentHTML("beforeend", `<div><div class="t1">Achievement unlocked</div><div class="t2">${name}</div><div class="t3">as predicted by the dream</div></div>`);
+  $("toasts").appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 450); }, 3600);
+  while ($("toasts").children.length > 3) $("toasts").firstChild.remove();
+}
+
+// ---------- GIF of the last 30 seconds (a small built-in GIF encoder: adaptive 256-colour palette, LZW)
+const GIF_MAX = 240;
+let gifFrames = [];
+// palette: the 256 most common colours of the clip (15-bit buckets), every colour mapped to its nearest entry
+function gifPalette(frames) {
+  const count = new Uint32Array(32768);
+  for (const px of frames) for (let i = 0; i < px.length; i += 8) count[((px[i] >> 3) << 10) | ((px[i + 1] >> 3) << 5) | (px[i + 2] >> 3)]++;
+  const used = [];
+  for (let k = 0; k < 32768; k++) if (count[k]) used.push(k);
+  used.sort((a, b) => count[b] - count[a]);
+  const pal = used.slice(0, 256).map((k) => [((k >> 10) & 31) * 8 + 4, ((k >> 5) & 31) * 8 + 4, (k & 31) * 8 + 4]);
+  while (pal.length < 256) pal.push([0, 0, 0]);
+  const lut = new Int16Array(32768).fill(-1);
+  const index = (r, g, b) => {
+    const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    if (lut[k] >= 0) return lut[k];
+    let best = 0, bd = 1e9;
+    for (let j = 0; j < 256; j++) { const dr = pal[j][0] - r, dg = pal[j][1] - g, db = pal[j][2] - b, d = 2 * dr * dr + 4 * dg * dg + 3 * db * db; if (d < bd) { bd = d; best = j; } }
+    return (lut[k] = best);
+  };
+  return { pal, index };
+}
+function lzw(ix, minCode = 8) {
+  const clear = 1 << minCode, eoi = clear + 1, out = [];
+  let size = minCode + 1, next = eoi + 1, cur = 0, nbits = 0, dict = new Map();
+  const emit = (c) => { cur |= c << nbits; nbits += size; while (nbits >= 8) { out.push(cur & 255); cur >>>= 8; nbits -= 8; }
+                        if (next > (1 << size) - 1 && size < 12) size++; };
+  emit(clear);
+  let prefix = ix[0];
+  for (let i = 1; i < ix.length; i++) {
+    const k = ix[i], key = prefix * 256 + k, hit = dict.get(key);
+    if (hit !== undefined) { prefix = hit; continue; }
+    emit(prefix);
+    if (next < 4096) dict.set(key, next++);
+    else { emit(clear); dict = new Map(); next = eoi + 1; size = minCode + 1; }
+    prefix = k;
+  }
+  emit(prefix); emit(eoi);
+  if (nbits > 0) out.push(cur & 255);
+  return out;
+}
+async function encodeGif(frames, w, h, delayCs) {
+  const bytes = [];
+  const u16 = (v) => bytes.push(v & 255, v >> 8);
+  for (const ch of "GIF89a") bytes.push(ch.charCodeAt(0));
+  const { pal, index } = gifPalette(frames);
+  u16(w); u16(h); bytes.push(0xF7, 0, 0);
+  for (const [r, g, b] of pal) bytes.push(r, g, b);
+  bytes.push(0x21, 0xFF, 11); for (const ch of "NETSCAPE2.0") bytes.push(ch.charCodeAt(0)); bytes.push(3, 1, 0, 0, 0);
+  for (let f = 0; f < frames.length; f++) {
+    bytes.push(0x21, 0xF9, 4, 0); u16(delayCs); bytes.push(0, 0);
+    bytes.push(0x2C); u16(0); u16(0); u16(w); u16(h); bytes.push(0);
+    const px = frames[f], ix = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) ix[i] = index(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+    const data = lzw(ix);
+    bytes.push(8);
+    for (let i = 0; i < data.length; i += 255) { const n = Math.min(255, data.length - i); bytes.push(n); for (let j = 0; j < n; j++) bytes.push(data[i + j]); }
+    bytes.push(0);
+    if (f % 10 === 9) { $("gif").textContent = `Encoding ${Math.round(100 * f / frames.length)}%`; await new Promise((r) => setTimeout(r, 0)); }
+  }
+  bytes.push(0x3B);
+  return new Blob([new Uint8Array(bytes)], { type: "image/gif" });
+}
+async function saveGif() {
+  if (gifFrames.length < 8) return;
+  const frames = gifFrames.slice(), both = frames.every((f) => f.real), S = 4, pad = 10, lab = 30;
+  const w = (both ? 2 : 1) * N * S + (both ? pad * 3 : pad * 2), h = N * S + lab + pad;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+  const tmp = document.createElement("canvas"); tmp.width = tmp.height = N; const tx = tmp.getContext("2d");
+  const out = [];
+  $("gif").disabled = true;
+  for (const f of frames) {
+    x.fillStyle = "#0b0f15"; x.fillRect(0, 0, w, h);
+    x.font = "bold 16px system-ui, sans-serif"; x.textBaseline = "middle";
+    const put = (px, left, label, color) => {
+      tx.putImageData(new ImageData(new Uint8ClampedArray(px), N, N), 0, 0);
+      x.drawImage(tmp, left, lab, N * S, N * S);
+      x.fillStyle = color; x.fillText(label, left, lab / 2);
+    };
+    put(f.dream, pad, "DREAM (drawn by the network)", "#6ee08a");
+    if (both) put(f.real, pad * 2 + N * S, "REAL GAME", "#6aa8ff");
+    out.push(x.getImageData(0, 0, w, h).data);
+  }
+  const blob = await encodeGif(out, w, h, Math.round(100 / Number($("hz").value)));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dream-crafter.gif"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $("gif").textContent = "⤓ Save GIF"; $("gif").disabled = false;
+}
+
+// ---------- the loop
+let dream = null, running = false, timer = null, busy = false, skipped = 0, activeTab = "passes";
 const times = [];   // completion times of recent frames, for frames / s
 const stats = { frames: 0, skippedTicks: 0, den: [], sb: [], actions: [] };
 window.dreamStats = stats;
@@ -357,23 +741,36 @@ async function tick() {
       await restart(); return;
     }
     const a = nextAction();
+    const before = dream.state.slice();
+    dream.recordPasses = activeTab === "passes";
     const ms = await dream.step(a);
     dream.draw(ctx);
     if (replay) { replay.i++; drawReal(replay.i); }
+    // look-inside views
+    if (activeTab === "passes") drawPasses();
+    if (activeTab === "memory" && dream.t % 3 === 0) drawMemory();
+    if (replay) {
+      const res = compareFrames();
+      matchHistory.push(res.pct);
+      if (activeTab === "diff") drawDiff(res);
+    }
+    // achievements, GIF buffer
+    if (dream.reward > 0.5) { const name = achievementName(a, before, dream.state); if (name) toast(name); }
+    gifFrames.push({ dream: dream.rgba(), real: replay ? new Uint8ClampedArray(realFrame(replay.i)) : null });
+    if (gifFrames.length > GIF_MAX) gifFrames.shift();
+    if (gifFrames.length === 8) $("gif").disabled = false;
+    // stats
     const now = performance.now();
     times.push(now);
     while (times.length && now - times[0] > 3000) times.shift();
     stats.frames++;
-    stats.actions.push(a);
-    if (stats.actions.length > 200) stats.actions.shift();
     stats.den.push(ms.den); stats.sb.push(ms.sb);
     if (stats.den.length > 50) { stats.den.shift(); stats.sb.shift(); }
     const avg = (v) => v.reduce((s, x) => s + x, 0) / v.length;
     stats.fps = times.length > 1 ? (times.length - 1) / ((times.at(-1) - times[0]) / 1000) : 0;
     stats.msDen = avg(stats.den); stats.msSb = avg(stats.sb);
-    stats.maxFps = 1000 / (stats.msDen + stats.msSb);
     $("fps").textContent = stats.fps.toFixed(1);
-    $("ms").textContent = (stats.msDen + stats.msSb).toFixed(0);
+    $("ms").textContent = $("ms-pass").textContent = (stats.msDen + stats.msSb).toFixed(0);
     $("t").textContent = dream.t;
     $("act").textContent = ACTION_NAMES[a];
     $("vitals").textContent = Array.from(dream.state.slice(0, 4)).join(" · ");
@@ -409,6 +806,7 @@ function showMode(watch) {
   $("pad").hidden = watch || !touch;
   $("replay-field").hidden = !watch;
   $("world-field").hidden = watch;
+  $("diff-live").hidden = !watch; $("diff-empty").hidden = watch;
   $("dream-player").textContent = watch ? "our AI" : "you";
   $("dream-note").textContent = watch
     ? "The network gets the same keypresses as the recording on the right and draws its own version of what happens."
@@ -431,8 +829,9 @@ async function restart() {
     replay = null;
     dream.reset(Number($("world").value));
   }
-  pressed = null; held.clear();
+  pressed = null; held.clear(); unlocked = new Set(); matchHistory = []; gifFrames = []; $("gif").disabled = true;
   dream.draw(ctx); skipped = 0; $("t").textContent = dream.t;
+  if (activeTab === "memory") drawMemory();
 }
 
 let mode = "watch";
@@ -440,19 +839,35 @@ async function setMode(m, { fresh = true } = {}) {
   mode = m;
   showMode(m === "watch");
   if (fresh) await restart();
-  else if (m === "play") replay = null;
+  else if (m === "play") { replay = null; gifFrames = []; $("gif").disabled = true; }
   if (m === "play") $("screen").focus();
 }
-// a game key (or the button) while watching: keep the dream exactly where the AI left it and hand you the controls
+// the button while watching: keep the dream exactly where the AI left it and hand you the controls
 function takeOver() { if (mode === "watch") { setMode("play", { fresh: false }); setRunning(true); } }
+
+function selectTab(name) {
+  activeTab = name;
+  for (const t of ["passes", "memory", "diff"]) {
+    $("tab-" + t).setAttribute("aria-selected", String(t === name));
+    $("panel-" + t).hidden = t !== name;
+  }
+  if (!dream) return;
+  if (name === "memory") drawMemory();
+  if (name === "diff" && replay && matchHistory.length) drawDiff(compareFrames());
+}
 
 const GPU = { best: [3, 8], light: [2, 8], lightest: [2, 5] };
 
 async function main() {
   showMode(true);
-  const [cfg, assets] = await Promise.all([fetch("model/model.json").then((r) => r.json()),
-                                           fetch("assets/start.json").then((r) => r.json())]);
+  buildPasses(3);
+  for (const t of ["passes", "memory", "diff"]) $("tab-" + t).onclick = () => selectTab(t);
+  $("crt").onchange = () => document.body.classList.toggle("crt", $("crt").checked);
+  const fresh = { cache: "no-cache" };                              // revalidate, so a new model's settings are never stale
+  const [cfg, assets] = await Promise.all([fetch("model/model.json", fresh).then((r) => r.json()),
+                                           fetch("assets/start.json", fresh).then((r) => r.json())]);
   console.info("Dream Crafter weights:", cfg.weights);
+  if (!cfg.memory) $("tab-memory").hidden = true;
   assets.starts.forEach((s, i) => $("world").insertAdjacentHTML("beforeend", `<option value="${i}">${s.name}</option>`));
   const want = new URLSearchParams(location.search).get("ep");
   const eps = want ? [want] : (navigator.gpu ? ["webgpu", "wasm"] : ["wasm"]);
@@ -464,7 +879,7 @@ async function main() {
   $("ep").textContent = dream.ep === "webgpu" ? "your GPU (WebGPU)" : `your CPU (WASM, ${ort.env.wasm.numThreads} threads)`;
   stats.ep = dream.ep;
   try {
-    replays = (await fetch("assets/replays.json").then((r) => r.json())).replays;
+    replays = (await fetch("assets/replays.json", fresh).then((r) => r.json())).replays;
     replays.forEach((r, i) => $("replay").insertAdjacentHTML("beforeend", `<option value="${i}">Recording ${i + 1} (${r.actions.length} steps)</option>`));
   } catch (e) { status("no recordings: " + e); }
   if (!replays || !replays.length) { $("mode-watch").disabled = true; mode = "play"; showMode(false); }
@@ -474,7 +889,9 @@ async function main() {
   $("play").onclick = () => setRunning(!running);
   $("reset").onclick = restart;
   $("takeover").onclick = takeOver;
+  $("gif").onclick = saveGif;
   $("mode-watch").onclick = async () => { if (mode !== "watch") { await setMode("watch"); setRunning(true); } };
+  $("diff-watch").onclick = $("mode-watch").onclick;
   $("mode-play").onclick = async () => { if (mode !== "play") { await setMode("play"); setRunning(false); $("screen").focus(); } };
   $("replay").onchange = async () => { await restart(); setRunning(true); };
   $("world").onchange = restart;

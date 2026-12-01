@@ -216,6 +216,9 @@ class Dream {
     const sig = buildSigmas(this.steps, this.cfg.sigma_min, this.sigmaMax, this.cfg.rho);
     const x = gaussian(PIX);
     for (let i = 0; i < PIX; i++) x[i] *= sig[0];
+    const base = this.frames[K - 1];
+    // optional, for the page's "how a frame is drawn" strip: the picture after each pass (display only, no effect on the dream)
+    const passes = this.recordPasses ? [{ sigma: sig[0], frame: this._picture(base, x) }] : null;
     for (let i = 0; i < this.steps; i++) {
       const s = sig[i], sn = sig[i + 1];
       const out = await this.den.run({
@@ -225,10 +228,11 @@ class Dream {
       const d = out.denoised.data;
       const k = (sn - s) / s;
       for (let j = 0; j < PIX; j++) x[j] = x[j] + (x[j] - d[j]) * k;
+      if (passes) passes.push({ sigma: sn, frame: this._picture(base, x) });
     }
+    this.passes = passes;
     const t2 = performance.now();
 
-    const base = this.frames[K - 1];
     const next = new Float32Array(PIX);
     for (let j = 0; j < PIX; j++) next[j] = quantize(base[j] + x[j]);
     const nextState = so.next_state.data;
@@ -244,6 +248,27 @@ class Dream {
     return { sb: t1 - t0, den: t2 - t1, total: performance.now() - t0 };
   }
 
+  // last frame + change x, as 8-bit RGBA for display (map rows only; the HUD rows are added after sampling)
+  _picture(base, x) {
+    const img = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+      const p = (y * W + xx) * 4, o = y * W + xx;
+      for (let c = 0; c < 3; c++) img[p + c] = (Math.min(1, Math.max(-1, base[c * H * W + o] + x[c * H * W + o])) + 1) * 127.5;
+      img[p + 3] = 255;
+    }
+    return img;
+  }
+
+  // the current frame as 8-bit RGBA
+  rgba() {
+    const out = new Uint8ClampedArray(W * H * 4), f = this.frames[this.K - 1];
+    for (let o = 0; o < W * H; o++) {
+      for (let c = 0; c < 3; c++) out[o * 4 + c] = Math.round((f[c * H * W + o] + 1) * 127.5);
+      out[o * 4 + 3] = 255;
+    }
+    return out;
+  }
+
   draw(ctx) {
     const img = ctx.createImageData(W, H);
     const f = this.frames[this.K - 1];
@@ -256,5 +281,5 @@ class Dream {
   }
 }
 
-window.DreamCrafter = { Dream, MapMemory, KEYS, CONTROLS, ACTION_NAMES, buildSigmas };
+window.DreamCrafter = { Dream, MapMemory, KEYS, CONTROLS, ACTION_NAMES, buildSigmas, TILE, WORLD, PAD, MAP_H, MAP_W, CENTER_ROW, CENTER_COL };
 })();
