@@ -32,8 +32,8 @@ custom_headers:
 
 # Dream Crafter
 
-Every frame is drawn by a diffusion world model of Craftax-Classic running in your browser (ONNX Runtime Web,
-WebGPU with a WASM fallback). There is no game engine. The HUD is drawn from the model's predicted numbers.
+A neural network that has learned to imitate the game Craftax, drawing every frame live in your browser (ONNX Runtime
+Web, WebGPU with a WASM fallback). Watch it copy a recording of the real game side by side, then take over and play.
 
 Model: {weights} (step {step}){memory_note}. Known limits: long dreams still drift (after 1,000 steps the terrain
 is below a frozen frame); skills such as placing a table or making a pickaxe happen in the dream only part of the
