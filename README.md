@@ -17,8 +17,8 @@ drawn live by an 8-million-parameter diffusion model, on your own device.
 <img src="docs/images/dream_vs_real.gif" alt="The dream (left) and the real game (right) given the same keypresses" width="620">
 
 <sub>Left: the dream, drawn by the network. Right: a recording of the real game. Both get the same keypresses, from
-the same four starting frames, in a world the network never trained on. They match closely for about 25 steps,
-then slowly drift apart.</sub>
+the same four starting frames, in a world the network never trained on. This clip is the first 4.5 seconds; after
+that the two slowly drift apart (see <a href="#-what-didnt-work">what didn't work</a>).</sub>
 
 </div>
 
