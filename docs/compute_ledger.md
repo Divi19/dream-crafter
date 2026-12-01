@@ -52,6 +52,11 @@ Starting balance: ~1,200 units (pay-as-you-go). Expiry date: _to confirm_.
 | 2026-11-25 | Step 7 worker session 1 (cell 24, one T4 held for queued jobs): job 00 check, 01 cache + speed test, 02 copier (stopped by hand: 2.4 steps/s from random disk reads), 02b copier 3 seeds, 03 practicer seed 0, 04 practicer seed 1 up to update 1,375; the runtime ended at ~08:30 UTC when the user's laptop died (browser disconnected) | T4 | ~8.3 h | ~9.5 | Copier 44.7 / 42.2 / 43.0; practicer seed 0 2.11 |
 | 2026-11-25 | Step 7 worker session 2: cache rebuild, practicer seed 1 resumed at update 1,325 from its HF checkpoint, job 05 in-dream check, job 06 random baseline + summary; released by the STOP file, confirmed "0 active sessions" | T4 | ~1.4 h | ~1.6 | Practicer seed 1 2.28; random 1.78; the copier also earns the most reward inside the dream |
 
+| 2026-11-26/30 | Step 7b model-free core, 1M steps, seeds 0-4 (jobs 20c, 61-64) | T4 | ~7.5 h (~90 min each) | ~8.6 | Held-out 21.31 +- 2.33 / 55.56% reward |
+| 2026-11-26/29 | Step 7b Dyna pilots 3, 5, 6 at 400k (jobs 32, 34, 66) | T4 | 11.6 h (201 + 235 + 259 min) | ~13.3 | 8.35 / 7.06 / 8.04; none beats model-free (8.70) |
+| 2026-11-25/30 | Step 7b other jobs: dream checks (10), scoreboard (15), Dyna pilots 1, 2, 4, practicer sweep (40-42), round trip (50), three lost 1M Dyna runs | T4 | not logged per job | not logged | Pilot 4 collapsed; the lost runs led to resumable checkpoints |
+| 2026-11-30/12-01 | Step 7b job 67: Dyna 1M, pilot-6 settings, seed 0, resumed twice after disconnects | T4 | ~11 h | ~12.7 | Held-out 15.66 / 52.88%, ties model-free seed 0 |
+
 **Rate correction (2026-11-23):** Colab's Resources panel shows the L4 at **~1.94 units/h**; rows above used 1.71, so L4 rows are ~13% low. Balance on 2026-11-23: 603.95 units available (from the panel, during dream_v1); 586.55 after dream_v3; 579.12 on 2026-11-24 after mem_v1 and the write-rule comparison; 562.46 on 2026-11-25 after nomem_v1, mem_v2 and ctx16_v1, 0 active sessions (Step 6 runs total: 24.1 units). 551.12 on 2026-11-25 after Step 7, 0 active sessions (Step 7 total: 11.3 units).
 
-**Total used:** ~48-57 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure)
+**Total used:** ~48-57 units (estimates, L4 rows corrected to 1.94/h; check Colab's resource panel for the exact figure) Step 7b: ~35 units logged above plus the unlogged jobs; the Colab resources panel has the exact balance.
