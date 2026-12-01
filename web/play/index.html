@@ -60,7 +60,7 @@
   .note { margin: 0; font-size: 13px; color: var(--muted); }
 
   /* "press a key" prompt over the stage */
-  .prompt { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; margin: 16px auto 0; padding: 8px 8px 8px 18px;
+  .prompt { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; margin: 16px auto 0; padding: 6px;
     border-radius: 999px; background: rgba(76, 196, 107, .10); border: 1px solid rgba(76, 196, 107, .45); flex-wrap: wrap; justify-content: center;
     animation: glow 2.4s ease-in-out infinite; }
   .prompt[hidden] { display: none; }
@@ -188,8 +188,7 @@
   </section>
 
   <div class="prompt" id="prompt">
-    <span>Press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to take over the dream from the AI</span>
-    <button class="btn primary small" id="takeover" disabled>Play it yourself</button>
+    <button class="btn primary small" id="takeover" disabled>▶ Take over from the AI and play</button>
   </div>
 
 
@@ -307,8 +306,7 @@ window.addEventListener("keydown", (e) => {
   const k = keyOf(e.code);
   if (!k || e.target.tagName === "SELECT") return;
   e.preventDefault();
-  if (!dream) return;
-  if (replay) { takeOver(); }                       // a game key while watching: you take over the dream
+  if (!dream || replay) return;                     // while watching, keys do nothing: use the button to take over
   held.add(e.code);
   if (!e.repeat) pressed = k[0];
   if (!running) setRunning(true);
@@ -451,7 +449,6 @@ function takeOver() { if (mode === "watch") { setMode("play", { fresh: false });
 const GPU = { best: [3, 8], light: [2, 8], lightest: [2, 5] };
 
 async function main() {
-  if (touch) $("prompt").querySelector("span").textContent = "Take over the dream from the AI";
   showMode(true);
   const [cfg, assets] = await Promise.all([fetch("model/model.json").then((r) => r.json()),
                                            fetch("assets/start.json").then((r) => r.json())]);
