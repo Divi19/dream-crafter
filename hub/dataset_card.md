@@ -8,7 +8,8 @@ size_categories: [1M<n<10M]
 # Dream Crafter gameplay
 
 **5.59M steps of Craftax-Classic play** (craftax 1.7.0), recorded to train the
-[Dream Crafter world model](https://huggingface.co/Divi19/dream-crafter). Most of it is from a strong expert, so it
+[Dream Crafter world model](https://huggingface.co/Divi19/dream-crafter). Code:
+[github.com/Divi19/dream-crafter](https://github.com/Divi19/dream-crafter). Most of it is from a strong expert, so it
 also works for imitation learning or offline RL without training an expert first.
 
 | Split | Episodes | Steps | Shards |
@@ -28,7 +29,8 @@ also works for imitation learning or offline RL without training an expert first
 
 The whole dataset is about 3 MB. Each episode stores its world key, episode key, scenario id, policy settings (`policy`, `eps`, `stick`, `idle`,
 `p_control`), action sequence, return, achievements and a fingerprint. Frames (63x63 RGB) and labels (inventory, map, reward, done) are
-regenerated exactly by replaying the actions in Craftax:
+regenerated exactly by replaying the actions in Craftax with the `dreamcrafter` package from the
+[project repository](https://github.com/Divi19/dream-crafter) (`pip install -e .` from a clone):
 
 ```python
 from dreamcrafter.data.dataset import load_shard, episode
