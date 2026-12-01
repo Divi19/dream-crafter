@@ -16,7 +16,8 @@ manifest = json.loads((ROOT / "results/hub_runs/MANIFEST.json").read_text())
 for m in manifest:
     if m["copied"]:
         assert (ROOT / "results/hub_runs" / m["path"]).stat().st_size == m["bytes"], m["path"]
-live = {f.path for f in api.list_repo_tree(RUNS, repo_type="dataset", recursive=True) if getattr(f, "size", None) is not None}
+live = {f.path for f in api.list_repo_tree(RUNS, repo_type="dataset", recursive=True)
+        if getattr(f, "size", None) is not None and not f.path.startswith("_backup/")}   # the temporary archive goes too
 assert live == {m["path"] for m in manifest}, "the runs repo changed since the copy: re-run hub/cleanup.py"
 need = {"agents/dyna_1m_s0/policy.pt", "agents/expert/policy_15250.msgpack", "dream/mem_v2.pt", "README.md"}
 assert need <= {s.rfilename for s in api.model_info(NAME).siblings}

@@ -1,0 +1,17 @@
+[11:18:47] dream: denoiser 4.45M + scoreboard 3.58M params | 2424 episodes in cache | amp torch.bfloat16 | steps 0/1500
+[11:23:58] dream: denoiser 4.45M + scoreboard 3.58M params | 2424 episodes in cache | amp torch.bfloat16 | steps 0/1500
+[11:24:41] step 100/1500 | denoise 0.0329 | scoreboard 1.2872 (exact 0.002) | 2.29 steps/s
+[11:25:23] step 200/1500 | denoise 0.0184 | scoreboard 0.7766 (exact 0.022) | 2.40 steps/s
+[11:26:05] step 300/1500 | denoise 0.0130 | scoreboard 0.5304 (exact 0.118) | 2.40 steps/s
+[11:26:47] step 400/1500 | denoise 0.0112 | scoreboard 0.3814 (exact 0.321) | 2.39 steps/s
+[11:27:29] step 500/1500 | denoise 0.0089 | scoreboard 0.3088 (exact 0.429) | 2.38 steps/s
+[11:28:11] step 600/1500 | denoise 0.0077 | scoreboard 0.2612 (exact 0.522) | 2.38 steps/s
+[11:28:53] step 700/1500 | denoise 0.0066 | scoreboard 0.2243 (exact 0.608) | 2.38 steps/s
+[11:29:35] step 800/1500 | denoise 0.0058 | scoreboard 0.2021 (exact 0.651) | 2.38 steps/s
+[11:30:17] step 900/1500 | denoise 0.0052 | scoreboard 0.1841 (exact 0.683) | 2.38 steps/s
+[11:30:59] step 1000/1500 | denoise 0.0046 | scoreboard 0.1662 (exact 0.707) | 2.38 steps/s
+[11:31:41] step 1100/1500 | denoise 0.0044 | scoreboard 0.1516 (exact 0.721) | 2.38 steps/s
+[11:32:23] step 1200/1500 | denoise 0.0042 | scoreboard 0.1433 (exact 0.739) | 2.38 steps/s
+[11:33:05] step 1300/1500 | denoise 0.0040 | scoreboard 0.1355 (exact 0.751) | 2.38 steps/s
+[11:33:47] step 1400/1500 | denoise 0.0039 | scoreboard 0.1322 (exact 0.750) | 2.38 steps/s
+[11:34:29] step 1500/1500 | denoise 0.0038 | scoreboard 0.1276 (exact 0.747) | 2.38 steps/s

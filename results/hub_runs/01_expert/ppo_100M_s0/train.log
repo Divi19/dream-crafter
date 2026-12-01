@@ -1,0 +1,39 @@
+[15:30:30] hub: no checkpoint on the Hub, fresh run
+[15:30:57] updates 0/1500 (65,536 steps each, 100,000,000 total)
+[15:32:43]     3.3M steps | 30,909 sps | return 4.86 | score 2.73% | episodes 19385
+[15:34:31]     6.6M steps | 30,582 sps | return 8.04 | score 6.61% | episodes 15787
+[15:35:37]     9.8M steps | 49,383 sps | return 10.32 | score 11.15% | episodes 11656
+[15:36:43]    13.1M steps | 49,459 sps | return 11.31 | score 13.94% | episodes 10571
+[15:37:50]    16.4M steps | 49,383 sps | return 12.02 | score 16.12% | episodes 10154
+[15:38:56]    19.7M steps | 49,536 sps | return 12.56 | score 18.06% | episodes 9761
+[15:40:02]    22.9M steps | 49,461 sps | return 12.89 | score 19.47% | episodes 9655
+[15:41:08]    26.2M steps | 49,510 sps | return 13.41 | score 21.78% | episodes 9430
+[01:00:39] hub: resuming from 01_expert/ppo_100M_s0/checkpoints/ckpt_400.msgpack
+[01:01:08] resumed from ckpt_400.msgpack
+[01:01:08] updates 400/1500 (65,536 steps each, 100,000,000 total)
+[01:03:03]    29.5M steps | 28,448 sps | return 13.78 | score 23.33% | episodes 9397
+[01:04:17]    32.8M steps | 44,176 sps | return 14.08 | score 24.97% | episodes 9081
+[01:05:32]    36.0M steps | 44,331 sps | return 14.45 | score 26.82% | episodes 9026
+[01:06:46]    39.3M steps | 44,167 sps | return 14.67 | score 28.17% | episodes 8774
+[01:08:01]    42.6M steps | 44,058 sps | return 14.76 | score 28.70% | episodes 8613
+[01:09:16]    45.9M steps | 44,306 sps | return 14.91 | score 29.52% | episodes 8539
+[01:10:30]    49.2M steps | 44,349 sps | return 15.15 | score 31.15% | episodes 8289
+[01:11:44]    52.4M steps | 44,214 sps | return 15.54 | score 33.91% | episodes 8233
+[01:11:53] saved checkpoint at update 800
+[01:13:08]    55.7M steps | 43,793 sps | return 15.76 | score 35.72% | episodes 8634
+[01:14:22]    59.0M steps | 44,265 sps | return 15.94 | score 37.27% | episodes 7757
+[01:15:36]    62.3M steps | 44,176 sps | return 15.98 | score 37.65% | episodes 7544
+[01:16:51]    65.5M steps | 44,332 sps | return 16.19 | score 39.46% | episodes 7113
+[01:18:05]    68.8M steps | 44,215 sps | return 16.34 | score 40.47% | episodes 7044
+[01:19:19]    72.1M steps | 44,360 sps | return 16.39 | score 40.88% | episodes 7108
+[01:20:34]    75.4M steps | 44,141 sps | return 16.41 | score 41.15% | episodes 7117
+[01:21:48]    78.6M steps | 44,267 sps | return 16.60 | score 42.44% | episodes 6792
+[01:23:18] eval @ 79M: score 62.02% | make_wood_pickaxe=99% make_stone_pickaxe=93% collect_iron=79% collect_diamond=1% make_iron_pickaxe=47%
+[01:24:33]    81.9M steps | 43,972 sps | return 16.61 | score 42.55% | episodes 7130
+[01:24:41] saved checkpoint at update 1250
+[01:25:56]    85.2M steps | 43,929 sps | return 16.72 | score 43.42% | episodes 6724
+[01:27:10]    88.5M steps | 44,043 sps | return 16.74 | score 43.63% | episodes 6876
+[01:28:25]    91.8M steps | 44,050 sps | return 16.76 | score 43.73% | episodes 6660
+[01:29:40]    95.0M steps | 44,207 sps | return 16.79 | score 44.07% | episodes 6650
+[01:30:54]    98.3M steps | 44,135 sps | return 16.82 | score 44.18% | episodes 6809
+[01:31:03] saved final checkpoint at update 1500

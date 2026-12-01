@@ -1,0 +1,446 @@
+{
+ "per_run": {
+  "random": {
+   "score": 1.7824268156364815,
+   "return": 1.5218749924388248,
+   "length": 152.25,
+   "collect_wood": 47.265625,
+   "place_table": 10.15625,
+   "eat_cow": 0.78125,
+   "collect_sapling": 40.234375,
+   "collect_drink": 14.0625,
+   "make_wood_pickaxe": 0.390625,
+   "make_wood_sword": 1.171875,
+   "place_plant": 33.984375,
+   "defeat_zombie": 0.0,
+   "collect_stone": 0.0,
+   "place_stone": 0.0,
+   "eat_plant": 0.0,
+   "defeat_skeleton": 0.0,
+   "make_stone_pickaxe": 0.0,
+   "make_stone_sword": 0.0,
+   "wake_up": 94.140625,
+   "place_furnace": 0.0,
+   "collect_coal": 0.0,
+   "collect_iron": 0.0,
+   "collect_diamond": 0.0,
+   "make_iron_pickaxe": 0.0,
+   "make_iron_sword": 0.0
+  },
+  "copier_s0": {
+   "score": 44.672016862916905,
+   "return": 13.474999997240957,
+   "length": 347.7890625,
+   "collect_wood": 100.0,
+   "place_table": 98.828125,
+   "eat_cow": 86.328125,
+   "collect_sapling": 80.46875,
+   "collect_drink": 73.828125,
+   "make_wood_pickaxe": 97.265625,
+   "make_wood_sword": 90.234375,
+   "place_plant": 79.6875,
+   "defeat_zombie": 86.328125,
+   "collect_stone": 91.796875,
+   "place_stone": 85.15625,
+   "eat_plant": 0.78125,
+   "defeat_skeleton": 53.515625,
+   "make_stone_pickaxe": 69.140625,
+   "make_stone_sword": 57.8125,
+   "wake_up": 91.796875,
+   "place_furnace": 74.21875,
+   "collect_coal": 57.421875,
+   "collect_iron": 39.0625,
+   "collect_diamond": 0.390625,
+   "make_iron_pickaxe": 6.25,
+   "make_iron_sword": 17.1875
+  },
+  "copier_s1": {
+   "score": 42.213070673012645,
+   "return": 13.154687496222323,
+   "length": 349.75390625,
+   "collect_wood": 100.0,
+   "place_table": 96.875,
+   "eat_cow": 83.984375,
+   "collect_sapling": 78.515625,
+   "collect_drink": 76.171875,
+   "make_wood_pickaxe": 94.53125,
+   "make_wood_sword": 85.546875,
+   "place_plant": 78.125,
+   "defeat_zombie": 89.0625,
+   "collect_stone": 87.109375,
+   "place_stone": 81.25,
+   "eat_plant": 0.390625,
+   "defeat_skeleton": 55.859375,
+   "make_stone_pickaxe": 65.234375,
+   "make_stone_sword": 51.171875,
+   "wake_up": 93.359375,
+   "place_furnace": 72.265625,
+   "collect_coal": 59.375,
+   "collect_iron": 37.109375,
+   "collect_diamond": 0.0,
+   "make_iron_pickaxe": 5.859375,
+   "make_iron_sword": 13.671875
+  },
+  "copier_s2": {
+   "score": 42.95950962081477,
+   "return": 13.2132812460477,
+   "length": 357.99609375,
+   "collect_wood": 100.0,
+   "place_table": 99.21875,
+   "eat_cow": 83.984375,
+   "collect_sapling": 80.078125,
+   "collect_drink": 74.609375,
+   "make_wood_pickaxe": 96.875,
+   "make_wood_sword": 89.84375,
+   "place_plant": 79.6875,
+   "defeat_zombie": 85.9375,
+   "collect_stone": 90.234375,
+   "place_stone": 84.765625,
+   "eat_plant": 0.0,
+   "defeat_skeleton": 49.609375,
+   "make_stone_pickaxe": 67.578125,
+   "make_stone_sword": 57.03125,
+   "wake_up": 86.328125,
+   "place_furnace": 73.4375,
+   "collect_coal": 54.296875,
+   "collect_iron": 36.71875,
+   "collect_diamond": 0.78125,
+   "make_iron_pickaxe": 6.640625,
+   "make_iron_sword": 13.671875
+  },
+  "practicer_s0": {
+   "score": 2.1062954706211046,
+   "return": 2.369531243079109,
+   "length": 168.2734375,
+   "collect_wood": 39.453125,
+   "place_table": 3.90625,
+   "eat_cow": 3.125,
+   "collect_sapling": 100.0,
+   "collect_drink": 3.125,
+   "make_wood_pickaxe": 0.78125,
+   "make_wood_sword": 0.0,
+   "place_plant": 99.21875,
+   "defeat_zombie": 4.6875,
+   "collect_stone": 0.390625,
+   "place_stone": 0.390625,
+   "eat_plant": 0.0,
+   "defeat_skeleton": 0.0,
+   "make_stone_pickaxe": 0.0,
+   "make_stone_sword": 0.0,
+   "wake_up": 71.484375,
+   "place_furnace": 0.390625,
+   "collect_coal": 0.0,
+   "collect_iron": 0.0,
+   "collect_diamond": 0.0,
+   "make_iron_pickaxe": 0.0,
+   "make_iron_sword": 0.0
+  },
+  "practicer_s1": {
+   "score": 2.2808804624667314,
+   "return": 2.5687499921186827,
+   "length": 163.58984375,
+   "collect_wood": 51.171875,
+   "place_table": 6.25,
+   "eat_cow": 5.078125,
+   "collect_sapling": 95.3125,
+   "collect_drink": 6.640625,
+   "make_wood_pickaxe": 0.78125,
+   "make_wood_sword": 0.390625,
+   "place_plant": 94.53125,
+   "defeat_zombie": 5.859375,
+   "collect_stone": 0.0,
+   "place_stone": 0.0,
+   "eat_plant": 0.0,
+   "defeat_skeleton": 0.0,
+   "make_stone_pickaxe": 0.0,
+   "make_stone_sword": 0.0,
+   "wake_up": 80.859375,
+   "place_furnace": 0.0,
+   "collect_coal": 0.0,
+   "collect_iron": 0.0,
+   "collect_diamond": 0.0,
+   "make_iron_pickaxe": 0.0,
+   "make_iron_sword": 0.0
+  }
+ },
+ "per_group": {
+  "copier": {
+   "score": {
+    "mean": 43.28153238558144,
+    "min": 42.213070673012645,
+    "max": 44.672016862916905
+   },
+   "return": {
+    "mean": 13.280989579836993,
+    "min": 13.154687496222323,
+    "max": 13.474999997240957
+   },
+   "length": {
+    "mean": 351.8463541666667,
+    "min": 347.7890625,
+    "max": 357.99609375
+   },
+   "collect_wood": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "place_table": {
+    "mean": 98.30729166666667,
+    "min": 96.875,
+    "max": 99.21875
+   },
+   "eat_cow": {
+    "mean": 84.765625,
+    "min": 83.984375,
+    "max": 86.328125
+   },
+   "collect_sapling": {
+    "mean": 79.6875,
+    "min": 78.515625,
+    "max": 80.46875
+   },
+   "collect_drink": {
+    "mean": 74.86979166666667,
+    "min": 73.828125,
+    "max": 76.171875
+   },
+   "make_wood_pickaxe": {
+    "mean": 96.22395833333333,
+    "min": 94.53125,
+    "max": 97.265625
+   },
+   "make_wood_sword": {
+    "mean": 88.54166666666667,
+    "min": 85.546875,
+    "max": 90.234375
+   },
+   "place_plant": {
+    "mean": 79.16666666666667,
+    "min": 78.125,
+    "max": 79.6875
+   },
+   "defeat_zombie": {
+    "mean": 87.109375,
+    "min": 85.9375,
+    "max": 89.0625
+   },
+   "collect_stone": {
+    "mean": 89.71354166666667,
+    "min": 87.109375,
+    "max": 91.796875
+   },
+   "place_stone": {
+    "mean": 83.72395833333333,
+    "min": 81.25,
+    "max": 85.15625
+   },
+   "eat_plant": {
+    "mean": 0.390625,
+    "min": 0.0,
+    "max": 0.78125
+   },
+   "defeat_skeleton": {
+    "mean": 52.994791666666664,
+    "min": 49.609375,
+    "max": 55.859375
+   },
+   "make_stone_pickaxe": {
+    "mean": 67.31770833333333,
+    "min": 65.234375,
+    "max": 69.140625
+   },
+   "make_stone_sword": {
+    "mean": 55.338541666666664,
+    "min": 51.171875,
+    "max": 57.8125
+   },
+   "wake_up": {
+    "mean": 90.49479166666667,
+    "min": 86.328125,
+    "max": 93.359375
+   },
+   "place_furnace": {
+    "mean": 73.30729166666667,
+    "min": 72.265625,
+    "max": 74.21875
+   },
+   "collect_coal": {
+    "mean": 57.03125,
+    "min": 54.296875,
+    "max": 59.375
+   },
+   "collect_iron": {
+    "mean": 37.630208333333336,
+    "min": 36.71875,
+    "max": 39.0625
+   },
+   "collect_diamond": {
+    "mean": 0.390625,
+    "min": 0.0,
+    "max": 0.78125
+   },
+   "make_iron_pickaxe": {
+    "mean": 6.25,
+    "min": 5.859375,
+    "max": 6.640625
+   },
+   "make_iron_sword": {
+    "mean": 14.84375,
+    "min": 13.671875,
+    "max": 17.1875
+   }
+  },
+  "practicer": {
+   "score": {
+    "mean": 2.1935879665439177,
+    "min": 2.1062954706211046,
+    "max": 2.2808804624667314
+   },
+   "return": {
+    "mean": 2.469140617598896,
+    "min": 2.369531243079109,
+    "max": 2.5687499921186827
+   },
+   "length": {
+    "mean": 165.931640625,
+    "min": 163.58984375,
+    "max": 168.2734375
+   },
+   "collect_wood": {
+    "mean": 45.3125,
+    "min": 39.453125,
+    "max": 51.171875
+   },
+   "place_table": {
+    "mean": 5.078125,
+    "min": 3.90625,
+    "max": 6.25
+   },
+   "eat_cow": {
+    "mean": 4.1015625,
+    "min": 3.125,
+    "max": 5.078125
+   },
+   "collect_sapling": {
+    "mean": 97.65625,
+    "min": 95.3125,
+    "max": 100.0
+   },
+   "collect_drink": {
+    "mean": 4.8828125,
+    "min": 3.125,
+    "max": 6.640625
+   },
+   "make_wood_pickaxe": {
+    "mean": 0.78125,
+    "min": 0.78125,
+    "max": 0.78125
+   },
+   "make_wood_sword": {
+    "mean": 0.1953125,
+    "min": 0.0,
+    "max": 0.390625
+   },
+   "place_plant": {
+    "mean": 96.875,
+    "min": 94.53125,
+    "max": 99.21875
+   },
+   "defeat_zombie": {
+    "mean": 5.2734375,
+    "min": 4.6875,
+    "max": 5.859375
+   },
+   "collect_stone": {
+    "mean": 0.1953125,
+    "min": 0.0,
+    "max": 0.390625
+   },
+   "place_stone": {
+    "mean": 0.1953125,
+    "min": 0.0,
+    "max": 0.390625
+   },
+   "eat_plant": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "defeat_skeleton": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "make_stone_pickaxe": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "make_stone_sword": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "wake_up": {
+    "mean": 76.171875,
+    "min": 71.484375,
+    "max": 80.859375
+   },
+   "place_furnace": {
+    "mean": 0.1953125,
+    "min": 0.0,
+    "max": 0.390625
+   },
+   "collect_coal": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "collect_iron": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "collect_diamond": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "make_iron_pickaxe": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "make_iron_sword": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "achievements": [
+  "collect_wood",
+  "place_table",
+  "eat_cow",
+  "collect_sapling",
+  "collect_drink",
+  "make_wood_pickaxe",
+  "make_wood_sword",
+  "place_plant",
+  "defeat_zombie",
+  "collect_stone",
+  "place_stone",
+  "eat_plant",
+  "defeat_skeleton",
+  "make_stone_pickaxe",
+  "make_stone_sword",
+  "wake_up",
+  "place_furnace",
+  "collect_coal",
+  "collect_iron",
+  "collect_diamond",
+  "make_iron_pickaxe",
+  "make_iron_sword"
+ ]
+}

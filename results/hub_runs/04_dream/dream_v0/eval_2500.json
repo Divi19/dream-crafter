@@ -1,0 +1,123 @@
+{
+ "one_step_mae": 26.690482939207428,
+ "cold": {
+  "model": "dream",
+  "out_and_back": {
+   "static_tile_acc": 0.445041859839352,
+   "static_tile_acc_by_distance": {
+    "2": 0.7368951612903226,
+    "4": 0.49239820200951884,
+    "8": 0.2408369484354973,
+    "12": 0.3100371276220695
+   },
+   "perfect_return_frac": 0.0
+  },
+  "long_dream": {
+   "horizon": {
+    "10": {
+     "n": 16,
+     "static_tile_acc": 0.3170210997977335,
+     "inventory_exact": 0.6875,
+     "vitals_exact": 0.4375,
+     "referee_confidence": 0.879531979560852
+    },
+    "100": {
+     "n": 16,
+     "static_tile_acc": 0.18966295563596056,
+     "inventory_exact": 0.375,
+     "vitals_exact": 0.0,
+     "referee_confidence": 0.8873982429504395
+    }
+   },
+   "inventory_exact_all_frames": 0.525,
+   "made_up_diamond_tiles_per_1k": 1.875,
+   "made_up_diamond_inventory_per_1k": 0.0,
+   "frames": 1600
+  },
+  "action_response": {
+   "all_correct": 0.41875,
+   "per_action": {
+    "0": 0.625,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.5,
+    "6": 0.375,
+    "7": 0.5,
+    "8": 0.75,
+    "9": 0.75,
+    "10": 0.75,
+    "11": 0.625,
+    "12": 0.375,
+    "13": 0.75,
+    "14": 0.5,
+    "15": 0.875,
+    "16": 0.375,
+    "17": 0.25,
+    "18": 0.375,
+    "19": 0.0
+   }
+  }
+ },
+ "warm": {
+  "model": "dream_warm1.0",
+  "out_and_back": {
+   "static_tile_acc": 0.5307351723858479,
+   "static_tile_acc_by_distance": {
+    "2": 0.7570564516129032,
+    "4": 0.6943085668958223,
+    "8": 0.33406961163047083,
+    "12": 0.3375060594041953
+   },
+   "perfect_return_frac": 0.0
+  },
+  "long_dream": {
+   "horizon": {
+    "10": {
+     "n": 16,
+     "static_tile_acc": 0.5470284504432235,
+     "inventory_exact": 0.625,
+     "vitals_exact": 0.4375,
+     "referee_confidence": 0.9387903213500977
+    },
+    "100": {
+     "n": 16,
+     "static_tile_acc": 0.18964419855887524,
+     "inventory_exact": 0.375,
+     "vitals_exact": 0.0,
+     "referee_confidence": 0.8884163498878479
+    }
+   },
+   "inventory_exact_all_frames": 0.520625,
+   "made_up_diamond_tiles_per_1k": 0.0,
+   "made_up_diamond_inventory_per_1k": 0.0,
+   "frames": 1600
+  },
+  "action_response": {
+   "all_correct": 0.41875,
+   "per_action": {
+    "0": 0.625,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.125,
+    "5": 0.25,
+    "6": 0.25,
+    "7": 0.5,
+    "8": 0.875,
+    "9": 0.75,
+    "10": 0.75,
+    "11": 0.625,
+    "12": 0.5,
+    "13": 0.75,
+    "14": 0.5,
+    "15": 0.75,
+    "16": 0.25,
+    "17": 0.375,
+    "18": 0.5,
+    "19": 0.0
+   }
+  }
+ }
+}

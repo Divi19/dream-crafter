@@ -1,0 +1,5 @@
+[00:51:07] resumed at 949,248 environment steps
+[00:54:34] t 967,680 | 3.5 min | recent 200 episodes: score 18.94 reward 52.6% | entropy 1.27 | kl 0.0148 clip 0.09 | logit std 2.2 max 14 | adv std 0.197 vnorm std 0.737
+[00:57:36] t 1,004,544 | 6.5 min | recent 200 episodes: score 19.87 reward 53.5% | entropy 1.24 | kl 0.0000 clip 0.00 | logit std 2.2 max 14 | adv std 0.201 vnorm std 0.749
+[00:58:06] training-episode protocol (5446 episodes): score 11.89 reward 34.05%
+[01:02:31] held-out 256 episodes: score 19.74 reward 53.78% return 10.93 length 217

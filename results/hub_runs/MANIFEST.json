@@ -1,0 +1,2257 @@
+[
+{
+"path": ".gitattributes",
+"bytes": 2504,
+"copied": false
+},
+{
+"path": "00_setup/runs/00_setup_benchmark_20261120-142524.ipynb",
+"bytes": 25698,
+"copied": true
+},
+{
+"path": "00_setup/runs/00_setup_benchmark_20261120-142524.log",
+"bytes": 1668,
+"copied": true
+},
+{
+"path": "00_setup/runs/00_setup_benchmark_20261120-143648.ipynb",
+"bytes": 25724,
+"copied": true
+},
+{
+"path": "00_setup/runs/00_setup_benchmark_20261120-143648.log",
+"bytes": 1668,
+"copied": true
+},
+{
+"path": "00_setup/tesla_t4.json",
+"bytes": 2472,
+"copied": true
+},
+{
+"path": "00_setup/tesla_t4_20261120-143648.json",
+"bytes": 3034,
+"copied": true
+},
+{
+"path": "01_expert/notebook_runs/01_expert_ppo_20261121-005953.ipynb",
+"bytes": 409950,
+"copied": true
+},
+{
+"path": "01_expert/notebook_runs/01_expert_ppo_20261121-005953.log",
+"bytes": 1659,
+"copied": true
+},
+{
+"path": "01_expert/notebook_runs/01_expert_ppo_20261121-014919.ipynb",
+"bytes": 1419948,
+"copied": true
+},
+{
+"path": "01_expert/notebook_runs/01_expert_ppo_20261121-014919.log",
+"bytes": 2396,
+"copied": true
+},
+{
+"path": "01_expert/ppo_100M_s0/checkpoints/ckpt_1250.msgpack",
+"bytes": 56245934,
+"copied": false
+},
+{
+"path": "01_expert/ppo_100M_s0/checkpoints/ckpt_1500.msgpack",
+"bytes": 56245934,
+"copied": false
+},
+{
+"path": "01_expert/ppo_100M_s0/config.json",
+"bytes": 374,
+"copied": true
+},
+{
+"path": "01_expert/ppo_100M_s0/evals/eval_1200.json",
+"bytes": 887,
+"copied": true
+},
+{
+"path": "01_expert/ppo_100M_s0/evals/eval_1500.json",
+"bytes": 867,
+"copied": true
+},
+{
+"path": "01_expert/ppo_100M_s0/metrics.jsonl",
+"bytes": 43504,
+"copied": true
+},
+{
+"path": "01_expert/ppo_100M_s0/policy/policy_1250.json",
+"bytes": 449,
+"copied": true
+},
+{
+"path": "01_expert/ppo_100M_s0/policy/policy_1250.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_100M_s0/policy/policy_1500.json",
+"bytes": 449,
+"copied": true
+},
+{
+"path": "01_expert/ppo_100M_s0/policy/policy_1500.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_100M_s0/policy/policy_400.json",
+"bytes": 448,
+"copied": true
+},
+{
+"path": "01_expert/ppo_100M_s0/policy/policy_400.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_100M_s0/policy/policy_800.json",
+"bytes": 448,
+"copied": true
+},
+{
+"path": "01_expert/ppo_100M_s0/policy/policy_800.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_100M_s0/train.log",
+"bytes": 3132,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/checkpoints/ckpt_15050.msgpack",
+"bytes": 56245934,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/checkpoints/ckpt_15250.msgpack",
+"bytes": 56245934,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/config.json",
+"bytes": 375,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/evals/eval_10850.json",
+"bytes": 874,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/evals/eval_12400.json",
+"bytes": 868,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/evals/eval_13950.json",
+"bytes": 889,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/evals/eval_15250.json",
+"bytes": 890,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/evals/eval_1550.json",
+"bytes": 883,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/evals/eval_3100.json",
+"bytes": 887,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/evals/eval_4650.json",
+"bytes": 879,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/evals/eval_6200.json",
+"bytes": 876,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/evals/eval_7750.json",
+"bytes": 891,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/evals/eval_9300.json",
+"bytes": 875,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/metrics.jsonl",
+"bytes": 445794,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_10300.json",
+"bytes": 452,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_10300.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_11450.json",
+"bytes": 452,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_11450.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_1150.json",
+"bytes": 450,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_1150.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_12600.json",
+"bytes": 452,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_12600.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_13900.json",
+"bytes": 452,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_13900.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_15050.json",
+"bytes": 452,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_15050.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_15250.json",
+"bytes": 452,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_15250.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_2300.json",
+"bytes": 451,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_2300.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_3400.json",
+"bytes": 451,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_3400.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_4500.json",
+"bytes": 451,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_4500.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_5650.json",
+"bytes": 451,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_5650.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_6800.json",
+"bytes": 451,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_6800.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_7950.json",
+"bytes": 451,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_7950.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_9200.json",
+"bytes": 451,
+"copied": true
+},
+{
+"path": "01_expert/ppo_1B_s0/policy/policy_9200.msgpack",
+"bytes": 9753181,
+"copied": false
+},
+{
+"path": "01_expert/ppo_1B_s0/train.log",
+"bytes": 28248,
+"copied": true
+},
+{
+"path": "03_referee/referee_v0/history.json",
+"bytes": 9701,
+"copied": true
+},
+{
+"path": "03_referee/referee_v0/metrics.json",
+"bytes": 961,
+"copied": true
+},
+{
+"path": "03_referee/referee_v0/referee.json",
+"bytes": 1034,
+"copied": true
+},
+{
+"path": "03_referee/referee_v0/referee.pt",
+"bytes": 10764164,
+"copied": false
+},
+{
+"path": "03_referee/referee_v0/suite_validation.json",
+"bytes": 8432,
+"copied": true
+},
+{
+"path": "03_referee/referee_v1/history.json",
+"bytes": 9681,
+"copied": true
+},
+{
+"path": "03_referee/referee_v1/metrics.json",
+"bytes": 996,
+"copied": true
+},
+{
+"path": "03_referee/referee_v1/referee.json",
+"bytes": 1070,
+"copied": true
+},
+{
+"path": "03_referee/referee_v1/referee.pt",
+"bytes": 10764164,
+"copied": false
+},
+{
+"path": "03_referee/referee_v1/suite_validation.json",
+"bytes": 8327,
+"copied": true
+},
+{
+"path": "04_dream/check_residual_20261121-162647.json",
+"bytes": 378,
+"copied": true
+},
+{
+"path": "04_dream/dream_check/checkpoint.pt",
+"bytes": 96699629,
+"copied": false
+},
+{
+"path": "04_dream/dream_check/clip_1500.gif",
+"bytes": 2904809,
+"copied": false
+},
+{
+"path": "04_dream/dream_check/config.json",
+"bytes": 645,
+"copied": true
+},
+{
+"path": "04_dream/dream_check/eval_1500.json",
+"bytes": 2462,
+"copied": true
+},
+{
+"path": "04_dream/dream_check/metrics.jsonl",
+"bytes": 3202,
+"copied": true
+},
+{
+"path": "04_dream/dream_check/train.log",
+"bytes": 1611,
+"copied": true
+},
+{
+"path": "04_dream/dream_check/weights_1500.pt",
+"bytes": 32231587,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/checkpoint.pt",
+"bytes": 96699629,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/clip_10000.gif",
+"bytes": 2517610,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/clip_12500.gif",
+"bytes": 2312909,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/clip_15000.gif",
+"bytes": 2575459,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/clip_17500.gif",
+"bytes": 2582741,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/clip_2500.gif",
+"bytes": 1567230,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/clip_5000.gif",
+"bytes": 1636559,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/clip_7500.gif",
+"bytes": 2684977,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/config.json",
+"bytes": 643,
+"copied": true
+},
+{
+"path": "04_dream/dream_v0/eval_10000.json",
+"bytes": 2513,
+"copied": true
+},
+{
+"path": "04_dream/dream_v0/eval_12500.json",
+"bytes": 2513,
+"copied": true
+},
+{
+"path": "04_dream/dream_v0/eval_15000.json",
+"bytes": 2507,
+"copied": true
+},
+{
+"path": "04_dream/dream_v0/eval_17500.json",
+"bytes": 2495,
+"copied": true
+},
+{
+"path": "04_dream/dream_v0/eval_2500.json",
+"bytes": 2505,
+"copied": true
+},
+{
+"path": "04_dream/dream_v0/eval_5000.json",
+"bytes": 2495,
+"copied": true
+},
+{
+"path": "04_dream/dream_v0/eval_7500.json",
+"bytes": 2497,
+"copied": true
+},
+{
+"path": "04_dream/dream_v0/metrics.jsonl",
+"bytes": 39571,
+"copied": true
+},
+{
+"path": "04_dream/dream_v0/train.log",
+"bytes": 20268,
+"copied": true
+},
+{
+"path": "04_dream/dream_v0/weights_10122.pt",
+"bytes": 32231851,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/weights_12260.pt",
+"bytes": 32231851,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/weights_14288.pt",
+"bytes": 32231851,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/weights_16318.pt",
+"bytes": 32231851,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/weights_18343.pt",
+"bytes": 32231851,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/weights_2122.pt",
+"bytes": 32231587,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/weights_4039.pt",
+"bytes": 32231587,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/weights_6065.pt",
+"bytes": 32231587,
+"copied": false
+},
+{
+"path": "04_dream/dream_v0/weights_8093.pt",
+"bytes": 32231587,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/checkpoint.pt",
+"bytes": 96699629,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/clip_10000.gif",
+"bytes": 2797755,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/clip_20000.gif",
+"bytes": 2830533,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/clip_30000.gif",
+"bytes": 2699092,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/clip_40000.gif",
+"bytes": 2700403,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/config.json",
+"bytes": 664,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/eval_10000.json",
+"bytes": 2510,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/eval_20000.json",
+"bytes": 2510,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/eval_30000.json",
+"bytes": 2515,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/eval_40000.json",
+"bytes": 2518,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/final_clip_0.gif",
+"bytes": 10928408,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/final_clip_1.gif",
+"bytes": 10631431,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/final_clip_2.gif",
+"bytes": 10485339,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/final_clip_3.gif",
+"bytes": 10767964,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/final_eval.json",
+"bytes": 3209,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/metrics.jsonl",
+"bytes": 86224,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/recheck.json",
+"bytes": 12006,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/skill_check_29356.json",
+"bytes": 3020,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/skill_chop_29356.gif",
+"bytes": 519228,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/skill_diagnosis_29356.json",
+"bytes": 1491,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/skill_night_29356.gif",
+"bytes": 4898044,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/skill_place_table_29356.gif",
+"bytes": 553211,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/skill_walk_29356.gif",
+"bytes": 337056,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/skill_wood_pickaxe_29356.gif",
+"bytes": 543189,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/status_20261122-043636.json",
+"bytes": 159,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/train.log",
+"bytes": 39966,
+"copied": true
+},
+{
+"path": "04_dream/dream_v1/weights_10330.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_12448.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_14576.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_16706.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_18835.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_20857.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_2111.pt",
+"bytes": 32231651,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_22988.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_25114.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_27235.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_29356.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_31368.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_33485.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_35603.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_37719.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_39837.pt",
+"bytes": 32231915,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_4228.pt",
+"bytes": 32231651,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_6342.pt",
+"bytes": 32231651,
+"copied": false
+},
+{
+"path": "04_dream/dream_v1/weights_8457.pt",
+"bytes": 32231651,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/checkpoint.pt",
+"bytes": 96699629,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/clip_10000.gif",
+"bytes": 3225873,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/clip_5000.gif",
+"bytes": 3282629,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/config.json",
+"bytes": 857,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/eval_10000.json",
+"bytes": 2711,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/eval_5000.json",
+"bytes": 2722,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/final_clip_0.gif",
+"bytes": 10690276,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/final_clip_1.gif",
+"bytes": 10438678,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/final_clip_2.gif",
+"bytes": 10460584,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/final_clip_3.gif",
+"bytes": 10818621,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/final_eval.json",
+"bytes": 3223,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/metrics.jsonl",
+"bytes": 21621,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/skill_check_10000.json",
+"bytes": 3001,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/skill_chop_10000.gif",
+"bytes": 494077,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/skill_diagnosis_10000.json",
+"bytes": 1496,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/skill_night_10000.gif",
+"bytes": 4872640,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/skill_place_table_10000.gif",
+"bytes": 545038,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/skill_walk_10000.gif",
+"bytes": 337606,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/skill_wood_pickaxe_10000.gif",
+"bytes": 542324,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/status_20261122-092424.json",
+"bytes": 124,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/train.log",
+"bytes": 10369,
+"copied": true
+},
+{
+"path": "04_dream/dream_v2/weights_10000.pt",
+"bytes": 32232107,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/weights_2108.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/weights_4218.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/weights_6061.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v2/weights_8179.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/checkpoint.pt",
+"bytes": 96699629,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/clip_10000.gif",
+"bytes": 3280826,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/clip_5000.gif",
+"bytes": 3210383,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/config.json",
+"bytes": 857,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/eval_10000.json",
+"bytes": 3483,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/eval_5000.json",
+"bytes": 3482,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/final_clip_0.gif",
+"bytes": 10642351,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/final_clip_1.gif",
+"bytes": 10268150,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/final_clip_2.gif",
+"bytes": 10248887,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/final_clip_3.gif",
+"bytes": 10662492,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/final_eval.json",
+"bytes": 3230,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/metrics.jsonl",
+"bytes": 21772,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/skill_check_10000.json",
+"bytes": 3051,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/skill_chop_10000.gif",
+"bytes": 510480,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/skill_diagnosis_10000.json",
+"bytes": 1504,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/skill_night_10000.gif",
+"bytes": 4820449,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/skill_place_table_10000.gif",
+"bytes": 541967,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/skill_walk_10000.gif",
+"bytes": 336753,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/skill_wood_pickaxe_10000.gif",
+"bytes": 533292,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/train.log",
+"bytes": 11203,
+"copied": true
+},
+{
+"path": "04_dream/dream_v3/weights_10000.pt",
+"bytes": 32232107,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_1243.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_1864.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_2483.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_3103.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_3722.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_4339.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_4955.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_5338.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_5952.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_621.pt",
+"bytes": 32231579,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_6566.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_7180.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_7795.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_8409.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_9024.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/dream_v3/weights_9639.pt",
+"bytes": 32231843,
+"copied": false
+},
+{
+"path": "04_dream/precision_test_20261121-144412.json",
+"bytes": 375,
+"copied": true
+},
+{
+"path": "06_memory/ctx16_v1/checkpoint.pt",
+"bytes": 96981501,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/clip_10000.gif",
+"bytes": 3194809,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/clip_5000.gif",
+"bytes": 3219073,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/config.json",
+"bytes": 936,
+"copied": true
+},
+{
+"path": "06_memory/ctx16_v1/eval_10000.json",
+"bytes": 3454,
+"copied": true
+},
+{
+"path": "06_memory/ctx16_v1/eval_5000.json",
+"bytes": 3492,
+"copied": true
+},
+{
+"path": "06_memory/ctx16_v1/final_clip_0.gif",
+"bytes": 10630178,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/final_clip_1.gif",
+"bytes": 10222966,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/final_clip_2.gif",
+"bytes": 10412115,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/final_clip_3.gif",
+"bytes": 10611111,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/final_eval.json",
+"bytes": 3243,
+"copied": true
+},
+{
+"path": "06_memory/ctx16_v1/metrics.jsonl",
+"bytes": 25612,
+"copied": true
+},
+{
+"path": "06_memory/ctx16_v1/train.log",
+"bytes": 12661,
+"copied": true
+},
+{
+"path": "06_memory/ctx16_v1/weights_10000.pt",
+"bytes": 32326003,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_1111.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_1667.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_2220.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_2773.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_3327.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_3882.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_4436.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_4990.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_5326.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_554.pt",
+"bytes": 32325471,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_5873.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_6420.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_6969.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_7516.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_8064.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_8612.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_9159.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/ctx16_v1/weights_9707.pt",
+"bytes": 32325737,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/checkpoint.pt",
+"bytes": 96763197,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/clip_10000.gif",
+"bytes": 3299326,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/clip_5000.gif",
+"bytes": 3263326,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/config.json",
+"bytes": 909,
+"copied": true
+},
+{
+"path": "06_memory/mem_v1/eval_10000.json",
+"bytes": 3497,
+"copied": true
+},
+{
+"path": "06_memory/mem_v1/eval_5000.json",
+"bytes": 3502,
+"copied": true
+},
+{
+"path": "06_memory/mem_v1/final_clip_0.gif",
+"bytes": 10623036,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/final_clip_1.gif",
+"bytes": 10278402,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/final_clip_2.gif",
+"bytes": 10386652,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/final_clip_3.gif",
+"bytes": 10677238,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/final_eval.json",
+"bytes": 3231,
+"copied": true
+},
+{
+"path": "06_memory/mem_v1/mem_modes_10000.json",
+"bytes": 1925,
+"copied": true
+},
+{
+"path": "06_memory/mem_v1/metrics.jsonl",
+"bytes": 24272,
+"copied": true
+},
+{
+"path": "06_memory/mem_v1/train.log",
+"bytes": 12997,
+"copied": true
+},
+{
+"path": "06_memory/mem_v1/weights_10000.pt",
+"bytes": 32252275,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_1072.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_1604.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_2135.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_2663.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_3192.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_3720.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_4248.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_4777.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_5122.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_538.pt",
+"bytes": 32251743,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_5672.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_6220.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_6772.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_7326.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_7876.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_8428.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_8982.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v1/weights_9541.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/checkpoint.pt",
+"bytes": 96760317,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/clip_5000.gif",
+"bytes": 3277438,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/config.json",
+"bytes": 929,
+"copied": true
+},
+{
+"path": "06_memory/mem_v2/eval_5000.json",
+"bytes": 3422,
+"copied": true
+},
+{
+"path": "06_memory/mem_v2/final_clip_0.gif",
+"bytes": 10544606,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/final_clip_1.gif",
+"bytes": 10280538,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/final_clip_2.gif",
+"bytes": 10290543,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/final_clip_3.gif",
+"bytes": 10852259,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/final_eval.json",
+"bytes": 3212,
+"copied": true
+},
+{
+"path": "06_memory/mem_v2/metrics.jsonl",
+"bytes": 12096,
+"copied": true
+},
+{
+"path": "06_memory/mem_v2/train.log",
+"bytes": 6134,
+"copied": true
+},
+{
+"path": "06_memory/mem_v2/weights_1004.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/weights_1491.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/weights_1977.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/weights_2462.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/weights_2944.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/weights_3429.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/weights_3914.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/weights_4399.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/weights_4883.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/weights_5000.pt",
+"bytes": 32252009,
+"copied": false
+},
+{
+"path": "06_memory/mem_v2/weights_502.pt",
+"bytes": 32251743,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/checkpoint.pt",
+"bytes": 96732669,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/clip_10000.gif",
+"bytes": 3242693,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/clip_5000.gif",
+"bytes": 3218382,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/config.json",
+"bytes": 935,
+"copied": true
+},
+{
+"path": "06_memory/nomem_v1/eval_10000.json",
+"bytes": 3498,
+"copied": true
+},
+{
+"path": "06_memory/nomem_v1/eval_5000.json",
+"bytes": 3467,
+"copied": true
+},
+{
+"path": "06_memory/nomem_v1/final_clip_0.gif",
+"bytes": 10629211,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/final_clip_1.gif",
+"bytes": 10320109,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/final_clip_2.gif",
+"bytes": 10193838,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/final_clip_3.gif",
+"bytes": 10592031,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/final_eval.json",
+"bytes": 3239,
+"copied": true
+},
+{
+"path": "06_memory/nomem_v1/metrics.jsonl",
+"bytes": 24284,
+"copied": true
+},
+{
+"path": "06_memory/nomem_v1/train.log",
+"bytes": 12474,
+"copied": true
+},
+{
+"path": "06_memory/nomem_v1/weights_10000.pt",
+"bytes": 32243059,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_1224.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_1835.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_2450.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_3061.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_3670.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_4280.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_4890.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_5263.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_5867.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_611.pt",
+"bytes": 32242527,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_6470.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_7074.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_7677.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_8281.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_8884.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "06_memory/nomem_v1/weights_9489.pt",
+"bytes": 32242793,
+"copied": false
+},
+{
+"path": "07_proof/07b/dream_checks.json",
+"bytes": 1888,
+"copied": true
+},
+{
+"path": "07_proof/07b/dyna6_1m_s0/checkpoint.pt",
+"bytes": 1001437469,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna6_1m_s0/dream.pt",
+"bytes": 32251453,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna6_1m_s0/policy.pt",
+"bytes": 287081681,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna6_1m_s0/results.json",
+"bytes": 23111,
+"copied": true
+},
+{
+"path": "07_proof/07b/dyna_pilot3_s0/dream.pt",
+"bytes": 32252251,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna_pilot3_s0/policy.pt",
+"bytes": 287081927,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna_pilot3_s0/results.json",
+"bytes": 9659,
+"copied": true
+},
+{
+"path": "07_proof/07b/dyna_pilot4_s0/dream.pt",
+"bytes": 32252251,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna_pilot4_s0/policy.pt",
+"bytes": 287081927,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna_pilot4_s0/results.json",
+"bytes": 9619,
+"copied": true
+},
+{
+"path": "07_proof/07b/dyna_pilot5_s0/dream.pt",
+"bytes": 32252251,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna_pilot5_s0/policy.pt",
+"bytes": 287081927,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna_pilot5_s0/results.json",
+"bytes": 9696,
+"copied": true
+},
+{
+"path": "07_proof/07b/dyna_pilot6_s0/dream.pt",
+"bytes": 32252251,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna_pilot6_s0/policy.pt",
+"bytes": 287081927,
+"copied": false
+},
+{
+"path": "07_proof/07b/dyna_pilot6_s0/results.json",
+"bytes": 9657,
+"copied": true
+},
+{
+"path": "07_proof/07b/mfrl_s0c/checkpoint.pt",
+"bytes": 862093151,
+"copied": false
+},
+{
+"path": "07_proof/07b/mfrl_s0c/policy.pt",
+"bytes": 287076745,
+"copied": false
+},
+{
+"path": "07_proof/07b/mfrl_s0c/results.json",
+"bytes": 14884,
+"copied": true
+},
+{
+"path": "07_proof/07b/mfrl_s1/checkpoint.pt",
+"bytes": 862039553,
+"copied": false
+},
+{
+"path": "07_proof/07b/mfrl_s1/policy.pt",
+"bytes": 287081151,
+"copied": false
+},
+{
+"path": "07_proof/07b/mfrl_s1/results.json",
+"bytes": 14911,
+"copied": true
+},
+{
+"path": "07_proof/07b/mfrl_s2/checkpoint.pt",
+"bytes": 862018945,
+"copied": false
+},
+{
+"path": "07_proof/07b/mfrl_s2/policy.pt",
+"bytes": 287081151,
+"copied": false
+},
+{
+"path": "07_proof/07b/mfrl_s2/results.json",
+"bytes": 14899,
+"copied": true
+},
+{
+"path": "07_proof/07b/mfrl_s3/checkpoint.pt",
+"bytes": 861980545,
+"copied": false
+},
+{
+"path": "07_proof/07b/mfrl_s3/policy.pt",
+"bytes": 287081151,
+"copied": false
+},
+{
+"path": "07_proof/07b/mfrl_s3/results.json",
+"bytes": 14945,
+"copied": true
+},
+{
+"path": "07_proof/07b/mfrl_s4/checkpoint.pt",
+"bytes": 861963265,
+"copied": false
+},
+{
+"path": "07_proof/07b/mfrl_s4/policy.pt",
+"bytes": 287081151,
+"copied": false
+},
+{
+"path": "07_proof/07b/mfrl_s4/results.json",
+"bytes": 14905,
+"copied": true
+},
+{
+"path": "07_proof/07b/refined_copier_s0/checkpoint.pt",
+"bytes": 19878477,
+"copied": false
+},
+{
+"path": "07_proof/07b/refined_copier_s0/policy.pt",
+"bytes": 6584857,
+"copied": false
+},
+{
+"path": "07_proof/07b/refined_copier_s0/results.json",
+"bytes": 4742,
+"copied": true
+},
+{
+"path": "07_proof/07b/roundtrip.json",
+"bytes": 3865,
+"copied": true
+},
+{
+"path": "07_proof/07b/scoreboard_v2.json",
+"bytes": 1214,
+"copied": true
+},
+{
+"path": "07_proof/07b/scoreboard_v2.pt",
+"bytes": 14351817,
+"copied": false
+},
+{
+"path": "07_proof/07b/sweep_h15/checkpoint.pt",
+"bytes": 19817757,
+"copied": false
+},
+{
+"path": "07_proof/07b/sweep_h15/policy.pt",
+"bytes": 6584505,
+"copied": false
+},
+{
+"path": "07_proof/07b/sweep_h15/results.json",
+"bytes": 1923,
+"copied": true
+},
+{
+"path": "07_proof/07b/sweep_h30/checkpoint.pt",
+"bytes": 19818077,
+"copied": false
+},
+{
+"path": "07_proof/07b/sweep_h30/policy.pt",
+"bytes": 6584505,
+"copied": false
+},
+{
+"path": "07_proof/07b/sweep_h30/results.json",
+"bytes": 1959,
+"copied": true
+},
+{
+"path": "07_proof/_done/00_check",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/01_speed",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/02b_copier",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/03_practicer_s0",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/04_practicer_s1",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/05_dream_check",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/06_summary",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/10_dream_checks",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/15_scoreboard_v2",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/20c_mfrl_s0",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/32_dyna_pilot",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/33_dyna_pilot4",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/34_dyna_pilot5",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/41_refine_copier",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/50_roundtrip",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/61_mfrl_s1",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/62_mfrl_s2",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/63_mfrl_s3",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/64_mfrl_s4",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/66_dyna_pilot6",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/_done/67_dyna6_1m",
+"bytes": 17,
+"copied": true
+},
+{
+"path": "07_proof/copier_s0/policy.pt",
+"bytes": 6584329,
+"copied": false
+},
+{
+"path": "07_proof/copier_s0/results.json",
+"bytes": 3716,
+"copied": true
+},
+{
+"path": "07_proof/copier_s1/policy.pt",
+"bytes": 6584329,
+"copied": false
+},
+{
+"path": "07_proof/copier_s1/results.json",
+"bytes": 3728,
+"copied": true
+},
+{
+"path": "07_proof/copier_s2/policy.pt",
+"bytes": 6584329,
+"copied": false
+},
+{
+"path": "07_proof/copier_s2/results.json",
+"bytes": 3724,
+"copied": true
+},
+{
+"path": "07_proof/dream_check.json",
+"bytes": 2122,
+"copied": true
+},
+{
+"path": "07_proof/logs/02_copier.log",
+"bytes": 461,
+"copied": true
+},
+{
+"path": "07_proof/logs/02b_copier.log",
+"bytes": 6049,
+"copied": true
+},
+{
+"path": "07_proof/logs/03_practicer_s0.log",
+"bytes": 8090,
+"copied": true
+},
+{
+"path": "07_proof/logs/04_practicer_s1.log",
+"bytes": 1414,
+"copied": true
+},
+{
+"path": "07_proof/logs/05_dream_check.log",
+"bytes": 471,
+"copied": true
+},
+{
+"path": "07_proof/logs/06_summary.log",
+"bytes": 456,
+"copied": true
+},
+{
+"path": "07_proof/logs/10_dream_checks.log",
+"bytes": 1412,
+"copied": true
+},
+{
+"path": "07_proof/logs/15_scoreboard_v2.log",
+"bytes": 1013,
+"copied": true
+},
+{
+"path": "07_proof/logs/20_mfrl_s0.log",
+"bytes": 275,
+"copied": true
+},
+{
+"path": "07_proof/logs/20b_mfrl_s0.log",
+"bytes": 182,
+"copied": true
+},
+{
+"path": "07_proof/logs/20c_mfrl_s0.log",
+"bytes": 3932,
+"copied": true
+},
+{
+"path": "07_proof/logs/30_dyna_pilot.log",
+"bytes": 1156,
+"copied": true
+},
+{
+"path": "07_proof/logs/31_dyna_pilot.log",
+"bytes": 1217,
+"copied": true
+},
+{
+"path": "07_proof/logs/32_dyna_pilot.log",
+"bytes": 2493,
+"copied": true
+},
+{
+"path": "07_proof/logs/33_dyna_pilot4.log",
+"bytes": 2498,
+"copied": true
+},
+{
+"path": "07_proof/logs/34_dyna_pilot5.log",
+"bytes": 2499,
+"copied": true
+},
+{
+"path": "07_proof/logs/40_practicer_sweep.log",
+"bytes": 1125,
+"copied": true
+},
+{
+"path": "07_proof/logs/40b_practicer_sweep.log",
+"bytes": 2878,
+"copied": true
+},
+{
+"path": "07_proof/logs/41_refine_copier.log",
+"bytes": 4903,
+"copied": true
+},
+{
+"path": "07_proof/logs/50_roundtrip.log",
+"bytes": 518,
+"copied": true
+},
+{
+"path": "07_proof/logs/61_mfrl_s1.log",
+"bytes": 556,
+"copied": true
+},
+{
+"path": "07_proof/logs/625_dyna3_1m.log",
+"bytes": 2341,
+"copied": true
+},
+{
+"path": "07_proof/logs/62_mfrl_s2.log",
+"bytes": 3933,
+"copied": true
+},
+{
+"path": "07_proof/logs/63_mfrl_s3.log",
+"bytes": 3933,
+"copied": true
+},
+{
+"path": "07_proof/logs/64_mfrl_s4.log",
+"bytes": 3932,
+"copied": true
+},
+{
+"path": "07_proof/logs/65_dyna3_1m.log",
+"bytes": 5165,
+"copied": true
+},
+{
+"path": "07_proof/logs/66_dyna_pilot6.log",
+"bytes": 2500,
+"copied": true
+},
+{
+"path": "07_proof/logs/67_dyna6_1m.log",
+"bytes": 2387,
+"copied": true
+},
+{
+"path": "07_proof/practicer_s0/checkpoint.pt",
+"bytes": 20027647,
+"copied": false
+},
+{
+"path": "07_proof/practicer_s0/policy.pt",
+"bytes": 6584461,
+"copied": false
+},
+{
+"path": "07_proof/practicer_s0/results.json",
+"bytes": 6225,
+"copied": true
+},
+{
+"path": "07_proof/practicer_s1/checkpoint.pt",
+"bytes": 20028351,
+"copied": false
+},
+{
+"path": "07_proof/practicer_s1/policy.pt",
+"bytes": 6584461,
+"copied": false
+},
+{
+"path": "07_proof/practicer_s1/results.json",
+"bytes": 6246,
+"copied": true
+},
+{
+"path": "07_proof/speed.json",
+"bytes": 608,
+"copied": true
+},
+{
+"path": "07_proof/summary.json",
+"bytes": 9542,
+"copied": true
+},
+{
+"path": "notebook_runs/colab_runner_20261121-061325.ipynb",
+"bytes": 1847110,
+"copied": true
+},
+{
+"path": "notebook_runs/colab_runner_20261121-104204.ipynb",
+"bytes": 1107041,
+"copied": true
+},
+{
+"path": "notebook_runs/colab_runner_20261121-140645.ipynb",
+"bytes": 1241568,
+"copied": true
+}
+]

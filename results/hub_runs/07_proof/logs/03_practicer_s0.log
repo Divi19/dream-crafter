@@ -1,0 +1,68 @@
+[03:15:55] practicer_s0: starting fresh
+[03:18:34] practicer_s0 update 25/1500 | dream return 0.171 | p_end 0.001 | entropy 2.76 | V 0.59 | 2.6 min
+[03:21:08] practicer_s0 update 50/1500 | dream return 0.213 | p_end 0.001 | entropy 2.46 | V 0.87 | 5.2 min
+[03:23:43] practicer_s0 update 75/1500 | dream return 0.206 | p_end 0.001 | entropy 2.18 | V 0.86 | 7.8 min
+[03:26:18] practicer_s0 update 100/1500 | dream return 0.214 | p_end 0.001 | entropy 2.32 | V 0.87 | 10.4 min
+[03:28:54] practicer_s0 update 125/1500 | dream return 0.208 | p_end 0.001 | entropy 2.36 | V 0.88 | 13.0 min
+[03:31:30] practicer_s0 update 150/1500 | dream return 0.229 | p_end 0.001 | entropy 2.33 | V 0.87 | 15.6 min
+[03:34:04] practicer_s0 update 175/1500 | dream return 0.225 | p_end 0.001 | entropy 2.39 | V 0.88 | 18.1 min
+[03:36:42] practicer_s0 update 200/1500 | dream return 0.220 | p_end 0.001 | entropy 2.37 | V 0.85 | 20.8 min
+[03:39:16] practicer_s0 update 225/1500 | dream return 0.227 | p_end 0.001 | entropy 2.41 | V 0.91 | 23.3 min
+[03:41:50] practicer_s0 update 250/1500 | dream return 0.228 | p_end 0.001 | entropy 2.48 | V 0.92 | 25.9 min
+[03:44:26] practicer_s0 update 275/1500 | dream return 0.202 | p_end 0.001 | entropy 2.48 | V 0.84 | 28.5 min
+[03:47:02] practicer_s0 update 300/1500 | dream return 0.195 | p_end 0.001 | entropy 2.53 | V 0.78 | 31.1 min
+[03:49:31] practicer_s0 update 300: REAL GAME score 1.26 | return 2.13 | length 159 | collect_wood 34, eat_cow 2, collect_sapling 97, place_plant 97, wake_up 73
+[03:52:06] practicer_s0 update 325/1500 | dream return 0.194 | p_end 0.002 | entropy 2.57 | V 0.83 | 36.2 min
+[03:54:41] practicer_s0 update 350/1500 | dream return 0.209 | p_end 0.001 | entropy 2.60 | V 0.77 | 38.8 min
+[03:57:19] practicer_s0 update 375/1500 | dream return 0.242 | p_end 0.001 | entropy 2.45 | V 0.94 | 41.4 min
+[03:59:53] practicer_s0 update 400/1500 | dream return 0.227 | p_end 0.001 | entropy 2.43 | V 0.98 | 44.0 min
+[04:02:29] practicer_s0 update 425/1500 | dream return 0.202 | p_end 0.001 | entropy 2.50 | V 0.81 | 46.6 min
+[04:05:05] practicer_s0 update 450/1500 | dream return 0.191 | p_end 0.002 | entropy 2.56 | V 0.86 | 49.2 min
+[04:07:40] practicer_s0 update 475/1500 | dream return 0.222 | p_end 0.001 | entropy 2.58 | V 0.90 | 51.7 min
+[04:10:16] practicer_s0 update 500/1500 | dream return 0.206 | p_end 0.002 | entropy 2.60 | V 0.83 | 54.3 min
+[04:12:51] practicer_s0 update 525/1500 | dream return 0.194 | p_end 0.001 | entropy 2.57 | V 0.80 | 56.9 min
+[04:15:27] practicer_s0 update 550/1500 | dream return 0.196 | p_end 0.002 | entropy 2.54 | V 0.83 | 59.5 min
+[04:18:04] practicer_s0 update 575/1500 | dream return 0.194 | p_end 0.001 | entropy 2.55 | V 0.82 | 62.1 min
+[04:20:38] practicer_s0 update 600/1500 | dream return 0.190 | p_end 0.001 | entropy 2.58 | V 0.77 | 64.7 min
+[04:20:49] practicer_s0 update 600: REAL GAME score 2.53 | return 2.88 | length 157 | collect_wood 58, place_table 11, eat_cow 12, collect_sapling 98, collect_drink 3, make_wood_pickaxe 5, place_plant 95, defeat_zombie 5, wake_up 91
+[04:23:24] practicer_s0 update 625/1500 | dream return 0.210 | p_end 0.002 | entropy 2.59 | V 0.87 | 67.5 min
+[04:25:58] practicer_s0 update 650/1500 | dream return 0.218 | p_end 0.002 | entropy 2.54 | V 0.94 | 70.0 min
+[04:28:32] practicer_s0 update 675/1500 | dream return 0.213 | p_end 0.001 | entropy 2.43 | V 0.83 | 72.6 min
+[04:31:08] practicer_s0 update 700/1500 | dream return 0.202 | p_end 0.002 | entropy 2.43 | V 0.90 | 75.2 min
+[04:33:44] practicer_s0 update 725/1500 | dream return 0.220 | p_end 0.001 | entropy 2.52 | V 0.90 | 77.8 min
+[04:36:18] practicer_s0 update 750/1500 | dream return 0.214 | p_end 0.001 | entropy 2.56 | V 0.82 | 80.4 min
+[04:38:55] practicer_s0 update 775/1500 | dream return 0.217 | p_end 0.002 | entropy 2.59 | V 0.92 | 83.0 min
+[04:41:31] practicer_s0 update 800/1500 | dream return 0.220 | p_end 0.001 | entropy 2.54 | V 0.94 | 85.6 min
+[04:44:07] practicer_s0 update 825/1500 | dream return 0.209 | p_end 0.002 | entropy 2.56 | V 0.84 | 88.2 min
+[04:46:42] practicer_s0 update 850/1500 | dream return 0.224 | p_end 0.001 | entropy 2.53 | V 0.97 | 90.8 min
+[04:49:16] practicer_s0 update 875/1500 | dream return 0.225 | p_end 0.001 | entropy 2.48 | V 0.85 | 93.3 min
+[04:51:50] practicer_s0 update 900/1500 | dream return 0.197 | p_end 0.002 | entropy 2.58 | V 0.84 | 95.9 min
+[04:52:02] practicer_s0 update 900: REAL GAME score 2.18 | return 2.82 | length 171 | collect_wood 70, place_table 12, eat_cow 9, collect_sapling 95, collect_drink 5, make_wood_sword 2, place_plant 89, wake_up 89
+[04:54:37] practicer_s0 update 925/1500 | dream return 0.203 | p_end 0.001 | entropy 2.63 | V 0.78 | 98.7 min
+[04:57:14] practicer_s0 update 950/1500 | dream return 0.189 | p_end 0.001 | entropy 2.61 | V 0.86 | 101.3 min
+[04:59:48] practicer_s0 update 975/1500 | dream return 0.207 | p_end 0.002 | entropy 2.61 | V 0.74 | 103.9 min
+[05:02:22] practicer_s0 update 1000/1500 | dream return 0.198 | p_end 0.001 | entropy 2.60 | V 0.84 | 106.4 min
+[05:04:56] practicer_s0 update 1025/1500 | dream return 0.212 | p_end 0.001 | entropy 2.59 | V 0.89 | 109.0 min
+[05:07:32] practicer_s0 update 1050/1500 | dream return 0.230 | p_end 0.001 | entropy 2.56 | V 0.92 | 111.6 min
+[05:10:07] practicer_s0 update 1075/1500 | dream return 0.200 | p_end 0.001 | entropy 2.63 | V 0.80 | 114.2 min
+[05:12:42] practicer_s0 update 1100/1500 | dream return 0.221 | p_end 0.002 | entropy 2.54 | V 0.85 | 116.8 min
+[05:15:17] practicer_s0 update 1125/1500 | dream return 0.214 | p_end 0.002 | entropy 2.48 | V 0.98 | 119.4 min
+[05:17:56] practicer_s0 update 1150/1500 | dream return 0.201 | p_end 0.001 | entropy 2.49 | V 0.83 | 122.0 min
+[05:20:30] practicer_s0 update 1175/1500 | dream return 0.220 | p_end 0.001 | entropy 2.46 | V 0.93 | 124.6 min
+[05:23:04] practicer_s0 update 1200/1500 | dream return 0.186 | p_end 0.001 | entropy 2.61 | V 0.79 | 127.1 min
+[05:23:15] practicer_s0 update 1200: REAL GAME score 2.25 | return 2.35 | length 163 | collect_wood 47, place_table 6, eat_cow 6, collect_sapling 98, collect_drink 6, place_plant 98, defeat_zombie 6, defeat_skeleton 2, wake_up 55
+[05:25:50] practicer_s0 update 1225/1500 | dream return 0.205 | p_end 0.002 | entropy 2.61 | V 0.82 | 129.9 min
+[05:28:25] practicer_s0 update 1250/1500 | dream return 0.202 | p_end 0.001 | entropy 2.61 | V 0.81 | 132.5 min
+[05:31:01] practicer_s0 update 1275/1500 | dream return 0.212 | p_end 0.002 | entropy 2.57 | V 0.86 | 135.1 min
+[05:33:37] practicer_s0 update 1300/1500 | dream return 0.219 | p_end 0.002 | entropy 2.57 | V 0.83 | 137.7 min
+[05:36:12] practicer_s0 update 1325/1500 | dream return 0.188 | p_end 0.001 | entropy 2.62 | V 0.79 | 140.3 min
+[05:38:49] practicer_s0 update 1350/1500 | dream return 0.212 | p_end 0.001 | entropy 2.59 | V 0.89 | 142.9 min
+[05:41:24] practicer_s0 update 1375/1500 | dream return 0.216 | p_end 0.001 | entropy 2.57 | V 0.84 | 145.5 min
+[05:43:59] practicer_s0 update 1400/1500 | dream return 0.206 | p_end 0.002 | entropy 2.57 | V 0.86 | 148.1 min
+[05:46:34] practicer_s0 update 1425/1500 | dream return 0.187 | p_end 0.002 | entropy 2.62 | V 0.77 | 150.6 min
+[05:49:10] practicer_s0 update 1450/1500 | dream return 0.181 | p_end 0.001 | entropy 2.61 | V 0.79 | 153.2 min
+[05:51:45] practicer_s0 update 1475/1500 | dream return 0.213 | p_end 0.001 | entropy 2.56 | V 0.87 | 155.8 min
+[05:54:21] practicer_s0 update 1500/1500 | dream return 0.233 | p_end 0.001 | entropy 2.51 | V 0.99 | 158.4 min
+[05:54:33] practicer_s0 update 1500: REAL GAME score 1.77 | return 2.32 | length 154 | collect_wood 39, place_table 9, collect_sapling 98, place_plant 98, defeat_zombie 6, defeat_skeleton 2, wake_up 69
+[05:56:47] practicer_s0 update 1500: REAL GAME score 2.11 | return 2.37 | length 168 | collect_wood 39, place_table 4, eat_cow 3, collect_sapling 100, collect_drink 3, make_wood_pickaxe 1, place_plant 99, defeat_zombie 5, collect_stone 0, place_stone 0, wake_up 71, place_furnace 0
+[05:56:52] practicer_s0 done: real-game score 2.11 after 1,440,000 dream frames, 160.9 min

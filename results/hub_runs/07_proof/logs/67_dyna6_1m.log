@@ -1,0 +1,12 @@
+[13:41:44] imagination uses 1 denoising step(s)
+[13:43:50] dream resumed: 38,199 dream steps, 3,604,800 imagined frames, 15,984 replay frames
+[13:44:18] resumed at 723,456 environment steps
+[13:57:54] t 737,280 | 13.6 min | recent 200 episodes: score 16.16 reward 46.8% | entropy 2.15 | kl 0.0531 clip 0.18 | logit std 1.9 max 22 | adv std 0.246 vnorm std 0.650 | dream steps 38,944 loss 0.0147 sb 0.046 | imagined 3,708,480 (r/step 0.002 p_end 0.000 kl 0.000 updates 36)
+[14:37:59] t 783,360 | 53.7 min | recent 200 episodes: score 13.34 reward 42.2% | entropy 2.18 | kl 0.0159 clip 0.13 | logit std 1.6 max 22 | adv std 0.223 vnorm std 0.662 | dream steps 41,450 loss 0.0154 sb 0.036 | imagined 4,054,080 (r/step 0.028 p_end 0.000 kl 0.000 updates 36)
+[15:17:26] t 829,440 | 93.1 min | recent 200 episodes: score 13.80 reward 45.5% | entropy 2.05 | kl 0.0288 clip 0.17 | logit std 1.7 max 19 | adv std 0.222 vnorm std 0.696 | dream steps 43,952 loss 0.0162 sb 0.033 | imagined 4,399,680 (r/step 0.045 p_end 0.000 kl 0.000 updates 36)
+[15:57:43] t 875,520 | 133.4 min | recent 200 episodes: score 15.07 reward 48.3% | entropy 1.99 | kl 0.0183 clip 0.12 | logit std 1.8 max 21 | adv std 0.215 vnorm std 0.730 | dream steps 46,446 loss 0.0150 sb 0.038 | imagined 4,745,280 (r/step 0.043 p_end 0.000 kl 0.000 updates 36)
+[16:37:54] t 921,600 | 173.6 min | recent 200 episodes: score 15.57 reward 49.8% | entropy 1.75 | kl 0.0133 clip 0.09 | logit std 2.2 max 22 | adv std 0.221 vnorm std 0.746 | dream steps 48,944 loss 0.0140 sb 0.039 | imagined 5,090,880 (r/step 0.028 p_end 0.000 kl 0.000 updates 36)
+[17:17:36] t 967,680 | 213.3 min | recent 200 episodes: score 15.32 reward 50.4% | entropy 1.84 | kl 0.0036 clip 0.03 | logit std 2.0 max 21 | adv std 0.211 vnorm std 0.762 | dream steps 51,438 loss 0.0132 sb 0.039 | imagined 5,436,480 (r/step 0.023 p_end 0.000 kl 0.000 updates 36)
+[17:50:34] t 1,004,544 | 246.3 min | recent 200 episodes: score 15.41 reward 51.1% | entropy 1.74 | kl 0.0000 clip 0.00 | logit std 2.1 max 21 | adv std 0.230 vnorm std 0.760 | dream steps 53,440 loss 0.0135 sb 0.038 | imagined 5,712,960 (r/step 0.016 p_end 0.000 kl 0.000 updates 36)
+[17:51:14] training-episode protocol (5506 episodes): score 10.82 reward 33.03%
+[17:53:59] Dyna 1M (pilot 6 settings): held-out 256 episodes: score 15.66 reward 52.88% | imagined frames 5,712,960 | dream steps 53,440

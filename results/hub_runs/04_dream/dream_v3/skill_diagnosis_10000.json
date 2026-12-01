@@ -1,0 +1,61 @@
+{
+ "weights_step": 10000,
+ "one_step": {
+  "chop": {
+   "n": 48,
+   "scoreboard_item_right": 1.0,
+   "scoreboard_item_went_up": 1.0,
+   "scoreboard_all_numbers_right": 0.8125,
+   "pixels_action_vs_noop": 0.6409584998020372,
+   "pixels_real_change": 3.604087931468884,
+   "pixels_error_vs_real": 3.2329886981247524
+  },
+  "place_table": {
+   "n": 48,
+   "drawing_table_shown": 0.6041666666666666,
+   "drawing_table_shown_with_noop": 0.0,
+   "pixels_action_vs_noop": 0.7952929849188353,
+   "pixels_real_change": 3.604994511031926,
+   "pixels_error_vs_real": 3.0899920814886803
+  },
+  "wood_pickaxe": {
+   "n": 48,
+   "scoreboard_item_right": 0.9791666666666666,
+   "scoreboard_item_went_up": 0.9791666666666666,
+   "scoreboard_all_numbers_right": 0.8333333333333334,
+   "pixels_action_vs_noop": 0.205393136090415,
+   "pixels_real_change": 1.9425053090019075,
+   "pixels_error_vs_real": 2.232601770867077
+  },
+  "walk": {
+   "n": 48,
+   "drawing_terrain_acc": 0.9601915203095955,
+   "frozen_terrain_acc": 0.7188472072480208,
+   "pixels_action_vs_noop": 10.157002483533097,
+   "pixels_real_change": 13.784625490407803,
+   "pixels_error_vs_real": 5.348493233272145
+  }
+ },
+ "final_eval_per_action_cold": {
+  "0": 0.875,
+  "1": 0.1875,
+  "2": 0.1875,
+  "3": 0.3125,
+  "4": 0.3125,
+  "5": 0.8125,
+  "6": 0.75,
+  "7": 0.9375,
+  "8": 0.875,
+  "9": 0.8125,
+  "10": 0.9375,
+  "11": 0.6875,
+  "12": 0.5625,
+  "13": 0.9375,
+  "14": 0.875,
+  "15": 0.875,
+  "16": 0.875,
+  "17": 0.5625,
+  "18": 0.8125,
+  "19": 0.5
+ }
+}

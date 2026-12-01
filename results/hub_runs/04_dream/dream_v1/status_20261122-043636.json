@@ -1,0 +1,1 @@
+{"run": "dream_v1", "gpu": "NVIDIA L4", "result": "stopped: long-dream tile accuracy fell twice in a row: 0.561 -> 0.542 -> 0.511", "hours": 5.183272938264741}

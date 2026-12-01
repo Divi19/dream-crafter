@@ -1,0 +1,163 @@
+{
+ "run": "copier_s0",
+ "train": {
+  "history": [
+   {
+    "step": 1000,
+    "train_loss": 2.5203013858795167,
+    "train_acc": 0.16971484375,
+    "val_loss": 2.4356653690338135,
+    "val_acc": 0.263671875,
+    "minutes": 2.2
+   },
+   {
+    "step": 2000,
+    "train_loss": 2.232579613685608,
+    "train_acc": 0.33704296875,
+    "val_loss": 2.273345470428467,
+    "val_acc": 0.30078125,
+    "minutes": 4.3
+   },
+   {
+    "step": 3000,
+    "train_loss": 2.134651844024658,
+    "train_acc": 0.3609453125,
+    "val_loss": 2.199432134628296,
+    "val_acc": 0.3125,
+    "minutes": 6.4
+   },
+   {
+    "step": 4000,
+    "train_loss": 2.077191296458244,
+    "train_acc": 0.38110546875,
+    "val_loss": 2.167069911956787,
+    "val_acc": 0.3212890625,
+    "minutes": 8.5
+   },
+   {
+    "step": 5000,
+    "train_loss": 2.0536028101444246,
+    "train_acc": 0.38875,
+    "val_loss": 2.128653049468994,
+    "val_acc": 0.33203125,
+    "minutes": 10.5
+   },
+   {
+    "step": 6000,
+    "train_loss": 2.0238926100730894,
+    "train_acc": 0.3999453125,
+    "val_loss": 2.1163716316223145,
+    "val_acc": 0.3408203125,
+    "minutes": 12.6
+   },
+   {
+    "step": 7000,
+    "train_loss": 2.0146694179773332,
+    "train_acc": 0.4030078125,
+    "val_loss": 2.106253147125244,
+    "val_acc": 0.3486328125,
+    "minutes": 14.7
+   },
+   {
+    "step": 8000,
+    "train_loss": 1.98015456366539,
+    "train_acc": 0.41546484375,
+    "val_loss": 2.0862832069396973,
+    "val_acc": 0.34765625,
+    "minutes": 16.8
+   },
+   {
+    "step": 9000,
+    "train_loss": 1.971285414814949,
+    "train_acc": 0.41766015625,
+    "val_loss": 2.073845148086548,
+    "val_acc": 0.34765625,
+    "minutes": 18.8
+   },
+   {
+    "step": 10000,
+    "train_loss": 1.9536396100521087,
+    "train_acc": 0.42435546875,
+    "val_loss": 2.0713396072387695,
+    "val_acc": 0.353515625,
+    "minutes": 20.9
+   },
+   {
+    "step": 11000,
+    "train_loss": 1.949172600507736,
+    "train_acc": 0.425765625,
+    "val_loss": 2.063528537750244,
+    "val_acc": 0.3564453125,
+    "minutes": 23.0
+   },
+   {
+    "step": 12000,
+    "train_loss": 1.942688626050949,
+    "train_acc": 0.42965234375,
+    "val_loss": 2.0582454204559326,
+    "val_acc": 0.353515625,
+    "minutes": 25.1
+   },
+   {
+    "step": 13000,
+    "train_loss": 1.939693334698677,
+    "train_acc": 0.4293984375,
+    "val_loss": 2.0544543266296387,
+    "val_acc": 0.35546875,
+    "minutes": 27.1
+   },
+   {
+    "step": 14000,
+    "train_loss": 1.93514535009861,
+    "train_acc": 0.43231640625,
+    "val_loss": 2.0530495643615723,
+    "val_acc": 0.3505859375,
+    "minutes": 29.2
+   },
+   {
+    "step": 15000,
+    "train_loss": 1.937622925877571,
+    "train_acc": 0.43047265625,
+    "val_loss": 2.0521388053894043,
+    "val_acc": 0.3486328125,
+    "minutes": 31.3
+   }
+  ],
+  "train_steps": 1244094,
+  "val_steps": 73363
+ },
+ "real_game": {
+  "n_episodes": 256,
+  "seed": 0,
+  "greedy": false,
+  "score": 44.672016862916905,
+  "success_rates": {
+   "collect_wood": 100.0,
+   "place_table": 98.828125,
+   "eat_cow": 86.328125,
+   "collect_sapling": 80.46875,
+   "collect_drink": 73.828125,
+   "make_wood_pickaxe": 97.265625,
+   "make_wood_sword": 90.234375,
+   "place_plant": 79.6875,
+   "defeat_zombie": 86.328125,
+   "collect_stone": 91.796875,
+   "place_stone": 85.15625,
+   "eat_plant": 0.78125,
+   "defeat_skeleton": 53.515625,
+   "make_stone_pickaxe": 69.140625,
+   "make_stone_sword": 57.8125,
+   "wake_up": 91.796875,
+   "place_furnace": 74.21875,
+   "collect_coal": 57.421875,
+   "collect_iron": 39.0625,
+   "collect_diamond": 0.390625,
+   "make_iron_pickaxe": 6.25,
+   "make_iron_sword": 17.1875
+  },
+  "return_mean": 13.474999997240957,
+  "length_mean": 347.7890625,
+  "all_finished": true,
+  "seconds": 207.2
+ }
+}

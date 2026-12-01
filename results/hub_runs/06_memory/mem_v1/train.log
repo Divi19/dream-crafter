@@ -1,0 +1,135 @@
+[01:15:49] load: inner.conv_in.weight (64, 19, 3, 3) from (64, 15, 3, 3): new input channels start at zero
+[01:15:49] load: scoreboard has no move head yet; it starts untrained
+[01:15:49] starting from weights /root/.cache/huggingface/hub/datasets--Divi19--dream-crafter-runs/snapshots/3afcfee6277105d0fad7c4a3906e817fdd548abb/04_dream/dream_v3/weights_10000.pt (their step 10000)
+[01:15:50] event clips by action: {5: 2565164, 7: 902773, 8: 154541, 9: 366167, 10: 59138, 11: 32025, 12: 51032, 13: 36274, 14: 52904, 15: 48953, 16: 42807, 17: 105427, 18: 96351, 19: 109434} | 25% of each batch
+[01:15:50] dream: denoiser 4.45M + scoreboard 3.59M params | 2404 episodes in cache | amp torch.float16 | steps 0/10000
+[01:18:34] step 100/10000 | denoise 0.0242 | scoreboard 0.6514 (exact 0.837, move 0.793) | 0.61 steps/s
+[01:21:22] step 200/10000 | denoise 0.0261 | scoreboard 0.1650 (exact 0.843, move 0.964) | 0.60 steps/s
+[01:24:10] step 300/10000 | denoise 0.0265 | scoreboard 0.1161 (exact 0.848, move 0.976) | 0.60 steps/s
+[01:26:59] step 400/10000 | denoise 0.0265 | scoreboard 0.0848 (exact 0.845, move 0.989) | 0.59 steps/s
+[01:29:47] step 500/10000 | denoise 0.0258 | scoreboard 0.0701 (exact 0.847, move 0.994) | 0.59 steps/s
+[01:31:03] saved checkpoint at step 538
+[01:32:47] step 600/10000 | denoise 0.0253 | scoreboard 0.0582 (exact 0.857, move 0.997) | 0.56 steps/s
+[01:35:36] step 700/10000 | denoise 0.0246 | scoreboard 0.0540 (exact 0.858, move 0.998) | 0.59 steps/s
+[01:38:24] step 800/10000 | denoise 0.0255 | scoreboard 0.0514 (exact 0.862, move 0.998) | 0.59 steps/s
+[01:41:13] step 900/10000 | denoise 0.0256 | scoreboard 0.0489 (exact 0.863, move 0.999) | 0.59 steps/s
+[01:44:02] step 1000/10000 | denoise 0.0262 | scoreboard 0.0489 (exact 0.860, move 0.998) | 0.59 steps/s
+[01:46:16] saved checkpoint at step 1072
+[01:47:03] step 1100/10000 | denoise 0.0253 | scoreboard 0.0464 (exact 0.864, move 0.999) | 0.55 steps/s
+[01:49:53] step 1200/10000 | denoise 0.0256 | scoreboard 0.0443 (exact 0.868, move 0.999) | 0.59 steps/s
+[01:52:42] step 1300/10000 | denoise 0.0257 | scoreboard 0.0437 (exact 0.869, move 0.999) | 0.59 steps/s
+[01:55:31] step 1400/10000 | denoise 0.0260 | scoreboard 0.0436 (exact 0.870, move 0.999) | 0.59 steps/s
+[01:58:21] step 1500/10000 | denoise 0.0245 | scoreboard 0.0425 (exact 0.874, move 1.000) | 0.59 steps/s
+[02:01:10] step 1600/10000 | denoise 0.0253 | scoreboard 0.0396 (exact 0.870, move 1.000) | 0.59 steps/s
+[02:01:26] saved checkpoint at step 1604
+[02:04:09] step 1700/10000 | denoise 0.0248 | scoreboard 0.0404 (exact 0.872, move 1.000) | 0.56 steps/s
+[02:06:59] step 1800/10000 | denoise 0.0245 | scoreboard 0.0406 (exact 0.872, move 0.999) | 0.59 steps/s
+[02:09:48] step 1900/10000 | denoise 0.0252 | scoreboard 0.0408 (exact 0.871, move 0.999) | 0.59 steps/s
+[02:12:37] step 2000/10000 | denoise 0.0252 | scoreboard 0.0410 (exact 0.871, move 0.999) | 0.59 steps/s
+[02:15:27] step 2100/10000 | denoise 0.0253 | scoreboard 0.0398 (exact 0.872, move 1.000) | 0.59 steps/s
+[02:16:52] saved checkpoint at step 2135
+[02:18:43] step 2200/10000 | denoise 0.0247 | scoreboard 0.0398 (exact 0.873, move 1.000) | 0.51 steps/s
+[02:21:33] step 2300/10000 | denoise 0.0250 | scoreboard 0.0400 (exact 0.871, move 1.000) | 0.59 steps/s
+[02:24:24] step 2400/10000 | denoise 0.0247 | scoreboard 0.0405 (exact 0.873, move 1.000) | 0.59 steps/s
+[02:27:14] step 2500/10000 | denoise 0.0254 | scoreboard 0.0383 (exact 0.874, move 1.000) | 0.59 steps/s
+[02:30:04] step 2600/10000 | denoise 0.0258 | scoreboard 0.0396 (exact 0.875, move 0.999) | 0.59 steps/s
+[02:32:08] saved checkpoint at step 2663
+[02:33:12] step 2700/10000 | denoise 0.0253 | scoreboard 0.0410 (exact 0.872, move 0.999) | 0.53 steps/s
+[02:36:03] step 2800/10000 | denoise 0.0253 | scoreboard 0.0403 (exact 0.872, move 1.000) | 0.59 steps/s
+[02:38:53] step 2900/10000 | denoise 0.0253 | scoreboard 0.0408 (exact 0.873, move 0.999) | 0.59 steps/s
+[02:41:43] step 3000/10000 | denoise 0.0254 | scoreboard 0.0402 (exact 0.875, move 0.999) | 0.59 steps/s
+[02:44:33] step 3100/10000 | denoise 0.0260 | scoreboard 0.0411 (exact 0.869, move 0.999) | 0.59 steps/s
+[02:47:25] saved checkpoint at step 3192
+[02:47:38] step 3200/10000 | denoise 0.0258 | scoreboard 0.0402 (exact 0.871, move 0.999) | 0.54 steps/s
+[02:50:29] step 3300/10000 | denoise 0.0246 | scoreboard 0.0390 (exact 0.877, move 1.000) | 0.59 steps/s
+[02:53:19] step 3400/10000 | denoise 0.0254 | scoreboard 0.0394 (exact 0.871, move 1.000) | 0.59 steps/s
+[02:56:09] step 3500/10000 | denoise 0.0243 | scoreboard 0.0390 (exact 0.874, move 1.000) | 0.59 steps/s
+[02:59:01] step 3600/10000 | denoise 0.0252 | scoreboard 0.0400 (exact 0.874, move 1.000) | 0.58 steps/s
+[03:01:52] step 3700/10000 | denoise 0.0246 | scoreboard 0.0384 (exact 0.874, move 1.000) | 0.58 steps/s
+[03:02:39] saved checkpoint at step 3720
+[03:04:56] step 3800/10000 | denoise 0.0240 | scoreboard 0.0381 (exact 0.877, move 1.000) | 0.54 steps/s
+[03:07:47] step 3900/10000 | denoise 0.0246 | scoreboard 0.0406 (exact 0.872, move 0.999) | 0.59 steps/s
+[03:10:38] step 4000/10000 | denoise 0.0241 | scoreboard 0.0380 (exact 0.871, move 1.000) | 0.58 steps/s
+[03:13:28] step 4100/10000 | denoise 0.0244 | scoreboard 0.0380 (exact 0.877, move 1.000) | 0.59 steps/s
+[03:16:19] step 4200/10000 | denoise 0.0244 | scoreboard 0.0383 (exact 0.876, move 1.000) | 0.58 steps/s
+[03:17:56] saved checkpoint at step 4248
+[03:19:25] step 4300/10000 | denoise 0.0243 | scoreboard 0.0371 (exact 0.874, move 1.000) | 0.54 steps/s
+[03:22:15] step 4400/10000 | denoise 0.0248 | scoreboard 0.0370 (exact 0.875, move 1.000) | 0.59 steps/s
+[03:25:06] step 4500/10000 | denoise 0.0244 | scoreboard 0.0373 (exact 0.874, move 1.000) | 0.59 steps/s
+[03:27:56] step 4600/10000 | denoise 0.0245 | scoreboard 0.0384 (exact 0.874, move 1.000) | 0.59 steps/s
+[03:30:46] step 4700/10000 | denoise 0.0239 | scoreboard 0.0367 (exact 0.876, move 1.000) | 0.59 steps/s
+[04:26:55] resumed at step 4777
+[04:26:56] event clips by action: {5: 2565164, 7: 902773, 8: 154541, 9: 366167, 10: 59138, 11: 32025, 12: 51032, 13: 36274, 14: 52904, 15: 48953, 16: 42807, 17: 105427, 18: 96351, 19: 109434} | 25% of each batch
+[04:26:56] dream: denoiser 4.45M + scoreboard 3.59M params | 2404 episodes in cache | amp torch.float16 | steps 4777/10000
+[04:27:36] step 4800/10000 | denoise 0.0241 | scoreboard 0.0383 (exact 0.869, move 1.000) | 2.53 steps/s
+[04:30:18] step 4900/10000 | denoise 0.0237 | scoreboard 0.0367 (exact 0.874, move 1.000) | 0.62 steps/s
+[04:33:00] step 5000/10000 | denoise 0.0244 | scoreboard 0.0375 (exact 0.875, move 1.000) | 0.62 steps/s
+[04:33:01] eval @ 5000 one-step pixel error (map rows, 0-255): 2.0
+[04:35:08] eval @ 5000 [cold start] out&back 0.736 | h10: tiles 0.859 inv 0.91 | h100: tiles 0.489 inv 0.38 | fake diamonds/1k 33.1 | actions 0.731
+[04:35:47] eval @ 5000 [warm start] out&back 0.749 | h10: tiles 0.755 inv 0.72 | h100: tiles 0.483 inv 0.44 | fake diamonds/1k 38.4 | actions 0.688
+[04:37:47] chop: 303 events in 48 episodes
+[04:37:47] place_table: 83 events in 48 episodes
+[04:37:47] wood_pickaxe: 25 events in 48 episodes
+[04:37:47] walk: 165 events in 48 episodes
+[04:37:47] night: 89 events in 48 episodes
+[04:38:24] eval @ 5000 [skills, cold] chop 0.33 | place_table 0.58 | wood_pickaxe 0.54 | walk 0.21 | night 0.54
+[04:38:36] eval took 336s
+[04:41:21] step 5100/10000 | denoise 0.0236 | scoreboard 0.0367 (exact 0.876, move 1.000) | 0.20 steps/s
+[04:42:08] saved checkpoint at step 5122
+[04:44:16] step 5200/10000 | denoise 0.0242 | scoreboard 0.0374 (exact 0.874, move 1.000) | 0.57 steps/s
+[04:47:00] step 5300/10000 | denoise 0.0246 | scoreboard 0.0375 (exact 0.876, move 1.000) | 0.61 steps/s
+[04:49:44] step 5400/10000 | denoise 0.0244 | scoreboard 0.0371 (exact 0.877, move 1.000) | 0.61 steps/s
+[04:52:28] step 5500/10000 | denoise 0.0238 | scoreboard 0.0359 (exact 0.876, move 1.000) | 0.61 steps/s
+[04:55:11] step 5600/10000 | denoise 0.0242 | scoreboard 0.0386 (exact 0.875, move 0.999) | 0.61 steps/s
+[04:57:22] saved checkpoint at step 5672
+[04:58:09] step 5700/10000 | denoise 0.0245 | scoreboard 0.0379 (exact 0.873, move 1.000) | 0.56 steps/s
+[05:00:53] step 5800/10000 | denoise 0.0235 | scoreboard 0.0379 (exact 0.873, move 1.000) | 0.61 steps/s
+[05:03:37] step 5900/10000 | denoise 0.0235 | scoreboard 0.0386 (exact 0.870, move 1.000) | 0.61 steps/s
+[05:06:22] step 6000/10000 | denoise 0.0243 | scoreboard 0.0372 (exact 0.871, move 1.000) | 0.61 steps/s
+[05:09:06] step 6100/10000 | denoise 0.0237 | scoreboard 0.0360 (exact 0.877, move 1.000) | 0.61 steps/s
+[05:11:50] step 6200/10000 | denoise 0.0239 | scoreboard 0.0353 (exact 0.877, move 1.000) | 0.61 steps/s
+[05:12:34] saved checkpoint at step 6220
+[05:14:45] step 6300/10000 | denoise 0.0243 | scoreboard 0.0361 (exact 0.873, move 1.000) | 0.57 steps/s
+[05:17:29] step 6400/10000 | denoise 0.0238 | scoreboard 0.0381 (exact 0.875, move 1.000) | 0.61 steps/s
+[05:20:12] step 6500/10000 | denoise 0.0243 | scoreboard 0.0355 (exact 0.879, move 1.000) | 0.61 steps/s
+[05:22:55] step 6600/10000 | denoise 0.0236 | scoreboard 0.0355 (exact 0.878, move 1.000) | 0.61 steps/s
+[05:25:37] step 6700/10000 | denoise 0.0234 | scoreboard 0.0368 (exact 0.878, move 1.000) | 0.62 steps/s
+[05:27:46] saved checkpoint at step 6772
+[05:28:32] step 6800/10000 | denoise 0.0244 | scoreboard 0.0363 (exact 0.876, move 1.000) | 0.57 steps/s
+[05:31:14] step 6900/10000 | denoise 0.0231 | scoreboard 0.0354 (exact 0.877, move 1.000) | 0.62 steps/s
+[05:33:57] step 7000/10000 | denoise 0.0241 | scoreboard 0.0347 (exact 0.880, move 1.000) | 0.62 steps/s
+[05:36:40] step 7100/10000 | denoise 0.0245 | scoreboard 0.0363 (exact 0.876, move 1.000) | 0.61 steps/s
+[05:39:22] step 7200/10000 | denoise 0.0236 | scoreboard 0.0354 (exact 0.880, move 1.000) | 0.61 steps/s
+[05:42:05] step 7300/10000 | denoise 0.0237 | scoreboard 0.0367 (exact 0.877, move 0.999) | 0.61 steps/s
+[05:42:59] saved checkpoint at step 7326
+[05:45:00] step 7400/10000 | denoise 0.0242 | scoreboard 0.0403 (exact 0.871, move 0.999) | 0.57 steps/s
+[05:47:44] step 7500/10000 | denoise 0.0234 | scoreboard 0.0373 (exact 0.874, move 1.000) | 0.61 steps/s
+[05:50:28] step 7600/10000 | denoise 0.0239 | scoreboard 0.0349 (exact 0.879, move 1.000) | 0.61 steps/s
+[05:53:11] step 7700/10000 | denoise 0.0243 | scoreboard 0.0358 (exact 0.875, move 1.000) | 0.61 steps/s
+[05:55:55] step 7800/10000 | denoise 0.0238 | scoreboard 0.0360 (exact 0.879, move 1.000) | 0.61 steps/s
+[05:58:12] saved checkpoint at step 7876
+[05:58:52] step 7900/10000 | denoise 0.0238 | scoreboard 0.0360 (exact 0.877, move 1.000) | 0.56 steps/s
+[06:01:35] step 8000/10000 | denoise 0.0233 | scoreboard 0.0355 (exact 0.875, move 1.000) | 0.61 steps/s
+[06:04:18] step 8100/10000 | denoise 0.0237 | scoreboard 0.0352 (exact 0.876, move 1.000) | 0.61 steps/s
+[06:07:01] step 8200/10000 | denoise 0.0233 | scoreboard 0.0365 (exact 0.878, move 1.000) | 0.61 steps/s
+[06:09:44] step 8300/10000 | denoise 0.0235 | scoreboard 0.0354 (exact 0.876, move 1.000) | 0.61 steps/s
+[06:12:27] step 8400/10000 | denoise 0.0242 | scoreboard 0.0346 (exact 0.877, move 1.000) | 0.61 steps/s
+[06:13:26] saved checkpoint at step 8428
+[06:15:24] step 8500/10000 | denoise 0.0233 | scoreboard 0.0344 (exact 0.877, move 1.000) | 0.57 steps/s
+[06:18:06] step 8600/10000 | denoise 0.0230 | scoreboard 0.0342 (exact 0.877, move 1.000) | 0.62 steps/s
+[06:20:49] step 8700/10000 | denoise 0.0238 | scoreboard 0.0354 (exact 0.881, move 0.999) | 0.61 steps/s
+[06:23:32] step 8800/10000 | denoise 0.0240 | scoreboard 0.0347 (exact 0.877, move 1.000) | 0.61 steps/s
+[06:26:14] step 8900/10000 | denoise 0.0232 | scoreboard 0.0368 (exact 0.875, move 0.999) | 0.61 steps/s
+[06:28:43] saved checkpoint at step 8982
+[06:29:12] step 9000/10000 | denoise 0.0239 | scoreboard 0.0357 (exact 0.877, move 1.000) | 0.56 steps/s
+[06:31:53] step 9100/10000 | denoise 0.0230 | scoreboard 0.0359 (exact 0.877, move 1.000) | 0.62 steps/s
+[06:34:33] step 9200/10000 | denoise 0.0231 | scoreboard 0.0355 (exact 0.876, move 1.000) | 0.62 steps/s
+[06:37:14] step 9300/10000 | denoise 0.0237 | scoreboard 0.0352 (exact 0.877, move 1.000) | 0.62 steps/s
+[06:39:55] step 9400/10000 | denoise 0.0229 | scoreboard 0.0354 (exact 0.877, move 1.000) | 0.62 steps/s
+[06:42:37] step 9500/10000 | denoise 0.0227 | scoreboard 0.0347 (exact 0.875, move 1.000) | 0.62 steps/s
+[06:44:01] saved checkpoint at step 9541
+[06:45:37] step 9600/10000 | denoise 0.0234 | scoreboard 0.0370 (exact 0.876, move 1.000) | 0.55 steps/s
+[06:48:20] step 9700/10000 | denoise 0.0234 | scoreboard 0.0361 (exact 0.878, move 1.000) | 0.61 steps/s
+[06:51:03] step 9800/10000 | denoise 0.0242 | scoreboard 0.0363 (exact 0.878, move 0.999) | 0.62 steps/s
+[06:53:45] step 9900/10000 | denoise 0.0234 | scoreboard 0.0363 (exact 0.876, move 1.000) | 0.62 steps/s
+[06:56:28] step 10000/10000 | denoise 0.0231 | scoreboard 0.0353 (exact 0.876, move 1.000) | 0.61 steps/s

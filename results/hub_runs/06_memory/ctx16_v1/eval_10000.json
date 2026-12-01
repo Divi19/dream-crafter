@@ -1,0 +1,162 @@
+{
+ "one_step_mae": 3.5224361570024834,
+ "cold": {
+  "model": "dream",
+  "out_and_back": {
+   "static_tile_acc": 0.6913384925098668,
+   "static_tile_acc_by_distance": {
+    "2": 0.8477822580645161,
+    "4": 0.7797626916975146,
+    "8": 0.558434130448422,
+    "12": 0.5793748898290145
+   },
+   "perfect_return_frac": 0.0
+  },
+  "long_dream": {
+   "horizon": {
+    "10": {
+     "n": 32,
+     "static_tile_acc": 0.7969090546675086,
+     "static_tile_acc_se": 0.0392065788087487,
+     "inventory_exact": 0.875,
+     "vitals_exact": 0.46875,
+     "referee_confidence": 0.9995306730270386
+    },
+    "100": {
+     "n": 32,
+     "static_tile_acc": 0.48251102189965067,
+     "static_tile_acc_se": 0.04311648314526821,
+     "inventory_exact": 0.4375,
+     "vitals_exact": 0.0,
+     "referee_confidence": 0.9908315539360046
+    }
+   },
+   "inventory_exact_all_frames": 0.58125,
+   "made_up_diamond_tiles_per_1k": 3.4375,
+   "made_up_diamond_inventory_per_1k": 0.0,
+   "frames": 3200
+  },
+  "action_response": {
+   "all_correct": 0.725,
+   "per_action": {
+    "0": 1.0,
+    "1": 0.375,
+    "2": 0.125,
+    "3": 0.375,
+    "4": 0.375,
+    "5": 0.625,
+    "6": 0.75,
+    "7": 0.875,
+    "8": 0.875,
+    "9": 0.875,
+    "10": 0.875,
+    "11": 1.0,
+    "12": 0.875,
+    "13": 0.75,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 0.75,
+    "17": 0.375,
+    "18": 1.0,
+    "19": 0.625
+   }
+  }
+ },
+ "warm": {
+  "model": "dream_warm1.0",
+  "out_and_back": {
+   "static_tile_acc": 0.7655499460162172,
+   "static_tile_acc_by_distance": {
+    "2": 0.9324596774193548,
+    "4": 0.8607218402961396,
+    "8": 0.6527796139608673,
+    "12": 0.616238652388507
+   },
+   "perfect_return_frac": 0.453125
+  },
+  "long_dream": {
+   "horizon": {
+    "10": {
+     "n": 32,
+     "static_tile_acc": 0.7570451940988686,
+     "static_tile_acc_se": 0.04601119418927065,
+     "inventory_exact": 0.8125,
+     "vitals_exact": 0.375,
+     "referee_confidence": 0.9995543956756592
+    },
+    "100": {
+     "n": 32,
+     "static_tile_acc": 0.4880278232573968,
+     "static_tile_acc_se": 0.04536232468908771,
+     "inventory_exact": 0.46875,
+     "vitals_exact": 0.0,
+     "referee_confidence": 0.9956243634223938
+    }
+   },
+   "inventory_exact_all_frames": 0.569375,
+   "made_up_diamond_tiles_per_1k": 28.125,
+   "made_up_diamond_inventory_per_1k": 0.0,
+   "frames": 3200
+  },
+  "action_response": {
+   "all_correct": 0.73125,
+   "per_action": {
+    "0": 1.0,
+    "1": 0.25,
+    "2": 0.25,
+    "3": 0.375,
+    "4": 0.375,
+    "5": 0.75,
+    "6": 0.75,
+    "7": 0.875,
+    "8": 0.875,
+    "9": 0.875,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 0.75,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 0.75,
+    "17": 0.625,
+    "18": 1.0,
+    "19": 0.125
+   }
+  }
+ },
+ "skills": {
+  "chop": {
+   "n": 24,
+   "shown": 0.125,
+   "kept_at_end": 0.625,
+   "not_early": 1.0,
+   "pass": 0.125
+  },
+  "place_table": {
+   "n": 24,
+   "shown": 0.7083333333333334,
+   "kept_at_end": 0.625,
+   "not_early": 1.0,
+   "pass": 0.5833333333333334
+  },
+  "wood_pickaxe": {
+   "n": 24,
+   "shown": 0.7083333333333334,
+   "kept_at_end": 0.6666666666666666,
+   "not_early": 1.0,
+   "pass": 0.6666666666666666
+  },
+  "walk": {
+   "n": 24,
+   "static_tile_acc": 0.6326035787044598,
+   "pass": 0.16666666666666666
+  },
+  "night": {
+   "n": 24,
+   "real_light_at_darkest": 6.854534149169922e-05,
+   "dream_light_at_darkest": 0.44142600893974304,
+   "dream_light_at_start": 0.900061845779419,
+   "pass": 0.5416666666666666
+  }
+ }
+}

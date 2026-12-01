@@ -1,0 +1,25 @@
+[NbConvertApp] Converting notebook /content/dream-crafter/notebooks/01_expert_ppo.ipynb to notebook
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+Exception ignored in atexit callback <function shutdown at 0x7c6e3a330a40>:
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/logging/__init__.py", line 2255, in shutdown
+    h.close()
+  File "/usr/local/lib/python3.13/dist-packages/absl/logging/__init__.py", line 1032, in close
+    self.stream.close()
+  File "/usr/local/lib/python3.13/dist-packages/ipykernel/iostream.py", line 446, in close
+    self.watch_fd_thread.join()
+AttributeError: 'OutStream' object has no attribute 'watch_fd_thread'
+[NbConvertApp] Writing 408640 bytes to /content/runs/01_expert_ppo_20261121-005953.ipynb
