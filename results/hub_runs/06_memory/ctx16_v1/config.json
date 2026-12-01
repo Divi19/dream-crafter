@@ -1,0 +1,54 @@
+{
+ "train": {
+  "run": "ctx16_v1",
+  "steps": 10000,
+  "batch": 32,
+  "ar_steps": 8,
+  "lr": 5e-05,
+  "sb_lr": 0.0003,
+  "warmup": 200,
+  "amp": "fp16",
+  "log_every": 100,
+  "ckpt_every_s": 900.0,
+  "eval_every": 5000,
+  "seed": 0,
+  "event_frac": 0.25,
+  "init_weights": "/root/.cache/huggingface/hub/datasets--Divi19--dream-crafter-runs/snapshots/0287a394e7cc9aaa1fcfdc5cefec6b3149236832/04_dream/dream_v3/weights_10000.pt",
+  "prefix": 0
+ },
+ "dream": {
+  "context": 16,
+  "num_actions": 20,
+  "cond_channels": 256,
+  "depths": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "channels": [
+   64,
+   64,
+   64,
+   64
+  ],
+  "attn_depths": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sigma_data": 0.5,
+  "sigma_offset_noise": 0.0,
+  "sigma_loc": -0.4,
+  "sigma_scale": 1.2,
+  "sigma_min_train": 0.002,
+  "sigma_max_train": 20.0,
+  "ctx_aug_max": 0.3,
+  "ctx_aug_prob": 0.8,
+  "residual": true,
+  "memory": false,
+  "act_context": 4,
+  "mem_mode": "newest"
+ }
+}

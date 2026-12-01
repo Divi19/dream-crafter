@@ -1,0 +1,34 @@
+{
+ "before": {
+  "transitions": 200000,
+  "achievement_events": 3825,
+  "deaths": 368,
+  "reward_mae": 0.025651585310697556,
+  "achievement_recall_at_0.5": 0.7100653594771242,
+  "achievement_precision_at_0.5": 0.8573232323232324,
+  "false_reward_rate_at_0.5": 0.002304065247865426,
+  "mean_pred_reward_on_events": 0.7329767942428589,
+  "p_end_mean_on_deaths": 0.38606908917427063,
+  "p_end_mean_otherwise": 0.0005727390525862575,
+  "death_recall_at_0.5": 0.37771739130434784,
+  "death_recall_at_0.1": 0.5516304347826086,
+  "false_end_rate_at_0.1": 0.0011821752023723651,
+  "death_auroc": 0.9839670618938847
+ },
+ "after": {
+  "transitions": 200000,
+  "achievement_events": 3825,
+  "deaths": 368,
+  "reward_mae": 0.03455280140042305,
+  "achievement_recall_at_0.5": 0.8543790849673203,
+  "achievement_precision_at_0.5": 0.5775892541534111,
+  "false_reward_rate_at_0.5": 0.012182999872562763,
+  "mean_pred_reward_on_events": 0.8278505206108093,
+  "p_end_mean_on_deaths": 0.5253037810325623,
+  "p_end_mean_otherwise": 0.0016058527398854494,
+  "death_recall_at_0.5": 0.5244565217391305,
+  "death_recall_at_0.1": 0.6983695652173914,
+  "false_end_rate_at_0.1": 0.00357157169191312,
+  "death_auroc": 0.9854574945072847
+ }
+}

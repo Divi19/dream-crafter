@@ -1,0 +1,24 @@
+[10:47:34] t 46,080 | 5.6 min | recent 200 episodes: score 3.19 reward 16.8% | entropy 1.99 | kl 0.0197 clip 0.24 | logit std 1.0 max 3 | adv std 0.202 vnorm std 0.785
+[10:51:15] t 92,160 | 9.3 min | recent 200 episodes: score 3.11 reward 17.4% | entropy 1.58 | kl 0.0128 clip 0.17 | logit std 1.4 max 8 | adv std 0.192 vnorm std 0.624
+[10:54:56] t 138,240 | 12.9 min | recent 200 episodes: score 3.39 reward 19.2% | entropy 1.69 | kl 0.0260 clip 0.28 | logit std 1.6 max 8 | adv std 0.189 vnorm std 0.513
+[10:58:38] t 184,320 | 16.6 min | recent 200 episodes: score 3.14 reward 21.3% | entropy 1.57 | kl 0.0434 clip 0.31 | logit std 1.6 max 9 | adv std 0.201 vnorm std 0.474
+[11:02:20] t 230,400 | 20.3 min | recent 200 episodes: score 4.08 reward 24.4% | entropy 1.59 | kl 0.0479 clip 0.28 | logit std 1.8 max 9 | adv std 0.191 vnorm std 0.490
+[11:06:35] t 276,480 | 24.6 min | recent 200 episodes: score 5.09 reward 27.4% | entropy 1.61 | kl 0.0788 clip 0.36 | logit std 1.9 max 11 | adv std 0.180 vnorm std 0.493
+[11:10:16] t 322,560 | 28.3 min | recent 200 episodes: score 6.32 reward 31.2% | entropy 1.67 | kl 0.0538 clip 0.31 | logit std 1.9 max 12 | adv std 0.184 vnorm std 0.520
+[11:13:57] t 368,640 | 32.0 min | recent 200 episodes: score 7.62 reward 33.2% | entropy 1.76 | kl 0.0556 clip 0.34 | logit std 1.7 max 11 | adv std 0.181 vnorm std 0.522
+[11:17:39] t 414,720 | 35.7 min | recent 200 episodes: score 9.89 reward 36.1% | entropy 1.52 | kl 0.0706 clip 0.34 | logit std 1.8 max 12 | adv std 0.190 vnorm std 0.535
+[11:21:20] t 460,800 | 39.3 min | recent 200 episodes: score 10.43 reward 39.6% | entropy 1.50 | kl 0.0740 clip 0.32 | logit std 2.0 max 11 | adv std 0.186 vnorm std 0.559
+[11:25:27] t 506,880 | 43.5 min | recent 200 episodes: score 11.50 reward 40.0% | entropy 1.50 | kl 0.0895 clip 0.35 | logit std 1.9 max 11 | adv std 0.187 vnorm std 0.569
+[11:29:10] t 552,960 | 47.2 min | recent 200 episodes: score 11.73 reward 41.3% | entropy 1.61 | kl 0.0742 clip 0.36 | logit std 1.7 max 12 | adv std 0.209 vnorm std 0.570
+[11:32:52] t 599,040 | 50.9 min | recent 200 episodes: score 14.02 reward 43.0% | entropy 1.65 | kl 0.0549 clip 0.27 | logit std 1.9 max 13 | adv std 0.199 vnorm std 0.561
+[11:36:34] t 645,120 | 54.6 min | recent 200 episodes: score 14.36 reward 46.3% | entropy 1.62 | kl 0.0551 clip 0.31 | logit std 1.9 max 13 | adv std 0.200 vnorm std 0.577
+[11:40:16] t 691,200 | 58.3 min | recent 200 episodes: score 16.04 reward 49.6% | entropy 1.65 | kl 0.0658 clip 0.28 | logit std 1.9 max 13 | adv std 0.180 vnorm std 0.615
+[11:43:57] t 737,280 | 62.0 min | recent 200 episodes: score 16.97 reward 51.3% | entropy 1.59 | kl 0.0617 clip 0.27 | logit std 1.9 max 13 | adv std 0.183 vnorm std 0.641
+[11:48:20] t 783,360 | 66.3 min | recent 200 episodes: score 17.96 reward 52.1% | entropy 1.54 | kl 0.0631 clip 0.30 | logit std 2.0 max 13 | adv std 0.196 vnorm std 0.667
+[11:52:00] t 829,440 | 70.0 min | recent 200 episodes: score 18.39 reward 52.7% | entropy 1.65 | kl 0.0409 clip 0.25 | logit std 1.9 max 14 | adv std 0.209 vnorm std 0.674
+[11:55:40] t 875,520 | 73.7 min | recent 200 episodes: score 18.67 reward 52.3% | entropy 1.47 | kl 0.0318 clip 0.20 | logit std 2.0 max 15 | adv std 0.201 vnorm std 0.688
+[11:59:20] t 921,600 | 77.3 min | recent 200 episodes: score 19.19 reward 53.5% | entropy 1.53 | kl 0.0284 clip 0.18 | logit std 2.0 max 16 | adv std 0.195 vnorm std 0.702
+[12:03:00] t 967,680 | 81.0 min | recent 200 episodes: score 18.34 reward 53.8% | entropy 1.55 | kl 0.0089 clip 0.08 | logit std 2.0 max 16 | adv std 0.180 vnorm std 0.716
+[12:06:38] t 1,004,544 | 84.6 min | recent 200 episodes: score 19.65 reward 54.7% | entropy 1.38 | kl 0.0000 clip 0.00 | logit std 2.1 max 16 | adv std 0.198 vnorm std 0.745
+[12:06:53] training-episode protocol (4756 episodes): score 12.55 reward 36.97%
+[12:10:29] held-out 256 episodes: score 19.29 reward 54.95% return 11.19 length 255

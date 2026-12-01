@@ -1,0 +1,77 @@
+{
+ "weights_step": 10000,
+ "newest": {
+  "model": "dream",
+  "out_and_back": {
+   "static_tile_acc": 0.7970525188355038,
+   "static_tile_acc_by_distance": {
+    "2": 0.9185120306716024,
+    "4": 0.8801460867265997,
+    "8": 0.7273846509783184,
+    "12": 0.6621673069654952
+   },
+   "perfect_return_frac": 0.015625
+  },
+  "long_dream": {
+   "horizon": {
+    "10": {
+     "n": 32,
+     "static_tile_acc": 0.8750639525520765,
+     "static_tile_acc_se": 0.03127645224061701,
+     "inventory_exact": 0.9375,
+     "vitals_exact": 0.40625,
+     "referee_confidence": 0.9991365671157837
+    },
+    "100": {
+     "n": 32,
+     "static_tile_acc": 0.4977073084890933,
+     "static_tile_acc_se": 0.05034934556146317,
+     "inventory_exact": 0.53125,
+     "vitals_exact": 0.0,
+     "referee_confidence": 0.9900369048118591
+    }
+   },
+   "inventory_exact_all_frames": 0.6271875,
+   "made_up_diamond_tiles_per_1k": 8.75,
+   "made_up_diamond_inventory_per_1k": 0.0,
+   "frames": 3200
+  }
+ },
+ "keep": {
+  "model": "dream",
+  "out_and_back": {
+   "static_tile_acc": 0.8100334011818546,
+   "static_tile_acc_by_distance": {
+    "2": 0.9242546932839768,
+    "4": 0.8817490745637229,
+    "8": 0.7670627313590692,
+    "12": 0.6670671055206494
+   },
+   "perfect_return_frac": 0.015625
+  },
+  "long_dream": {
+   "horizon": {
+    "10": {
+     "n": 32,
+     "static_tile_acc": 0.8787098196795678,
+     "static_tile_acc_se": 0.02921538584312172,
+     "inventory_exact": 0.9375,
+     "vitals_exact": 0.40625,
+     "referee_confidence": 0.9999148845672607
+    },
+    "100": {
+     "n": 32,
+     "static_tile_acc": 0.5126610590873955,
+     "static_tile_acc_se": 0.04772011922303191,
+     "inventory_exact": 0.4375,
+     "vitals_exact": 0.0,
+     "referee_confidence": 0.9881612062454224
+    }
+   },
+   "inventory_exact_all_frames": 0.55625,
+   "made_up_diamond_tiles_per_1k": 2.1875,
+   "made_up_diamond_inventory_per_1k": 0.0,
+   "frames": 3200
+  }
+ }
+}

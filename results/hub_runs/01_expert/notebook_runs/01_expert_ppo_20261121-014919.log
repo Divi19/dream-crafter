@@ -1,0 +1,29 @@
+[NbConvertApp] Converting notebook /content/dream-crafter/notebooks/01_expert_ppo.ipynb to notebook
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+[NbConvertApp] ERROR | unhandled iopub msg: colab_request
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795225786.000761    2286 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795225787.595851    2286 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Exception ignored in atexit callback <function shutdown at 0x79d72b9fca40>:
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/logging/__init__.py", line 2255, in shutdown
+    h.close()
+  File "/usr/local/lib/python3.13/dist-packages/absl/logging/__init__.py", line 1032, in close
+    self.stream.close()
+  File "/usr/local/lib/python3.13/dist-packages/ipykernel/iostream.py", line 446, in close
+    self.watch_fd_thread.join()
+AttributeError: 'OutStream' object has no attribute 'watch_fd_thread'
+[NbConvertApp] Writing 1414240 bytes to /content/runs/01_expert_ppo_20261121-014919.ipynb

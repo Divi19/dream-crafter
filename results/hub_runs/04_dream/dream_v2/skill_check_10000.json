@@ -1,0 +1,150 @@
+{
+ "real": {
+  "chop": {
+   "n": 48,
+   "shown": 1.0,
+   "kept_at_end": 1.0,
+   "not_early": 1.0,
+   "pass": 1.0
+  },
+  "place_table": {
+   "n": 48,
+   "shown": 1.0,
+   "kept_at_end": 1.0,
+   "not_early": 1.0,
+   "pass": 1.0
+  },
+  "wood_pickaxe": {
+   "n": 48,
+   "shown": 1.0,
+   "kept_at_end": 1.0,
+   "not_early": 1.0,
+   "pass": 1.0
+  },
+  "walk": {
+   "n": 48,
+   "static_tile_acc": 1.0,
+   "pass": 1.0
+  },
+  "night": {
+   "n": 48,
+   "real_light_at_darkest": 7.539987564086914e-05,
+   "dream_light_at_darkest": 0.004238341003656387,
+   "dream_light_at_start": 0.8349625468254089,
+   "pass": 1.0
+  }
+ },
+ "frozen": {
+  "chop": {
+   "n": 48,
+   "shown": 0.14583333333333334,
+   "kept_at_end": 0.2708333333333333,
+   "not_early": 0.8541666666666666,
+   "pass": 0.0
+  },
+  "place_table": {
+   "n": 48,
+   "shown": 0.020833333333333332,
+   "kept_at_end": 0.125,
+   "not_early": 0.9791666666666666,
+   "pass": 0.020833333333333332
+  },
+  "wood_pickaxe": {
+   "n": 48,
+   "shown": 0.0,
+   "kept_at_end": 0.0,
+   "not_early": 1.0,
+   "pass": 0.0
+  },
+  "walk": {
+   "n": 48,
+   "static_tile_acc": 0.4300072885078878,
+   "pass": 0.020833333333333332
+  },
+  "night": {
+   "n": 48,
+   "real_light_at_darkest": 7.539987564086914e-05,
+   "dream_light_at_darkest": 0.8381872177124023,
+   "dream_light_at_start": 0.8381871581077576,
+   "pass": 0.08333333333333333
+  }
+ },
+ "dream_cold": {
+  "chop": {
+   "n": 48,
+   "shown": 0.5208333333333334,
+   "kept_at_end": 0.5833333333333334,
+   "not_early": 0.9791666666666666,
+   "pass": 0.375
+  },
+  "place_table": {
+   "n": 48,
+   "shown": 0.5625,
+   "kept_at_end": 0.4583333333333333,
+   "not_early": 1.0,
+   "pass": 0.3958333333333333
+  },
+  "wood_pickaxe": {
+   "n": 48,
+   "shown": 0.5625,
+   "kept_at_end": 0.5625,
+   "not_early": 1.0,
+   "pass": 0.5625
+  },
+  "walk": {
+   "n": 48,
+   "static_tile_acc": 0.6145494805662589,
+   "pass": 0.0625
+  },
+  "night": {
+   "n": 48,
+   "real_light_at_darkest": 7.539987564086914e-05,
+   "dream_light_at_darkest": 0.30884116888046265,
+   "dream_light_at_start": 0.8360397219657898,
+   "pass": 0.7291666666666666
+  }
+ },
+ "dream_warm": {
+  "chop": {
+   "n": 48,
+   "shown": 0.2916666666666667,
+   "kept_at_end": 0.3333333333333333,
+   "not_early": 0.8541666666666666,
+   "pass": 0.10416666666666667
+  },
+  "place_table": {
+   "n": 48,
+   "shown": 0.041666666666666664,
+   "kept_at_end": 0.125,
+   "not_early": 0.9791666666666666,
+   "pass": 0.041666666666666664
+  },
+  "wood_pickaxe": {
+   "n": 48,
+   "shown": 0.0,
+   "kept_at_end": 0.0,
+   "not_early": 1.0,
+   "pass": 0.0
+  },
+  "walk": {
+   "n": 48,
+   "static_tile_acc": 0.4451654222648118,
+   "pass": 0.020833333333333332
+  },
+  "night": {
+   "n": 48,
+   "real_light_at_darkest": 7.539987564086914e-05,
+   "dream_light_at_darkest": 0.7959475517272949,
+   "dream_light_at_start": 0.8393885493278503,
+   "pass": 0.10416666666666667
+  }
+ },
+ "weights_step": 10000,
+ "n_cases": {
+  "chop": 48,
+  "place_table": 48,
+  "wood_pickaxe": 48,
+  "walk": 48,
+  "night": 48
+ }
+}

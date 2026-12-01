@@ -1,0 +1,6 @@
+[12:20:21] random: score 1.78 | return 1.52 | length 152
+[12:20:22] practicer_s2: no results (404 Client Error. (Request ID: Root=1-6b06d286-726750be04cb863d4b093328;d2acf71a-2b33-408e-bcfb-05c196cecdb8)
+
+Entry Not Found for url: https://huggingface.co/datasets/Divi19/dream-crafter-runs/resolve/main/07_proof/practicer_s2/results.json.)
+[12:20:23] copier: score mean 43.28 (min 42.21, max 44.67)
+[12:20:23] practicer: score mean 2.19 (min 2.11, max 2.28)

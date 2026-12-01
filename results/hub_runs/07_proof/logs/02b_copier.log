@@ -1,0 +1,54 @@
+[01:32:14] copier: 1,244,094 train / 73,363 val expert steps (1416 / 74 episodes)
+[01:34:27] copier step 1000/15000 | loss 2.520 acc 0.170 | val loss 2.436 acc 0.264 | 2.2 min
+[01:36:33] copier step 2000/15000 | loss 2.233 acc 0.337 | val loss 2.273 acc 0.301 | 4.3 min
+[01:38:39] copier step 3000/15000 | loss 2.135 acc 0.361 | val loss 2.199 acc 0.312 | 6.4 min
+[01:40:44] copier step 4000/15000 | loss 2.077 acc 0.381 | val loss 2.167 acc 0.321 | 8.5 min
+[01:42:49] copier step 5000/15000 | loss 2.054 acc 0.389 | val loss 2.129 acc 0.332 | 10.5 min
+[01:44:54] copier step 6000/15000 | loss 2.024 acc 0.400 | val loss 2.116 acc 0.341 | 12.6 min
+[01:46:58] copier step 7000/15000 | loss 2.015 acc 0.403 | val loss 2.106 acc 0.349 | 14.7 min
+[01:49:02] copier step 8000/15000 | loss 1.980 acc 0.415 | val loss 2.086 acc 0.348 | 16.8 min
+[01:51:07] copier step 9000/15000 | loss 1.971 acc 0.418 | val loss 2.074 acc 0.348 | 18.8 min
+[01:53:11] copier step 10000/15000 | loss 1.954 acc 0.424 | val loss 2.071 acc 0.354 | 20.9 min
+[01:55:17] copier step 11000/15000 | loss 1.949 acc 0.426 | val loss 2.064 acc 0.356 | 23.0 min
+[01:57:21] copier step 12000/15000 | loss 1.943 acc 0.430 | val loss 2.058 acc 0.354 | 25.1 min
+[01:59:25] copier step 13000/15000 | loss 1.940 acc 0.429 | val loss 2.054 acc 0.355 | 27.1 min
+[02:01:30] copier step 14000/15000 | loss 1.935 acc 0.432 | val loss 2.053 acc 0.351 | 29.2 min
+[02:03:36] copier step 15000/15000 | loss 1.938 acc 0.430 | val loss 2.052 acc 0.349 | 31.3 min
+[02:06:28] real game: step 1000, 249/256 finished
+[02:07:06] copier_s0: real-game score 44.67 | return 13.47 | length 348 | collect_wood 100, place_table 99, eat_cow 86, collect_sapling 80, collect_drink 74, make_wood_pickaxe 97, make_wood_sword 90, place_plant 80, defeat_zombie 86, collect_stone 92, place_stone 85, eat_plant 1, defeat_skeleton 54, make_stone_pickaxe 69, make_stone_sword 58, wake_up 92, place_furnace 74, collect_coal 57, collect_iron 39, collect_diamond 0, make_iron_pickaxe 6, make_iron_sword 17
+[02:07:07] copier: 1,244,094 train / 73,363 val expert steps (1416 / 74 episodes)
+[02:09:15] copier step 1000/15000 | loss 2.506 acc 0.180 | val loss 2.392 acc 0.266 | 2.1 min
+[02:11:23] copier step 2000/15000 | loss 2.218 acc 0.343 | val loss 2.254 acc 0.306 | 4.3 min
+[02:13:31] copier step 3000/15000 | loss 2.132 acc 0.361 | val loss 2.218 acc 0.310 | 6.4 min
+[02:15:38] copier step 4000/15000 | loss 2.086 acc 0.377 | val loss 2.172 acc 0.340 | 8.5 min
+[02:17:45] copier step 5000/15000 | loss 2.052 acc 0.388 | val loss 2.149 acc 0.334 | 10.6 min
+[02:19:53] copier step 6000/15000 | loss 2.034 acc 0.395 | val loss 2.136 acc 0.329 | 12.8 min
+[02:21:59] copier step 7000/15000 | loss 2.009 acc 0.404 | val loss 2.110 acc 0.334 | 14.9 min
+[02:24:07] copier step 8000/15000 | loss 1.991 acc 0.411 | val loss 2.097 acc 0.346 | 17.0 min
+[02:26:15] copier step 9000/15000 | loss 1.973 acc 0.418 | val loss 2.089 acc 0.345 | 19.1 min
+[02:28:22] copier step 10000/15000 | loss 1.960 acc 0.422 | val loss 2.076 acc 0.354 | 21.2 min
+[02:30:29] copier step 11000/15000 | loss 1.946 acc 0.428 | val loss 2.070 acc 0.350 | 23.4 min
+[02:32:37] copier step 12000/15000 | loss 1.935 acc 0.430 | val loss 2.066 acc 0.349 | 25.5 min
+[02:34:44] copier step 13000/15000 | loss 1.933 acc 0.432 | val loss 2.068 acc 0.354 | 27.6 min
+[02:36:52] copier step 14000/15000 | loss 1.929 acc 0.435 | val loss 2.066 acc 0.350 | 29.7 min
+[02:39:00] copier step 15000/15000 | loss 1.930 acc 0.434 | val loss 2.066 acc 0.347 | 31.9 min
+[02:40:02] real game: step 1000, 248/256 finished
+[02:40:47] copier_s1: real-game score 42.21 | return 13.15 | length 350 | collect_wood 100, place_table 97, eat_cow 84, collect_sapling 79, collect_drink 76, make_wood_pickaxe 95, make_wood_sword 86, place_plant 78, defeat_zombie 89, collect_stone 87, place_stone 81, eat_plant 0, defeat_skeleton 56, make_stone_pickaxe 65, make_stone_sword 51, wake_up 93, place_furnace 72, collect_coal 59, collect_iron 37, make_iron_pickaxe 6, make_iron_sword 14
+[02:40:48] copier: 1,244,094 train / 73,363 val expert steps (1416 / 74 episodes)
+[02:42:56] copier step 1000/15000 | loss 2.511 acc 0.179 | val loss 2.399 acc 0.269 | 2.1 min
+[02:45:04] copier step 2000/15000 | loss 2.214 acc 0.344 | val loss 2.261 acc 0.300 | 4.3 min
+[02:47:13] copier step 3000/15000 | loss 2.132 acc 0.361 | val loss 2.211 acc 0.306 | 6.4 min
+[02:49:20] copier step 4000/15000 | loss 2.090 acc 0.375 | val loss 2.179 acc 0.311 | 8.5 min
+[02:51:28] copier step 5000/15000 | loss 2.055 acc 0.388 | val loss 2.128 acc 0.327 | 10.7 min
+[02:53:37] copier step 6000/15000 | loss 2.031 acc 0.397 | val loss 2.122 acc 0.335 | 12.8 min
+[02:55:46] copier step 7000/15000 | loss 2.018 acc 0.401 | val loss 2.097 acc 0.341 | 15.0 min
+[02:57:54] copier step 8000/15000 | loss 1.993 acc 0.411 | val loss 2.091 acc 0.344 | 17.1 min
+[03:00:02] copier step 9000/15000 | loss 1.977 acc 0.416 | val loss 2.099 acc 0.354 | 19.2 min
+[03:02:10] copier step 10000/15000 | loss 1.975 acc 0.418 | val loss 2.085 acc 0.354 | 21.4 min
+[03:04:19] copier step 11000/15000 | loss 1.955 acc 0.424 | val loss 2.078 acc 0.351 | 23.5 min
+[03:06:27] copier step 12000/15000 | loss 1.943 acc 0.430 | val loss 2.070 acc 0.357 | 25.7 min
+[03:08:35] copier step 13000/15000 | loss 1.944 acc 0.429 | val loss 2.071 acc 0.362 | 27.8 min
+[03:10:43] copier step 14000/15000 | loss 1.947 acc 0.429 | val loss 2.067 acc 0.360 | 29.9 min
+[03:12:51] copier step 15000/15000 | loss 1.936 acc 0.433 | val loss 2.067 acc 0.358 | 32.1 min
+[03:13:52] real game: step 1000, 246/256 finished
+[03:14:21] copier_s2: real-game score 42.96 | return 13.21 | length 358 | collect_wood 100, place_table 99, eat_cow 84, collect_sapling 80, collect_drink 75, make_wood_pickaxe 97, make_wood_sword 90, place_plant 80, defeat_zombie 86, collect_stone 90, place_stone 85, defeat_skeleton 50, make_stone_pickaxe 68, make_stone_sword 57, wake_up 86, place_furnace 73, collect_coal 54, collect_iron 37, collect_diamond 1, make_iron_pickaxe 7, make_iron_sword 14

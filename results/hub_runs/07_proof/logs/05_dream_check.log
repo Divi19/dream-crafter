@@ -1,0 +1,6 @@
+[12:08:47] random: dream return 0.144 +- 0.009 per 15 steps | P(end) 0.008
+[12:10:39] copier_s0: dream return 0.273 +- 0.017 per 15 steps | P(end) 0.005
+[12:12:31] copier_s1: dream return 0.285 +- 0.017 per 15 steps | P(end) 0.005
+[12:14:23] copier_s2: dream return 0.286 +- 0.017 per 15 steps | P(end) 0.004
+[12:16:15] practicer_s0: dream return 0.239 +- 0.015 per 15 steps | P(end) 0.010
+[12:18:08] practicer_s1: dream return 0.202 +- 0.012 per 15 steps | P(end) 0.010

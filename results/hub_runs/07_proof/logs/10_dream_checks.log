@@ -1,0 +1,12 @@
+[14:49:55] cache: episodes <= 128 steps: 80 rendered | 7,020/300,377 frames | 1.1 min
+[14:51:17] cache: episodes <= 256 steps: 147 rendered | 35,915/300,377 frames | 2.4 min
+[14:53:00] cache: episodes <= 512 steps: 150 rendered | 90,618/300,377 frames | 4.2 min
+[14:54:18] cache: episodes <= 1024 steps: 95 rendered | 159,878/300,377 frames | 5.5 min
+[14:56:04] cache: episodes <= 2048 steps: 55 rendered | 235,156/300,377 frames | 7.2 min
+[14:57:56] cache: episodes <= 4096 steps: 23 rendered | 295,948/300,377 frames | 9.1 min
+[14:59:32] cache: episodes <= 10000 steps: 1 rendered | 300,377/300,377 frames | 10.7 min
+[14:59:32] cache ready: 300,377 frames from 551 episodes, 3.6 GB, 10.7 min
+[15:00:24] scoreboard on held-out transitions: transitions 200000, achievement_events 3825, deaths 368, reward_mae 0.026, achievement_recall_at_0.5 0.710, achievement_precision_at_0.5 0.857, false_reward_rate_at_0.5 0.002, mean_pred_reward_on_events 0.733, p_end_mean_on_deaths 0.386, p_end_mean_otherwise 0.001, death_recall_at_0.5 0.378, death_recall_at_0.1 0.552, false_end_rate_at_0.1 0.001, death_auroc 0.984
+[15:07:55] steps=1: one-step MAE 2.33 | out&back 0.809 | h10 0.876 | h100 0.464 | 511 frames/s | 112s
+[15:08:33] steps=2: one-step MAE 2.30 | out&back 0.793 | h10 0.867 | h100 0.515 | 260 frames/s | 37s
+[15:09:29] steps=3: one-step MAE 2.40 | out&back 0.801 | h10 0.868 | h100 0.555 | 174 frames/s | 56s

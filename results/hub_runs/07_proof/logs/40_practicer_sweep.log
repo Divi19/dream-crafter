@@ -1,0 +1,12 @@
+[19:28:42] scoreboard v2 not better; keeping the original
+[19:28:42] imagination uses 1 denoising step(s)
+[19:29:59] 07b/sweep_h15: starting fresh
+[19:31:01] 07b/sweep_h15 update 25/300 | dream return 0.463 | p_end 0.000 | entropy 2.51 | V 1.42 | 1.0 min
+[19:32:00] 07b/sweep_h15 update 50/300 | dream return 0.529 | p_end 0.000 | entropy 2.42 | V 2.46 | 2.0 min
+[19:32:59] 07b/sweep_h15 update 75/300 | dream return 0.586 | p_end 0.000 | entropy 2.40 | V 2.98 | 3.0 min
+[19:33:57] 07b/sweep_h15 update 100/300 | dream return 0.675 | p_end 0.000 | entropy 2.48 | V 2.78 | 4.0 min
+[19:34:55] 07b/sweep_h15 update 125/300 | dream return 0.674 | p_end 0.000 | entropy 2.49 | V 2.75 | 4.9 min
+[19:35:53] 07b/sweep_h15 update 150/300 | dream return 0.605 | p_end 0.000 | entropy 2.52 | V 2.31 | 5.9 min
+[19:36:51] 07b/sweep_h15 update 175/300 | dream return 0.635 | p_end 0.000 | entropy 2.48 | V 2.78 | 6.9 min
+[19:37:49] 07b/sweep_h15 update 200/300 | dream return 0.668 | p_end 0.000 | entropy 2.54 | V 2.59 | 7.8 min
+[19:38:47] 07b/sweep_h15 update 225/300 | dream return 0.640 | p_end 0.000 | entropy 2.50 | V 2.72 | 8.8 min

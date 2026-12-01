@@ -1,0 +1,37 @@
+{
+ "tiles": 0.996419415702418,
+ "tiles_day": 0.9998215032449702,
+ "tiles_night": 0.9912339499042104,
+ "tiles_awake_day": 0.9999687539057618,
+ "mob_present_recall": 0.9858126534496685,
+ "mob_false_positive": 4.986910834476905e-05,
+ "inventory_slot": 0.9995702820774922,
+ "inventory_slot_count_ge2": 0.996644534451426,
+ "inventory_frame_exact": 0.9952540887850467,
+ "vitals_slot": 1.0,
+ "direction": 1.0,
+ "sleeping": 1.0,
+ "n_frames_tiles": 109568,
+ "light_mae": 0.004149263259023428,
+ "tile_acc_by_ring_day": {
+  "0": 0.9991082359698311,
+  "1": 0.9995862366046463,
+  "2": 0.9999253714423906,
+  "3": 0.9998198838187653,
+  "4": 0.9998909586355362
+ },
+ "tile_acc_by_ring_night": {
+  "0": 0.9990554518856406,
+  "1": 0.9991792798396572,
+  "2": 0.9979841960974036,
+  "3": 0.9894851828814093,
+  "4": 0.9814184019035771
+ },
+ "wrong_tiles_mean_confidence": 0.8026705384254456,
+ "train_frames": 560648,
+ "test_frames": 110432,
+ "train_episodes": 800,
+ "test_episodes": 150,
+ "steps": 6000,
+ "batch": 1024
+}

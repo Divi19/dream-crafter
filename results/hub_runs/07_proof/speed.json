@@ -1,0 +1,36 @@
+{
+ "gpu": "Tesla T4",
+ "dream": {
+  "mem_v2_B64": {
+   "frames_per_s": 166.3,
+   "peak_gb": 1.24
+  },
+  "mem_v2_B128": {
+   "frames_per_s": 157.6,
+   "peak_gb": 2.43
+  },
+  "mem_v2_B256": {
+   "frames_per_s": 162.2,
+   "peak_gb": 4.79
+  },
+  "nomem_v1_B64": {
+   "frames_per_s": 172.6,
+   "peak_gb": 4.79
+  },
+  "nomem_v1_B128": {
+   "frames_per_s": 173.8,
+   "peak_gb": 4.79
+  },
+  "nomem_v1_B256": {
+   "frames_per_s": 170.2,
+   "peak_gb": 4.79
+  }
+ },
+ "real": {
+  "episodes": 256,
+  "seconds": 130.0,
+  "agent_steps_per_s": 299.8,
+  "random_policy_score": 1.7824268156364815,
+  "length_mean": 152.25
+ }
+}

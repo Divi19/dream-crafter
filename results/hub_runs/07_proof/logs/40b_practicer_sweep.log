@@ -1,0 +1,28 @@
+[21:18:17] scoreboard v2 not better; keeping the original
+[21:18:17] imagination uses 1 denoising step(s)
+[21:19:35] 07b/sweep_h15: starting fresh
+[21:20:31] 07b/sweep_h15 update 25/300 | dream return 0.463 | p_end 0.000 | entropy 2.51 | V 1.42 | 0.9 min
+[21:21:27] 07b/sweep_h15 update 50/300 | dream return 0.529 | p_end 0.000 | entropy 2.42 | V 2.46 | 1.9 min
+[21:22:24] 07b/sweep_h15 update 75/300 | dream return 0.586 | p_end 0.000 | entropy 2.40 | V 2.98 | 2.8 min
+[21:23:20] 07b/sweep_h15 update 100/300 | dream return 0.675 | p_end 0.000 | entropy 2.48 | V 2.78 | 3.8 min
+[21:24:17] 07b/sweep_h15 update 125/300 | dream return 0.674 | p_end 0.000 | entropy 2.49 | V 2.75 | 4.7 min
+[21:25:14] 07b/sweep_h15 update 150/300 | dream return 0.605 | p_end 0.000 | entropy 2.52 | V 2.31 | 5.7 min
+[21:26:11] 07b/sweep_h15 update 175/300 | dream return 0.635 | p_end 0.000 | entropy 2.48 | V 2.78 | 6.6 min
+[21:27:08] 07b/sweep_h15 update 200/300 | dream return 0.668 | p_end 0.000 | entropy 2.54 | V 2.59 | 7.6 min
+[21:28:05] 07b/sweep_h15 update 225/300 | dream return 0.640 | p_end 0.000 | entropy 2.50 | V 2.72 | 8.5 min
+[21:29:02] 07b/sweep_h15 update 250/300 | dream return 0.591 | p_end 0.000 | entropy 2.55 | V 2.38 | 9.5 min
+[21:30:00] 07b/sweep_h15 update 275/300 | dream return 0.642 | p_end 0.000 | entropy 2.51 | V 2.82 | 10.4 min
+[21:30:57] 07b/sweep_h15 update 300/300 | dream return 0.624 | p_end 0.000 | entropy 2.54 | V 2.61 | 11.4 min
+[21:33:24] 07b/sweep_h15 update 300: REAL GAME score 2.35 | return 2.44 | length 140 | collect_wood 62, place_table 31, eat_cow 5, collect_sapling 66, collect_drink 22, make_wood_sword 3, place_plant 50, wake_up 95
+[21:33:42] H=15: real-game score 2.35 after 288,000 dream frames (14.1 min)
+[21:33:42] 07b/sweep_h30: starting fresh
+[21:35:32] 07b/sweep_h30 update 25/300 | dream return 0.809 | p_end 0.000 | entropy 2.54 | V 1.35 | 1.8 min
+[21:37:24] 07b/sweep_h30 update 50/300 | dream return 0.933 | p_end 0.000 | entropy 2.18 | V 1.91 | 3.7 min
+[21:39:17] 07b/sweep_h30 update 75/300 | dream return 1.191 | p_end 0.000 | entropy 2.32 | V 2.46 | 5.6 min
+[21:41:11] 07b/sweep_h30 update 100/300 | dream return 1.257 | p_end 0.000 | entropy 2.46 | V 2.50 | 7.5 min
+[21:43:04] 07b/sweep_h30 update 125/300 | dream return 1.238 | p_end 0.000 | entropy 2.40 | V 2.70 | 9.4 min
+[21:45:00] 07b/sweep_h30 update 150/300 | dream return 1.204 | p_end 0.000 | entropy 2.43 | V 2.76 | 11.3 min
+[21:46:55] 07b/sweep_h30 update 175/300 | dream return 1.260 | p_end 0.000 | entropy 2.42 | V 2.67 | 13.2 min
+[21:48:51] 07b/sweep_h30 update 200/300 | dream return 1.311 | p_end 0.000 | entropy 2.46 | V 2.83 | 15.1 min
+[21:50:46] 07b/sweep_h30 update 225/300 | dream return 1.264 | p_end 0.000 | entropy 2.49 | V 2.69 | 17.1 min
+[21:52:43] 07b/sweep_h30 update 250/300 | dream return 1.146 | p_end 0.000 | entropy 2.49 | V 2.57 | 19.0 min

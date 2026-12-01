@@ -1,0 +1,160 @@
+{
+ "gpu": "Tesla T4",
+ "commit": "02f1bbbbc0dbb91a6b6be48e1181af9cc4ad11c0",
+ "versions": {
+  "torch": "2.14.1+cu130",
+  "jax": "0.11.1",
+  "jaxlib": "0.11.1",
+  "jax-cuda12-plugin": null,
+  "jax-cuda12-pjrt": null,
+  "flax": "0.12.12",
+  "optax": "0.2.8",
+  "distrax": "0.1.9",
+  "orbax-checkpoint": "0.12.8",
+  "craftax": "1.7.0",
+  "numpy": "2.4.6",
+  "onnx": "1.23.2",
+  "onnxruntime": "1.32.0"
+ },
+ "preinstalled": {
+  "torch": "2.14.1+cu130",
+  "jax": "0.11.1",
+  "jaxlib": "0.11.1",
+  "jax-cuda12-plugin": null,
+  "jax-cuda12-pjrt": null,
+  "flax": "0.11.2",
+  "optax": "0.2.8",
+  "distrax": "0.1.9",
+  "orbax-checkpoint": "0.12.8",
+  "craftax": "1.7.0",
+  "numpy": "2.4.6",
+  "onnx": "1.23.2",
+  "onnxruntime": "1.32.0"
+ },
+ "diamond_commit": "5bcd1599755b4f2fae8e5e079e02f0728e174965",
+ "baselines_commit": "7ce36fa05b84a2c9e758012f1e6da402e1e3a891",
+ "craftax_env": [
+  {
+   "obs_type": "symbolic",
+   "num_envs": 1024,
+   "num_steps": 256,
+   "compile_s": 65.92,
+   "run_s": 4.157,
+   "steps_per_s": 63057,
+   "obs_shape": [
+    1345
+   ]
+  },
+  {
+   "obs_type": "symbolic",
+   "num_envs": 4096,
+   "num_steps": 256,
+   "compile_s": 60.33,
+   "run_s": 15.45,
+   "steps_per_s": 67870,
+   "obs_shape": [
+    1345
+   ]
+  },
+  {
+   "obs_type": "pixels",
+   "num_envs": 1024,
+   "num_steps": 256,
+   "compile_s": 76.97,
+   "run_s": 10.057,
+   "steps_per_s": 26065,
+   "obs_shape": [
+    63,
+    63,
+    3
+   ]
+  },
+  {
+   "obs_type": "pixels",
+   "num_envs": 4096,
+   "num_steps": 256,
+   "compile_s": 96.66,
+   "run_s": 35.815,
+   "steps_per_s": 29278,
+   "obs_shape": [
+    63,
+    63,
+    3
+   ]
+  }
+ ],
+ "ppo": {
+  "timesteps": 20000000,
+  "wall_s": 553.9,
+  "sps_incl_compile": 36744,
+  "ok": true
+ },
+ "diamond_train": [
+  {
+   "batch_size": 32,
+   "autoregressive_steps": 1,
+   "amp": "fp32",
+   "params_M": 4.41,
+   "train_steps_per_s": 4.18,
+   "predicted_frames_per_s": 134,
+   "peak_mem_GB": 2.87
+  },
+  {
+   "batch_size": 32,
+   "autoregressive_steps": 4,
+   "amp": "fp32",
+   "params_M": 4.41,
+   "train_steps_per_s": 1.04,
+   "predicted_frames_per_s": 133,
+   "peak_mem_GB": 10.52
+  },
+  {
+   "batch_size": 64,
+   "autoregressive_steps": 1,
+   "amp": "fp32",
+   "params_M": 4.41,
+   "train_steps_per_s": 2.06,
+   "predicted_frames_per_s": 132,
+   "peak_mem_GB": 5.68
+  },
+  {
+   "batch_size": 32,
+   "autoregressive_steps": 1,
+   "amp": "fp16",
+   "params_M": 4.41,
+   "train_steps_per_s": 5.78,
+   "predicted_frames_per_s": 185,
+   "peak_mem_GB": 2.59
+  },
+  {
+   "batch_size": 32,
+   "autoregressive_steps": 4,
+   "amp": "fp16",
+   "params_M": 4.41,
+   "train_steps_per_s": 1.48,
+   "predicted_frames_per_s": 189,
+   "peak_mem_GB": 9.57
+  },
+  {
+   "batch_size": 64,
+   "autoregressive_steps": 1,
+   "amp": "fp16",
+   "params_M": 4.41,
+   "train_steps_per_s": 2.98,
+   "predicted_frames_per_s": 191,
+   "peak_mem_GB": 5.1
+  }
+ ],
+ "diamond_sample": [
+  {
+   "denoising_steps": 3,
+   "batch_size": 1,
+   "frames_per_s": 19.2
+  },
+  {
+   "denoising_steps": 3,
+   "batch_size": 64,
+   "frames_per_s": 138.5
+  }
+ ]
+}

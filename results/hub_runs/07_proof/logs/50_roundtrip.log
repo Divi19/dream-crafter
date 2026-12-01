@@ -1,0 +1,6 @@
+[04:13:11] copy_last_frame: PSNR 22.73 SSIM 0.719 LPIPS 0.107 tiles 0.789
+[04:15:10] dream_v3 (no memory, before Step 6): PSNR 16.77 SSIM 0.652 LPIPS 0.149 tiles 0.708
+[04:15:52] nomem_v1 (no memory, same training): PSNR 16.74 SSIM 0.667 LPIPS 0.145 tiles 0.711
+[04:16:35] ctx16_v1 (16-frame context): PSNR 16.49 SSIM 0.615 LPIPS 0.153 tiles 0.712
+[04:17:19] mem_v1 (map memory, newest): PSNR 20.12 SSIM 0.743 LPIPS 0.096 tiles 0.791
+[04:18:02] mem_v2 (map memory, keep): PSNR 19.43 SSIM 0.708 LPIPS 0.109 tiles 0.807
