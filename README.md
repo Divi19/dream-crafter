@@ -25,7 +25,7 @@ that the two slowly drift apart (see <a href="#-what-didnt-work">what didn't wor
 > [!NOTE]
 > **This is a research project, not a finished game.** The dream is imperfect: blocks can change when you walk away
 > and come back, long games drift from what the real game would do, and it sometimes invents items. All of this is
-> measured below. The Hugging Face Space, model and dataset are private for now.
+> measured below.
 
 ---
 
@@ -193,8 +193,7 @@ We report these as plainly as the wins:
 ## 🚀 Run it locally
 
 The play page is a single HTML file plus [`dream.js`](web/play/dream.js). It needs the ONNX model files and the
-recordings. Both are kept out of git and come from the Space (log in with `hf auth login` while the repos are
-private):
+recordings. Both are kept out of git and come from the Space:
 
 ```bash
 hf download Divi19/dream-crafter model/denoiser.onnx model/scoreboard.onnx model/model.json assets/replays.json --repo-type space --local-dir web/play
@@ -310,7 +309,7 @@ tests/            ONNX parity, memory, replay, PPO and more
 - [x] **Step 6:** map memory
 - [x] **Step 7:** can an agent learn from the dream? (copier, practicer, Dyna at 1M steps)
 - [x] Model, dataset and logs on Hugging Face; play page redesign
-- [ ] Make the Space, model and dataset public
+- [x] Code, Space, model and dataset are public
 - [ ] More Dyna seeds at 1M steps
 
 ---
