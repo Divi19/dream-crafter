@@ -116,5 +116,5 @@ model-free mean (21.31) because seed 0 is our weakest seed, and both beat Dedieu
   `notebooks/colab/step7_worker.py`.
 - Weights: Hugging Face model `Divi19/dream-crafter` (dream, browser export, referee, agents, expert). Data: Hugging
   Face dataset `Divi19/dream-crafter-data`. Training logs and result files: `results/hub_runs/` in this repository.
-- Browser demo: Hugging Face Space `Divi19/dream-crafter` (private for now).
+- Browser demo: https://huggingface.co/spaces/Divi19/dream-crafter
 - Full comparison tables and sources: `docs/comparison.md`. Compute: `docs/compute_ledger.md`.
