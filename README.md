@@ -321,4 +321,6 @@ tests/            ONNX parity, memory, replay, PPO and more
 - **Dedieu et al. 2025**, "Improving Transformer World Models for Data-Efficient RL" ([paper](https://arxiv.org/abs/2502.01591)): the benchmark and the Dyna recipe we compare against.
 - **ONNX Runtime Web** runs the model in the browser.
 
+Code, model and dataset are released under the [MIT licence](LICENSE).
+
 <div align="center"><sub>Every frame on the play page is drawn by the network. None of it comes from the game.</sub></div>
